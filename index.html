@@ -13,35 +13,34 @@
     <link rel="icon" href="icon.jpg">
     <link rel="apple-touch-icon" href="icon.jpg">
 
-    <!-- Font Inter pulito con fallback sans-serif -->
+    <!-- Font Inter con fallback di sistema -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         /* =========================================================================
-           DESIGN TOKENS & STILE MINIMALISTA OENI / APPLE
+           DESIGN TOKENS - STILE PULITO, NERO PIENO E ACCENTI BORDEAUX (#722F37)
            ========================================================================= */
         :root {
             --bg-page: #FAFAFA;
             --bg-card: #FFFFFF;
-            --bg-soft: #F2F2F4;
-            --bordeaux: #7B1E32;
-            --bordeaux-hover: #5E1424;
-            --bordeaux-soft: #F9EEF0;
+            --bg-soft: #F2F2F5;
+            --bordeaux: #722F37;
+            --bordeaux-hover: #5A232A;
+            --bordeaux-soft: #F9EFF0;
             --amber-bg: #FFFBEB;
             --amber-border: #D97706;
             --danger-bg: #FEF2F2;
             --danger-border: #B91C1C;
             --text-black: #000000;
             --text-dark: #1A1A1A;
-            --text-secondary: #262626;
-            --border: #E5E5E7;
+            --border: #E5E5EA;
             --radius-sm: 10px;
             --radius-md: 16px;
             --radius-lg: 22px;
             --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-            --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.12);
+            --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.14);
             --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             --nav-height: 68px;
         }
@@ -76,7 +75,7 @@
         }
 
         input::placeholder, textarea::placeholder {
-            color: #666666;
+            color: #6B7280;
         }
 
         .hidden {
@@ -136,11 +135,11 @@
         .brand-sub {
             font-size: 11px;
             font-weight: 500;
-            color: var(--text-secondary);
+            color: var(--text-dark);
         }
 
         /* =========================================================================
-           PULSANTI
+           PULSANTI & SPINNER
            ========================================================================= */
         .btn-primary {
             background: var(--bordeaux);
@@ -152,22 +151,13 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 7px;
             transition: background 0.15s ease, transform 0.1s ease;
         }
 
-        .btn-primary:hover {
-            background: var(--bordeaux-hover);
-        }
-
-        .btn-primary:active {
-            transform: scale(0.98);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        .btn-primary:hover { background: var(--bordeaux-hover); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
 
         .btn-secondary {
             background: var(--bg-soft);
@@ -216,6 +206,20 @@
             font-weight: 600;
         }
 
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin 0.75s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
         /* =========================================================================
            LAYOUT PRINCIPALE & TAB
            ========================================================================= */
@@ -225,13 +229,8 @@
             padding: 16px;
         }
 
-        .tab-view {
-            display: none;
-        }
-
-        .tab-view.active {
-            display: block;
-        }
+        .tab-view { display: none; }
+        .tab-view.active { display: block; }
 
         .page-heading {
             font-size: 20px;
@@ -243,12 +242,12 @@
 
         .page-subheading {
             font-size: 13px;
-            color: var(--text-secondary);
+            color: var(--text-dark);
             margin-bottom: 16px;
         }
 
         /* =========================================================================
-           BANNER ALERT SCADENZA (<= 2 ANNI)
+           ALERT SCADENZA (<= 2 ANNI)
            ========================================================================= */
         .alert-banner {
             background: var(--amber-bg);
@@ -267,36 +266,9 @@
             border-color: var(--danger-border);
         }
 
-        .alert-banner-top {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .alert-icon {
-            font-size: 18px;
-            line-height: 1.2;
-            flex-shrink: 0;
-        }
-
-        .alert-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-black);
-        }
-
-        .alert-desc {
-            font-size: 12px;
-            color: var(--text-dark);
-            margin-top: 2px;
-        }
-
-        .alert-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
+        .alert-title { font-size: 14px; font-weight: 700; color: var(--text-black); }
+        .alert-desc { font-size: 12px; color: var(--text-dark); margin-top: 2px; }
+        .alert-actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .alert-btn {
             background: #FFFFFF;
             color: var(--text-black);
@@ -308,18 +280,11 @@
         }
 
         /* =========================================================================
-           STATISTICHE RAPIDE CANTINA
+           STATISTICHE RAPIDE & CARD
            ========================================================================= */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .stats-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
             margin-bottom: 14px;
         }
@@ -336,7 +301,7 @@
         .stat-label {
             font-size: 11px;
             font-weight: 600;
-            color: var(--text-secondary);
+            color: var(--text-dark);
             text-transform: uppercase;
             letter-spacing: 0.03em;
         }
@@ -349,24 +314,38 @@
             margin-top: 4px;
         }
 
-        .stat-value.accent {
-            color: var(--bordeaux);
+        .stat-value.accent { color: var(--bordeaux); }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-black);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
 
         /* =========================================================================
            RICERCA & FILTRI
            ========================================================================= */
-        .search-wrap {
-            position: relative;
-            margin-bottom: 12px;
-        }
-
+        .search-wrap { position: relative; margin-bottom: 12px; }
         .search-icon {
             position: absolute;
             left: 13px;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--text-secondary);
+            color: var(--text-dark);
             pointer-events: none;
         }
 
@@ -381,9 +360,7 @@
             outline: none;
         }
 
-        .search-input:focus {
-            border-color: var(--bordeaux);
-        }
+        .search-input:focus { border-color: var(--bordeaux); }
 
         .filters-row {
             display: flex;
@@ -393,10 +370,7 @@
             margin-bottom: 12px;
             scrollbar-width: none;
         }
-
-        .filters-row::-webkit-scrollbar {
-            display: none;
-        }
+        .filters-row::-webkit-scrollbar { display: none; }
 
         .filter-chip {
             padding: 7px 13px;
@@ -407,7 +381,6 @@
             background: var(--bg-card);
             color: var(--text-black);
             border: 1px solid var(--border);
-            transition: all 0.15s ease;
         }
 
         .filter-chip.active {
@@ -419,11 +392,7 @@
         /* =========================================================================
            LISTA VINI & CARD
            ========================================================================= */
-        .wine-list {
-            display: flex;
-            flex-direction: column;
-            gap: 11px;
-        }
+        .wine-list { display: flex; flex-direction: column; gap: 11px; }
 
         .wine-card {
             background: var(--bg-card);
@@ -435,11 +404,6 @@
             align-items: center;
             box-shadow: var(--shadow-sm);
             cursor: pointer;
-            transition: transform 0.12s ease;
-        }
-
-        .wine-card:active {
-            transform: scale(0.99);
         }
 
         .wine-thumb {
@@ -456,54 +420,21 @@
             border: 1px solid var(--border);
         }
 
-        .wine-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .wine-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .thumb-dot { width: 22px; height: 22px; border-radius: 50%; margin-bottom: 4px; }
+        .thumb-type-text { font-size: 10px; font-weight: 600; color: var(--text-dark); }
 
-        .thumb-dot {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            margin-bottom: 4px;
-        }
-
-        .thumb-type-text {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--text-dark);
-        }
-
-        .wine-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .wine-top-row {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
+        .wine-info { flex: 1; min-width: 0; }
+        .wine-top-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
         .wine-name {
             font-size: 15px;
             font-weight: 700;
             color: var(--text-black);
-            letter-spacing: -0.02em;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
-        .wine-year {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-black);
-            flex-shrink: 0;
-        }
-
+        .wine-year { font-size: 13px; font-weight: 700; color: var(--text-black); flex-shrink: 0; }
         .wine-sub {
             font-size: 12px;
             color: var(--text-dark);
@@ -512,27 +443,9 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
-        .wine-badges-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-top: 7px;
-        }
-
-        .wine-bottom-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .wine-price {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-black);
-        }
+        .wine-badges-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+        .wine-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+        .wine-price { font-size: 14px; font-weight: 700; color: var(--text-black); }
 
         .badge {
             display: inline-flex;
@@ -547,10 +460,10 @@
         .badge-young { background: #EAF4FF; color: #0B4F8A; }
         .badge-evolving { background: #FEF5E7; color: #8A5300; }
         .badge-peak { background: var(--bordeaux-soft); color: var(--bordeaux); }
-        .badge-decline { background: #F3F4F6; color: #262626; }
+        .badge-decline { background: #F3F4F6; color: #1A1A1A; }
         .badge-expiring { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
         .badge-overdue { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
-        .badge-taste { background: #F2F2F4; color: #000000; border: 1px solid #DCDCE0; }
+        .badge-taste { background: #F2F2F5; color: #000000; border: 1px solid #DCDCE0; }
 
         .qty-controls {
             display: inline-flex;
@@ -577,70 +490,23 @@
             border: 1px solid var(--border);
         }
 
-        .qty-val {
-            min-width: 22px;
-            text-align: center;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-black);
-        }
-
-        /* =========================================================================
-           CARD GENERICHE (STATISTICHE, GUSTO, IMPOSTAZIONI)
-           ========================================================================= */
-        .panel-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 16px;
-            margin-bottom: 14px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .panel-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-black);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
+        .qty-val { min-width: 22px; text-align: center; font-size: 13px; font-weight: 700; color: var(--text-black); }
 
         .empty-state {
             background: var(--bg-card);
             border: 1px dashed var(--border);
             border-radius: var(--radius-lg);
-            padding: 34px 20px;
+            padding: 32px 20px;
             text-align: center;
         }
-
-        .empty-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--text-black);
-            margin-bottom: 6px;
-        }
-
-        .empty-desc {
-            font-size: 13px;
-            color: var(--text-secondary);
-            max-width: 340px;
-            margin: 0 auto 18px;
-        }
+        .empty-title { font-size: 17px; font-weight: 700; color: var(--text-black); margin-bottom: 6px; }
+        .empty-desc { font-size: 13px; color: var(--text-dark); max-width: 340px; margin: 0 auto 18px; }
 
         /* =========================================================================
-           SCHEMA VISIVO VIVINO & SLIDER GUSTO
+           SCHEMA VIVINO, SLIDER GUSTO & COMPATIBILITÀ
            ========================================================================= */
-        .vivino-row {
-            margin-bottom: 12px;
-        }
-
-        .vivino-row:last-child {
-            margin-bottom: 0;
-        }
-
+        .vivino-row { margin-bottom: 12px; }
+        .vivino-row:last-child { margin-bottom: 0; }
         .vivino-labels {
             display: flex;
             justify-content: space-between;
@@ -650,15 +516,13 @@
             color: var(--text-black);
             margin-bottom: 5px;
         }
-
         .vivino-metric-name {
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            color: var(--text-secondary);
+            color: var(--text-dark);
         }
-
         .vivino-track {
             position: relative;
             height: 8px;
@@ -666,7 +530,6 @@
             background: #EAEAEF;
             width: 100%;
         }
-
         .vivino-fill {
             position: absolute;
             top: 0;
@@ -674,7 +537,6 @@
             border-radius: 999px;
             background: var(--bordeaux);
         }
-
         .vivino-dot {
             position: absolute;
             top: 50%;
@@ -697,7 +559,6 @@
             outline: none;
             margin: 4px 0;
         }
-
         input[type="range"].taste-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
@@ -710,17 +571,13 @@
             cursor: pointer;
         }
 
-        /* =========================================================================
-           BOX COMPATIBILITÀ GUSTO
-           ========================================================================= */
         .taste-match-box {
             background: var(--bg-page);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
             padding: 13px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
-
         .taste-match-header {
             display: flex;
             align-items: center;
@@ -728,67 +585,18 @@
             gap: 10px;
             margin-bottom: 8px;
         }
-
-        .taste-score-pct {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--bordeaux);
-            letter-spacing: -0.03em;
-        }
-
-        .taste-bar-bg {
-            height: 8px;
-            border-radius: 999px;
-            background: #E6E6EA;
-            overflow: hidden;
-            margin-bottom: 8px;
-        }
-
-        .taste-bar-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: var(--bordeaux);
-        }
+        .taste-score-pct { font-size: 22px; font-weight: 700; color: var(--bordeaux); }
+        .taste-bar-bg { height: 8px; border-radius: 999px; background: #E6E6EA; overflow: hidden; margin-bottom: 8px; }
+        .taste-bar-fill { height: 100%; border-radius: 999px; background: var(--bordeaux); }
 
         /* =========================================================================
            STATISTICHE SVG & TOP 5
            ========================================================================= */
-        .donut-layout {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .donut-legend {
-            flex: 1;
-            min-width: 180px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-            color: var(--text-black);
-        }
-
-        .legend-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-        }
-
-        .legend-dot {
-            width: 11px;
-            height: 11px;
-            border-radius: 3px;
-            flex-shrink: 0;
-        }
+        .donut-layout { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+        .donut-legend { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 8px; }
+        .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-black); }
+        .legend-left { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+        .legend-dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
 
         .top-wine-row {
             display: flex;
@@ -799,12 +607,7 @@
             border-bottom: 1px solid var(--border);
             cursor: pointer;
         }
-
-        .top-wine-row:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
+        .top-wine-row:last-child { border-bottom: none; padding-bottom: 0; }
         .top-rank {
             width: 24px;
             height: 24px;
@@ -850,20 +653,13 @@
             align-items: center;
             justify-content: center;
             gap: 4px;
-            color: var(--text-secondary);
+            color: var(--text-dark);
             font-size: 11px;
             font-weight: 600;
             padding: 6px 4px;
         }
-
-        .nav-tab.active {
-            color: var(--bordeaux);
-        }
-
-        .nav-tab svg {
-            width: 21px;
-            height: 21px;
-        }
+        .nav-tab.active { color: var(--bordeaux); }
+        .nav-tab svg { width: 21px; height: 21px; }
 
         /* =========================================================================
            MODALI
@@ -871,22 +667,16 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.52);
             z-index: 100;
             display: none;
             align-items: flex-end;
             justify-content: center;
         }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
+        .modal-backdrop.open { display: flex; }
 
         @media (min-width: 640px) {
-            .modal-backdrop {
-                align-items: center;
-                padding: 20px;
-            }
+            .modal-backdrop { align-items: center; padding: 20px; }
         }
 
         .modal-sheet {
@@ -900,11 +690,8 @@
             overflow: hidden;
             box-shadow: var(--shadow-md);
         }
-
         @media (min-width: 640px) {
-            .modal-sheet {
-                border-radius: 20px;
-            }
+            .modal-sheet { border-radius: 20px; }
         }
 
         .modal-header {
@@ -915,19 +702,8 @@
             justify-content: space-between;
             gap: 10px;
         }
-
-        .modal-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-black);
-        }
-
-        .modal-body {
-            padding: 16px;
-            overflow-y: auto;
-            flex: 1;
-        }
-
+        .modal-title { font-size: 16px; font-weight: 700; color: var(--text-black); }
+        .modal-body { padding: 16px; overflow-y: auto; flex: 1; }
         .modal-footer {
             padding: 12px 16px;
             border-top: 1px solid var(--border);
@@ -938,20 +714,10 @@
         }
 
         /* =========================================================================
-           FORM & INLINE EDITING
+           FORM, GEMINI BOX & INLINE EDIT
            ========================================================================= */
-        .form-group {
-            margin-bottom: 12px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-black);
-            margin-bottom: 5px;
-        }
-
+        .form-group { margin-bottom: 12px; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-black); margin-bottom: 5px; }
         .form-control {
             width: 100%;
             background: var(--bg-card);
@@ -962,34 +728,18 @@
             color: var(--text-black);
             outline: none;
         }
+        .form-control:focus { border-color: var(--bordeaux); }
+        textarea.form-control { min-height: 68px; resize: vertical; }
 
-        .form-control:focus {
-            border-color: var(--bordeaux);
-        }
-
-        textarea.form-control {
-            min-height: 68px;
-            resize: vertical;
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .form-grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
         .section-divider {
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: var(--text-secondary);
+            color: var(--text-dark);
             margin: 14px 0 10px;
             padding-top: 10px;
             border-top: 1px solid var(--border);
@@ -1003,6 +753,21 @@
             margin-bottom: 14px;
         }
 
+        .gemini-feedback {
+            margin-top: 9px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            line-height: 1.35;
+        }
+        .gemini-feedback.error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+        .gemini-feedback.success { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+
         .info-card {
             background: var(--bg-page);
             border: 1px solid var(--border);
@@ -1010,26 +775,20 @@
             padding: 11px 12px;
             margin-bottom: 10px;
         }
-
         .info-label {
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            color: var(--text-secondary);
+            color: var(--text-dark);
             margin-bottom: 4px;
         }
-
-        .info-text {
-            font-size: 14px;
-            color: var(--text-black);
-            white-space: pre-wrap;
-        }
+        .info-text { font-size: 14px; color: var(--text-black); white-space: pre-wrap; }
 
         .inline-input {
             width: 100%;
             background: #FFFFFF;
-            border: 1px solid var(--bordeaux);
+            border: 1.5px solid var(--bordeaux);
             border-radius: 8px;
             padding: 7px 10px;
             font-size: 14px;
@@ -1047,17 +806,9 @@
             opacity: 0;
             transition: opacity 0.2s ease;
         }
+        .save-pill.show { opacity: 1; }
 
-        .save-pill.show {
-            opacity: 1;
-        }
-
-        .detail-actions-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            width: 100%;
-        }
+        .detail-actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
 
         /* =========================================================================
            TOAST NOTIFICHE
@@ -1074,7 +825,6 @@
             width: min(92vw, 390px);
             pointer-events: none;
         }
-
         .toast {
             background: #111111;
             color: #FFFFFF;
@@ -1085,13 +835,12 @@
             box-shadow: var(--shadow-md);
             transition: opacity 0.25s ease, transform 0.25s ease;
         }
-
         .toast.error { background: #991B1B; }
         .toast.success { background: var(--bordeaux); }
     </style>
 </head>
 <body>
-    <!-- Notifiche Toast -->
+    <!-- Contenitore Toast -->
     <div id="toast-container" class="toast-container"></div>
 
     <!-- Header -->
@@ -1146,13 +895,12 @@
             <!-- Filtri Rapidi -->
             <div id="filters-row" class="filters-row">
                 <button type="button" class="filter-chip active" data-filter="Tutti">Tutti</button>
-                <button type="button" class="filter-chip" data-filter="Scadenza">⚠️ In scadenza (≤2 anni)</button>
+                <button type="button" class="filter-chip" data-filter="Scadenza">⚠️ In scadenza</button>
                 <button type="button" class="filter-chip" data-filter="Apice">All'Apice</button>
                 <button type="button" class="filter-chip" data-filter="Rosso">Rossi</button>
                 <button type="button" class="filter-chip" data-filter="Bianco">Bianchi</button>
                 <button type="button" class="filter-chip" data-filter="Bollicine">Bollicine</button>
                 <button type="button" class="filter-chip" data-filter="Rosato">Rosati</button>
-                <button type="button" class="filter-chip" data-filter="Dolce">Dolci</button>
                 <button type="button" class="filter-chip" data-filter="Invecchiare">Da Invecchiare</button>
             </div>
 
@@ -1162,7 +910,7 @@
             <!-- Stato Vuoto -->
             <div id="empty-state" class="empty-state hidden">
                 <div class="empty-title">La tua cantina è ancora vuota</div>
-                <p class="empty-desc">Aggiungi la tua prima bottiglia con Gemini AI oppure carica 3 vini di esempio per esplorare subito grafici, alert e compatibilità gusto.</p>
+                <p class="empty-desc">Aggiungi la tua prima bottiglia con Gemini AI oppure carica 3 vini di esempio per provare subito grafici, alert scadenza e compatibilità gusto.</p>
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
                     <button type="button" id="empty-add-btn" class="btn-primary">+ Aggiungi vino</button>
                     <button type="button" id="empty-sample-btn" class="btn-secondary">Carica 3 vini di esempio</button>
@@ -1171,27 +919,83 @@
         </section>
 
         <!-- =====================================================================
-             TAB 2: STATISTICHE & GRAFICI VALORE (SVG NATIVO)
+             TAB 2: IL MIO GUSTO
+             ===================================================================== -->
+        <section id="tab-gusto" class="tab-view">
+            <h1 class="page-heading">Il mio Gusto</h1>
+            <p class="page-subheading">Imposta le tue preferenze sensoriali: EnikastWine calcola automaticamente la compatibilità (%) per ogni vino.</p>
+
+            <div class="panel-card">
+                <div class="panel-title">
+                    <span>Profilo Preferito (0–100)</span>
+                    <span id="taste-saved-pill" class="save-pill">Salvato ✓</span>
+                </div>
+
+                <div class="vivino-row">
+                    <div class="vivino-labels">
+                        <span>Leggero</span>
+                        <span class="vivino-metric-name">Corpo (<span id="lbl-pref-corpo">65</span>)</span>
+                        <span>Corposo</span>
+                    </div>
+                    <input type="range" id="pref-corpo" class="taste-slider" min="0" max="100" value="65">
+                </div>
+
+                <div class="vivino-row">
+                    <div class="vivino-labels">
+                        <span>Morbido</span>
+                        <span class="vivino-metric-name">Tannino (<span id="lbl-pref-tannino">60</span>)</span>
+                        <span>Tannico</span>
+                    </div>
+                    <input type="range" id="pref-tannino" class="taste-slider" min="0" max="100" value="60">
+                </div>
+
+                <div class="vivino-row">
+                    <div class="vivino-labels">
+                        <span>Secco</span>
+                        <span class="vivino-metric-name">Secchezza (<span id="lbl-pref-secchezza">15</span>)</span>
+                        <span>Dolce</span>
+                    </div>
+                    <input type="range" id="pref-secchezza" class="taste-slider" min="0" max="100" value="15">
+                </div>
+
+                <div class="vivino-row">
+                    <div class="vivino-labels">
+                        <span>Morbido</span>
+                        <span class="vivino-metric-name">Acidità (<span id="lbl-pref-acidita">55</span>)</span>
+                        <span>Fresco / Acido</span>
+                    </div>
+                    <input type="range" id="pref-acidita" class="taste-slider" min="0" max="100" value="55">
+                </div>
+
+                <div class="vivino-row">
+                    <div class="vivino-labels">
+                        <span>Fermo</span>
+                        <span class="vivino-metric-name">Bollicine (<span id="lbl-pref-bollicine">50</span>)</span>
+                        <span>Vivace</span>
+                    </div>
+                    <input type="range" id="pref-bollicine" class="taste-slider" min="0" max="100" value="50">
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 3: STATISTICHE & GRAFICI SVG NATIVI
              ===================================================================== -->
         <section id="tab-statistiche" class="tab-view">
-            <h1 class="page-heading">Statistiche & Valore</h1>
-            <p class="page-subheading">Stima totale della cantina e distribuzione del valore per tipologia, maturazione e scadenza.</p>
+            <h1 class="page-heading">Statistiche</h1>
+            <p class="page-subheading">Valore stimato della cantina, distribuzione per tipologia e stato di maturazione.</p>
 
-            <div class="stats-grid-2">
+            <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-label">Valore Totale</div>
                     <div id="kpi-total-value" class="stat-value accent">€0</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Bottiglie Totali</div>
+                    <div class="stat-label">Bottiglie</div>
                     <div id="kpi-total-bottles" class="stat-value">0</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Prezzo Medio</div>
-                    <div id="kpi-avg-price" class="stat-value">€0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Valore a Rischio ≤2 anni</div>
+                    <div class="stat-label">In Scadenza</div>
                     <div id="kpi-risk-value" class="stat-value" style="color:#B45309;">€0</div>
                 </div>
             </div>
@@ -1207,78 +1011,8 @@
             </div>
 
             <div class="panel-card">
-                <div class="panel-title">Scadenzario Valore (€) per Anno</div>
-                <div id="chart-schedule-container"></div>
-            </div>
-
-            <div class="panel-card">
-                <div class="panel-title">Top 5 Vini di Maggior Valore</div>
+                <div class="panel-title">Top 5 Bottiglie di Maggior Valore</div>
                 <div id="top5-container"></div>
-            </div>
-        </section>
-
-        <!-- =====================================================================
-             TAB 3: IL MIO GUSTO
-             ===================================================================== -->
-        <section id="tab-gusto" class="tab-view">
-            <h1 class="page-heading">Il mio Gusto</h1>
-            <p class="page-subheading">Imposta le tue preferenze: EnikastWine calcolerà automaticamente la compatibilità (%) per ogni bottiglia in cantina.</p>
-
-            <div class="panel-card">
-                <div class="panel-title">
-                    <span>Profilo Sensoriale Preferito</span>
-                    <span id="taste-saved-pill" class="save-pill">Salvato ✓</span>
-                </div>
-
-                <div class="vivino-row">
-                    <div class="vivino-labels">
-                        <span>Leggero</span>
-                        <span class="vivino-metric-name">Corpo (<span id="lbl-pref-body">65</span>)</span>
-                        <span>Corposo</span>
-                    </div>
-                    <input type="range" id="pref-body" class="taste-slider" min="0" max="100" value="65">
-                </div>
-
-                <div class="vivino-row">
-                    <div class="vivino-labels">
-                        <span>Morbido</span>
-                        <span class="vivino-metric-name">Tannino (<span id="lbl-pref-tannin">60</span>)</span>
-                        <span>Tannico</span>
-                    </div>
-                    <input type="range" id="pref-tannin" class="taste-slider" min="0" max="100" value="60">
-                </div>
-
-                <div class="vivino-row">
-                    <div class="vivino-labels">
-                        <span>Morbido</span>
-                        <span class="vivino-metric-name">Acidità (<span id="lbl-pref-acidity">55</span>)</span>
-                        <span>Fresco / Acido</span>
-                    </div>
-                    <input type="range" id="pref-acidity" class="taste-slider" min="0" max="100" value="55">
-                </div>
-
-                <div class="vivino-row">
-                    <div class="vivino-labels">
-                        <span>Secco</span>
-                        <span class="vivino-metric-name">Secchezza (<span id="lbl-pref-sweetness">15</span>)</span>
-                        <span>Dolce</span>
-                    </div>
-                    <input type="range" id="pref-sweetness" class="taste-slider" min="0" max="100" value="15">
-                </div>
-
-                <div class="vivino-row">
-                    <div class="vivino-labels">
-                        <span>Fermo</span>
-                        <span class="vivino-metric-name">Bollicine Bianchi/Spumanti (<span id="lbl-pref-fizz">50</span>)</span>
-                        <span>Vivace</span>
-                    </div>
-                    <input type="range" id="pref-fizz" class="taste-slider" min="0" max="100" value="50">
-                </div>
-
-                <div class="form-group" style="margin-top:16px; margin-bottom:0;">
-                    <label class="form-label" for="pref-notes">Note e stili preferiti (usati anche da Gemini AI)</label>
-                    <textarea id="pref-notes" class="form-control" placeholder="es. Note speziate, frutti rossi maturi, legno elegante, poca dolcezza, bollicine fini..."></textarea>
-                </div>
             </div>
         </section>
 
@@ -1287,11 +1021,11 @@
              ===================================================================== -->
         <section id="tab-impostazioni" class="tab-view">
             <h1 class="page-heading">Impostazioni</h1>
-            <p class="page-subheading">Configura Gemini AI, scegli il modello e gestisci il backup della tua cantina.</p>
+            <p class="page-subheading">Configura la chiave API di Google AI Studio, il modello Gemini e i backup della cantina.</p>
 
             <div class="panel-card">
                 <div class="panel-title">
-                    <span>Intelligenza Artificiale Gemini</span>
+                    <span>Configurazione Gemini AI</span>
                     <span id="api-status-badge" class="badge badge-decline">Non configurata</span>
                 </div>
 
@@ -1304,24 +1038,24 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="settings-model-select">Modello Gemini API</label>
+                    <label class="form-label" for="settings-model-select">Modello Gemini Predefinito</label>
                     <select id="settings-model-select" class="form-control">
-                        <option value="gemini-helium">Gemini Helium (Veloce - Consigliato)</option>
-                        <option value="gemini-4-neon">Gemini 4 Neon (Massima precisione)</option>
-                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultra-rapido)</option>
-                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Compatibilità)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Consigliato - Veloce)</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash (Alternativo)</option>
                     </select>
                 </div>
 
-                <button type="button" id="save-api-settings-btn" class="btn-primary" style="width:100%;">Salva Impostazioni AI</button>
+                <button type="button" id="save-api-settings-btn" class="btn-primary" style="width:100%;">Salva Impostazioni</button>
+                <div id="settings-save-feedback" class="gemini-feedback success hidden">Impostazioni salvate correttamente!</div>
             </div>
 
             <div class="panel-card">
-                <div class="panel-title">Backup & Dati Cantina</div>
+                <div class="panel-title">Backup & Gestione Dati</div>
                 <div style="display:flex; flex-direction:column; gap:10px;">
-                    <button type="button" id="export-json-btn" class="btn-secondary" style="width:100%;">⬇ Esporta Backup JSON</button>
+                    <button type="button" id="export-json-btn" class="btn-secondary" style="width:100%;">⬇ Esporta JSON (cantina_enikastwine_2026.json)</button>
                     <label class="btn-secondary" style="width:100%; cursor:pointer;">
-                        ⬆ Importa Backup JSON
+                        ⬆ Importa JSON
                         <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
                     </label>
                     <button type="button" id="settings-sample-btn" class="btn-secondary" style="width:100%;">🍷 Carica 3 vini di esempio</button>
@@ -1332,7 +1066,7 @@
     </main>
 
     <!-- =========================================================================
-         BARRA DI NAVIGAZIONE INFERIORE (4 TAB)
+         NAVIGAZIONE INFERIORE FISSA A 4 TAB
          ========================================================================= -->
     <nav class="bottom-nav" aria-label="Navigazione principale">
         <div class="bottom-nav-inner">
@@ -1342,17 +1076,17 @@
                 </svg>
                 <span>Cantina</span>
             </button>
-            <button type="button" class="nav-tab" data-tab="statistiche">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line>
-                </svg>
-                <span>Statistiche</span>
-            </button>
             <button type="button" class="nav-tab" data-tab="gusto">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                 </svg>
                 <span>Il mio Gusto</span>
+            </button>
+            <button type="button" class="nav-tab" data-tab="statistiche">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span>Statistiche</span>
             </button>
             <button type="button" class="nav-tab" data-tab="impostazioni">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1365,22 +1099,32 @@
     </nav>
 
     <!-- =========================================================================
-         MODALE AGGIUNGI / MODIFICA COMPLETA VINO
+         MODALE AGGIUNGI / MODIFICA VINO
          ========================================================================= -->
-                    <!-- Foto Etichetta (Pulsanti separati Fotocamera e Galleria per Android) -->
+    <div id="form-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 id="form-modal-title" class="modal-title">Nuova Bottiglia</h2>
+                <button type="button" id="close-form-btn" class="icon-btn" aria-label="Chiudi">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="wine-form">
+                    <input type="hidden" id="wine-id">
+
+                    <!-- Foto Etichetta (Pulsanti separati Fotocamera e Galleria) -->
                     <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-                        <div style="width:66px; height:84px; border-radius:10px; border:1px dashed var(--border); background:var(--bg-soft); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:11px; color:#262626; text-align:center; flex-shrink:0;">
+                        <div style="width:66px; height:86px; border-radius:10px; border:1px dashed var(--border); background:var(--bg-soft); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:11px; color:#1A1A1A; text-align:center; flex-shrink:0;">
                             <img id="photo-preview" class="hidden" style="width:100%; height:100%; object-fit:cover;" alt="Etichetta">
                             <span id="photo-placeholder">Foto<br>Etichetta</span>
                         </div>
                         <div style="flex:1;">
                             <label class="form-label">Etichetta del vino</label>
                             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                                <label class="btn-secondary" style="cursor:pointer; flex:1; min-width:115px; padding:8px 10px; font-size:12px;">
+                                <label class="btn-secondary" style="cursor:pointer; flex:1; min-width:110px; padding:8px 10px; font-size:12px;">
                                     📷 Scatta foto
                                     <input type="file" id="wine-camera-input" accept="image/*" capture="environment" class="hidden">
                                 </label>
-                                <label class="btn-secondary" style="cursor:pointer; flex:1; min-width:115px; padding:8px 10px; font-size:12px;">
+                                <label class="btn-secondary" style="cursor:pointer; flex:1; min-width:110px; padding:8px 10px; font-size:12px;">
                                     🖼️ Galleria
                                     <input type="file" id="wine-gallery-input" accept="image/*" class="hidden">
                                 </label>
@@ -1389,22 +1133,18 @@
                         </div>
                     </div>
 
-                    <!-- Box Gemini AI con selettore rapido modello -->
+                    <!-- Box Gemini AI con selettore modello e feedback esplicito -->
                     <div class="gemini-box">
                         <div class="form-group" style="margin-bottom:8px;">
                             <label class="form-label" for="form-model-select" style="font-size:11px;">Modello Gemini AI</label>
                             <select id="form-model-select" class="form-control" style="padding:8px 10px; font-size:12px;">
-                                <option value="gemini-helium">Gemini Helium (Veloce - Consigliato)</option>
-                                <option value="gemini-4-neon">Gemini 4 Neon (Massima precisione)</option>
-                                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultra-rapido)</option>
-                                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Compatibilità)</option>
+                                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Consigliato - Veloce)</option>
+                                <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
+                                <option value="gemini-2.0-flash">Gemini 2.0 Flash (Alternativo)</option>
                             </select>
                         </div>
                         <button type="button" id="gemini-btn" class="btn-primary" style="width:100%;">✨ Ricava dati con Gemini</button>
-                        <div id="gemini-key-warning" class="hidden" style="margin-top:8px; padding:8px 10px; background:#FFFFFF; border:1px solid #E5A9B3; border-radius:9px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                            <span>Chiave API Gemini mancante.</span>
-                            <button type="button" id="go-settings-from-form" class="btn-secondary" style="padding:5px 9px; font-size:11px;">Impostazioni</button>
-                        </div>
+                        <div id="gemini-feedback-box" class="gemini-feedback hidden"></div>
                     </div>
 
                     <div class="form-group">
@@ -1439,15 +1179,14 @@
                                 <option value="Bianco">Bianco</option>
                                 <option value="Bollicine">Bollicine</option>
                                 <option value="Rosato">Rosato</option>
-                                <option value="Dolce">Dolce</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="form-grid-2">
                         <div class="form-group">
-                            <label class="form-label" for="wine-region">Denominazione / Regione</label>
-                            <input type="text" id="wine-region" class="form-control" placeholder="es. Barolo DOCG, Piemonte">
+                            <label class="form-label" for="wine-region">Regione / Denominazione</label>
+                            <input type="text" id="wine-region" class="form-control" placeholder="es. Piemonte, Barolo DOCG">
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="wine-grapes">Vitigni</label>
@@ -1458,40 +1197,40 @@
                     <div class="section-divider">Finestra di Maturazione</div>
                     <div class="form-grid-3">
                         <div class="form-group">
-                            <label class="form-label" for="wine-start">Inizio</label>
+                            <label class="form-label" for="wine-start">Anno Inizio</label>
                             <input type="number" id="wine-start" class="form-control" placeholder="2025">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="wine-peak">Apice</label>
-                            <input type="number" id="wine-peak" class="form-control" placeholder="2027">
+                            <label class="form-label" for="wine-peak">Anno Apice</label>
+                            <input type="number" id="wine-peak" class="form-control" placeholder="2028">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="wine-end">Fine</label>
-                            <input type="number" id="wine-end" class="form-control" placeholder="2032">
+                            <label class="form-label" for="wine-end">Anno Fine</label>
+                            <input type="number" id="wine-end" class="form-control" placeholder="2034">
                         </div>
                     </div>
 
-                    <div class="section-divider">Caratteristiche Gusto (0-100)</div>
+                    <div class="section-divider">Profilo Gusto Stile Vivino (0–100)</div>
                     <div class="form-grid-2">
                         <div class="form-group">
-                            <label class="form-label" for="wine-body">Corpo (0-100)</label>
-                            <input type="number" id="wine-body" class="form-control" min="0" max="100" value="60">
+                            <label class="form-label" for="wine-corpo">Corpo (0-100)</label>
+                            <input type="number" id="wine-corpo" class="form-control" min="0" max="100" value="60">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="wine-tannin">Tannino (0-100)</label>
-                            <input type="number" id="wine-tannin" class="form-control" min="0" max="100" value="50">
+                            <label class="form-label" for="wine-tannino">Tannino (0-100)</label>
+                            <input type="number" id="wine-tannino" class="form-control" min="0" max="100" value="50">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="wine-acidity">Acidità (0-100)</label>
-                            <input type="number" id="wine-acidity" class="form-control" min="0" max="100" value="55">
+                            <label class="form-label" for="wine-secchezza">Secchezza/Dolcezza (0-100)</label>
+                            <input type="number" id="wine-secchezza" class="form-control" min="0" max="100" value="15">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="wine-sweetness">Secchezza/Dolcezza (0-100)</label>
-                            <input type="number" id="wine-sweetness" class="form-control" min="0" max="100" value="15">
+                            <label class="form-label" for="wine-acidita">Acidità (0-100)</label>
+                            <input type="number" id="wine-acidita" class="form-control" min="0" max="100" value="55">
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="wine-fizz">Bollicine (0-100)</label>
-                            <input type="number" id="wine-fizz" class="form-control" min="0" max="100" value="0">
+                            <label class="form-label" for="wine-bollicine">Bollicine (0-100)</label>
+                            <input type="number" id="wine-bollicine" class="form-control" min="0" max="100" value="0">
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="wine-temp">Temperatura servizio</label>
@@ -1499,24 +1238,15 @@
                         </div>
                     </div>
 
-                    <div class="section-divider">Note & Abbinamenti</div>
+                    <div class="section-divider">Descrizione & Abbinamenti</div>
                     <div class="form-group">
-                        <label class="form-label" for="wine-aroma">Profilo aromatico</label>
-                        <textarea id="wine-aroma" class="form-control" placeholder="Frutti rossi, spezie, fiori..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="wine-structure">Descrizione / Struttura</label>
-                        <textarea id="wine-structure" class="form-control" placeholder="Struttura, tannini, persistenza..."></textarea>
+                        <label class="form-label" for="wine-desc">Descrizione e caratteristiche</label>
+                        <textarea id="wine-desc" class="form-control" placeholder="Note aromatiche, struttura, evoluzione..."></textarea>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="wine-pairings">Abbinamenti</label>
                         <input type="text" id="wine-pairings" class="form-control" placeholder="es. Brasato, formaggi stagionati">
                     </div>
-                    <div class="form-group">
-                        <label class="form-label" for="wine-notes">Note personali di degustazione</label>
-                        <textarea id="wine-notes" class="form-control" placeholder="Le tue impressioni personali..."></textarea>
-                    </div>
-                    <input type="hidden" id="wine-tastenote">
                 </form>
             </div>
             <div class="modal-footer">
@@ -1546,16 +1276,15 @@
                 <div class="detail-actions-grid">
                     <button type="button" id="detail-uncork-btn" class="btn-primary">🍷 Stappa (-1)</button>
                     <button type="button" id="detail-add1-btn" class="btn-secondary">➕ Aggiungi (+1)</button>
-                    <button type="button" id="detail-gemini-btn" class="btn-secondary">✨ Aggiorna con Gemini</button>
                     <button type="button" id="detail-edit-btn" class="btn-secondary">Modifica completa</button>
-                    <button type="button" id="detail-delete-btn" class="btn-danger" style="grid-column: span 2;">Elimina vino</button>
+                    <button type="button" id="detail-delete-btn" class="btn-danger">Elimina vino</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- =========================================================================
-         MODALE CONFERMA PERSONALIZZATO (ZERO alert/confirm NATIVI)
+         MODALE CONFERMA PERSONALIZZATO (ZERO alert() / confirm())
          ========================================================================= -->
     <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true">
         <div class="modal-sheet" style="max-width:420px;">
@@ -1573,104 +1302,125 @@
     </div>
 
     <script>
+        /* =========================================================================
+           ENIKASTWINE - LOGICA COMPLETA IN JAVASCRIPT PURO (ZERO LIBRERIE ESTERNE)
+           ========================================================================= */
         document.addEventListener('DOMContentLoaded', function () {
-            /* =================================================================
-               1. COSTANTI & CHIAVI STORAGE (COMPATIBILI CON VERSIONI PRECEDENTI)
-               ================================================================= */
-            const CURRENT_YEAR = new Date().getFullYear();
-            const STORAGE_KEY_CELLAR = 'enikastwine_cellar_v1';
-            const STORAGE_KEY_API = 'enikastwine_gemini_key';
-            const STORAGE_KEY_MODEL = 'enikastwine_gemini_model';
-            const STORAGE_KEY_TASTE = 'enikastwine_taste_profile';
+            'use strict';
 
-            let wines = [];
-            let tasteProfile = {
-                body: 65,
-                tannin: 60,
-                acidity: 55,
-                sweetness: 15,
-                fizz: 50,
-                notes: 'Note speziate, frutti rossi maturi, legno elegante, poca dolcezza.'
+            var CURRENT_YEAR = 2026;
+            var STORAGE_KEY_CELLAR = 'enikastwine_cellar_v1';
+            var STORAGE_KEY_TASTE = 'enikastwine_taste_v1';
+            var STORAGE_KEY_API = 'enikastwine_gemini_key';
+            var STORAGE_KEY_MODEL = 'enikastwine_gemini_model';
+            var VALID_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+
+            var wines = [];
+            var tasteProfile = {
+                corpo: 65,
+                tannino: 60,
+                secchezza: 15,
+                acidita: 55,
+                bollicine: 50
             };
-            let activeTab = 'cantina';
-            let activeFilter = 'Tutti';
-            let searchQuery = '';
-            let currentPhotoBase64 = '';
-            let currentDetailId = null;
-            let inlineEditMode = false;
 
-            /* =================================================================
-               2. MIGRAZIONE AUTOMATICA & PERSISTENZA
-               ================================================================= */
-            function getDefaultVivinoByType(type) {
-                if (type === 'Rosso') return { body: 72, tannin: 65, acidity: 55, sweetness: 12, fizz: 0 };
-                if (type === 'Bianco') return { body: 45, tannin: 0, acidity: 68, sweetness: 18, fizz: 10 };
-                if (type === 'Bollicine') return { body: 40, tannin: 0, acidity: 75, sweetness: 20, fizz: 85 };
-                if (type === 'Rosato') return { body: 38, tannin: 18, acidity: 68, sweetness: 18, fizz: 5 };
-                if (type === 'Dolce') return { body: 68, tannin: 10, acidity: 55, sweetness: 82, fizz: 15 };
-                return { body: 60, tannin: 40, acidity: 55, sweetness: 15, fizz: 0 };
-            }
+            var activeTab = 'cantina';
+            var activeFilter = 'Tutti';
+            var searchQuery = '';
+            var currentPhotoBase64 = '';
+            var currentDetailId = null;
+            var inlineEditMode = false;
 
-            function normalizeWine(w) {
-                const year = parseInt(w.year, 10) || CURRENT_YEAR;
-                const type = w.type || 'Rosso';
-                const defs = getDefaultVivinoByType(type);
-                const startYear = parseInt(w.startYear || w.drinkStart, 10) || (year + 2);
-                const peakYear = parseInt(w.peakYear, 10) || (startYear + 2);
-                const endYear = parseInt(w.endYear || w.drinkEnd, 10) || (peakYear + 4);
-
-                return {
-                    id: w.id || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-                    name: w.name || 'Vino senza nome',
-                    producer: w.producer || '',
-                    region: w.region || '',
-                    year: year,
-                    type: type,
-                    quantity: w.quantity != null ? Math.max(0, parseInt(w.quantity, 10) || 0) : 1,
-                    price: parseFloat(w.price) || 0,
-                    grapes: w.grapes || '',
-                    servingTemp: w.servingTemp || '',
-                    aroma: w.aroma || '',
-                    structure: w.structure || '',
-                    pairings: w.pairings || '',
-                    notes: w.notes || '',
-                    tasteNote: w.tasteNote || '',
-                    photo: w.photo || '',
-                    startYear: startYear,
-                    peakYear: peakYear,
-                    endYear: endYear,
-                    // Manteniamo anche gli alias per retrocompatibilità
-                    drinkStart: startYear,
-                    drinkEnd: endYear,
-                    body: w.body != null ? clamp100(w.body) : defs.body,
-                    tannin: w.tannin != null ? clamp100(w.tannin) : defs.tannin,
-                    acidity: w.acidity != null ? clamp100(w.acidity) : defs.acidity,
-                    sweetness: w.sweetness != null ? clamp100(w.sweetness) : defs.sweetness,
-                    fizz: w.fizz != null ? clamp100(w.fizz) : defs.fizz,
-                    updatedAt: w.updatedAt || Date.now()
-                };
-            }
-
-            function clamp100(v) {
-                const n = parseInt(v, 10);
-                if (isNaN(n)) return 50;
+            /* -----------------------------------------------------------------
+               UTILITÀ BASE
+               ----------------------------------------------------------------- */
+            function clamp100(val, fallback) {
+                var n = parseInt(val, 10);
+                if (isNaN(n)) return fallback != null ? fallback : 50;
                 return Math.max(0, Math.min(100, n));
             }
 
+            function escapeHtml(str) {
+                return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                });
+            }
+
+            function getTypeColor(type) {
+                if (type === 'Rosso') return '#722F37';
+                if (type === 'Bianco') return '#C9A84C';
+                if (type === 'Bollicine') return '#E2C97E';
+                if (type === 'Rosato') return '#D97B8A';
+                return '#722F37';
+            }
+
+            function getDefaultVivino(type) {
+                if (type === 'Rosso') return { corpo: 75, tannino: 68, secchezza: 12, acidita: 55, bollicine: 0 };
+                if (type === 'Bianco') return { corpo: 45, tannino: 0, secchezza: 18, acidita: 68, bollicine: 10 };
+                if (type === 'Bollicine') return { corpo: 40, tannino: 0, secchezza: 20, acidita: 75, bollicine: 85 };
+                if (type === 'Rosato') return { corpo: 38, tannino: 15, secchezza: 18, acidita: 68, bollicine: 5 };
+                return { corpo: 60, tannino: 40, secchezza: 15, acidita: 55, bollicine: 0 };
+            }
+
+            /* Normalizza qualsiasi vino (anche da versioni precedenti di EnikastWine) */
+            function normalizeWine(raw) {
+                var w = raw || {};
+                var annata = parseInt(w.annata || w.year, 10) || (CURRENT_YEAR - 2);
+                var tipologia = w.tipologia || w.type || 'Rosso';
+                if (['Rosso', 'Bianco', 'Bollicine', 'Rosato'].indexOf(tipologia) === -1) tipologia = 'Rosso';
+                var defs = getDefaultVivino(tipologia);
+
+                var annoInizio = parseInt(w.annoInizio || w.startYear || w.drinkStart, 10) || (annata + 2);
+                var annoApice = parseInt(w.annoApice || w.peakYear, 10) || (annoInizio + 2);
+                var annoFine = parseInt(w.annoFine || w.endYear || w.drinkEnd, 10) || (annoApice + 4);
+                var descCombined = w.descrizione || [w.aroma, w.structure].filter(Boolean).join(' ') || '';
+
+                return {
+                    id: w.id || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                    nome: w.nome || w.name || 'Vino senza nome',
+                    produttore: w.produttore || w.producer || '',
+                    annata: annata,
+                    tipologia: tipologia,
+                    quantita: w.quantita != null ? Math.max(0, parseInt(w.quantita, 10) || 0) : (w.quantity != null ? Math.max(0, parseInt(w.quantity, 10) || 0) : 1),
+                    prezzoStimato: parseFloat(w.prezzoStimato != null ? w.prezzoStimato : w.price) || 0,
+                    regione: w.regione || w.region || '',
+                    vitigni: w.vitigni || w.grapes || '',
+                    temperaturaServizio: w.temperaturaServizio || w.servingTemp || '',
+                    descrizione: descCombined,
+                    abbinamenti: w.abbinamenti || w.pairings || '',
+                    foto: w.foto || w.photo || '',
+                    annoInizio: annoInizio,
+                    annoApice: annoApice,
+                    annoFine: annoFine,
+                    corpo: clamp100(w.corpo != null ? w.corpo : w.body, defs.corpo),
+                    tannino: clamp100(w.tannino != null ? w.tannino : w.tannin, defs.tannino),
+                    secchezza: clamp100(w.secchezza != null ? w.secchezza : w.sweetness, defs.secchezza),
+                    acidita: clamp100(w.acidita != null ? w.acidita : w.acidity, defs.acidita),
+                    bollicine: clamp100(w.bollicine != null ? w.bollicine : w.fizz, defs.bollicine)
+                };
+            }
+
+            /* -----------------------------------------------------------------
+               PERSISTENZA LOCALSTORAGE
+               ----------------------------------------------------------------- */
             function loadState() {
                 try {
-                    const raw = localStorage.getItem(STORAGE_KEY_CELLAR);
-                    const parsed = raw ? JSON.parse(raw) : [];
+                    var rawWines = localStorage.getItem(STORAGE_KEY_CELLAR);
+                    var parsed = rawWines ? JSON.parse(rawWines) : [];
                     wines = Array.isArray(parsed) ? parsed.map(normalizeWine) : [];
                 } catch (e) {
                     wines = [];
                 }
 
                 try {
-                    const rawTaste = localStorage.getItem(STORAGE_KEY_TASTE);
+                    var rawTaste = localStorage.getItem(STORAGE_KEY_TASTE);
                     if (rawTaste) {
-                        const tp = JSON.parse(rawTaste);
-                        tasteProfile = Object.assign({}, tasteProfile, tp);
+                        var t = JSON.parse(rawTaste);
+                        tasteProfile.corpo = clamp100(t.corpo != null ? t.corpo : t.body, 65);
+                        tasteProfile.tannino = clamp100(t.tannino != null ? t.tannino : t.tannin, 60);
+                        tasteProfile.secchezza = clamp100(t.secchezza != null ? t.secchezza : t.sweetness, 15);
+                        tasteProfile.acidita = clamp100(t.acidita != null ? t.acidita : t.acidity, 55);
+                        tasteProfile.bollicine = clamp100(t.bollicine != null ? t.bollicine : t.fizz, 50);
                     }
                 } catch (e) { /* usa default */ }
             }
@@ -1679,11 +1429,11 @@
                 try {
                     localStorage.setItem(STORAGE_KEY_CELLAR, JSON.stringify(wines));
                 } catch (e) {
-                    showToast('Spazio locale pieno: prova a rimuovere qualche foto.', 'error');
+                    showToast('Memoria locale piena: prova a rimuovere qualche foto.', 'error');
                 }
             }
 
-            function saveTasteProfile() {
+            function saveTaste() {
                 try {
                     localStorage.setItem(STORAGE_KEY_TASTE, JSON.stringify(tasteProfile));
                 } catch (e) { /* ignore */ }
@@ -1694,113 +1444,111 @@
             }
 
             function getSelectedModel() {
-                const validModels = ['gemini-helium', 'gemini-4-neon', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
                 try {
-                    const saved = localStorage.getItem(STORAGE_KEY_MODEL);
-                    if (saved && validModels.indexOf(saved) !== -1) return saved;
+                    var m = localStorage.getItem(STORAGE_KEY_MODEL);
+                    if (m && VALID_MODELS.indexOf(m) !== -1) return m;
                 } catch (e) { /* ignore */ }
-                return 'gemini-helium';
+                return 'gemini-2.5-flash';
             }
 
             function setSelectedModel(model) {
-                try { localStorage.setItem(STORAGE_KEY_MODEL, model); } catch (e) { /* ignore */ }
-                document.getElementById('settings-model-select').value = model;
-                document.getElementById('form-model-select').value = model;
+                var safeModel = VALID_MODELS.indexOf(model) !== -1 ? model : 'gemini-2.5-flash';
+                try { localStorage.setItem(STORAGE_KEY_MODEL, safeModel); } catch (e) { /* ignore */ }
+                var s1 = document.getElementById('settings-model-select');
+                var s2 = document.getElementById('form-model-select');
+                if (s1) s1.value = safeModel;
+                if (s2) s2.value = safeModel;
             }
 
-            /* =================================================================
-               3. LOGICA MATURAZIONE, ALERT SCADENZA (<= 2 ANNI) & COMPATIBILITÀ GUSTO
-               ================================================================= */
+            /* -----------------------------------------------------------------
+               LOGICA MATURAZIONE, SCADENZA (<= 2 ANNI) E COMPATIBILITÀ GUSTO
+               ----------------------------------------------------------------- */
             function getExpiryStatus(w) {
-                if ((w.quantity || 0) <= 0 || !w.endYear) return null;
-                const diff = w.endYear - CURRENT_YEAR;
-                if (diff < 0) {
-                    return { level: 'overdue', label: '🚨 Oltre il decadimento', cls: 'badge-overdue', yearsLeft: diff };
-                }
-                if (diff <= 2) {
-                    return { level: 'expiring', label: '⚠️ Da bere entro 2 anni', cls: 'badge-expiring', yearsLeft: diff };
-                }
+                if ((w.quantita || 0) <= 0 || !w.annoFine) return null;
+                var diff = w.annoFine - CURRENT_YEAR;
+                if (diff < 0) return { level: 'overdue', label: '🚨 Oltre scadenza', cls: 'badge-overdue' };
+                if (diff <= 2) return { level: 'expiring', label: '⚠️ In scadenza', cls: 'badge-expiring' };
                 return null;
             }
 
             function getMaturationStatus(w) {
-                if (CURRENT_YEAR < w.startYear) return { key: 'young', label: 'Giovane', cls: 'badge-young' };
-                if (CURRENT_YEAR > w.endYear) return { key: 'decline', label: 'Oltre', cls: 'badge-decline' };
-                if (Math.abs(CURRENT_YEAR - w.peakYear) <= 1) return { key: 'peak', label: "All'Apice", cls: 'badge-peak' };
+                if (CURRENT_YEAR < w.annoInizio) return { key: 'young', label: 'Giovane', cls: 'badge-young' };
+                if (CURRENT_YEAR > w.annoFine) return { key: 'decline', label: 'Declino', cls: 'badge-decline' };
+                if (Math.abs(CURRENT_YEAR - w.annoApice) <= 1) return { key: 'peak', label: "All'Apice", cls: 'badge-peak' };
                 return { key: 'evolving', label: 'In evoluzione', cls: 'badge-evolving' };
             }
 
             function computeTasteMatch(w) {
-                const isRedOrRose = w.type === 'Rosso' || w.type === 'Rosato';
-                const diffs = [
-                    { name: 'corpo', diff: Math.abs(w.body - tasteProfile.body), wineVal: w.body, prefVal: tasteProfile.body },
-                    { name: 'acidità', diff: Math.abs(w.acidity - tasteProfile.acidity), wineVal: w.acidity, prefVal: tasteProfile.acidity },
-                    { name: 'secchezza', diff: Math.abs(w.sweetness - tasteProfile.sweetness), wineVal: w.sweetness, prefVal: tasteProfile.sweetness }
+                var isRed = (w.tipologia === 'Rosso' || w.tipologia === 'Rosato');
+                var diffs = [
+                    Math.abs(w.corpo - tasteProfile.corpo),
+                    Math.abs(w.secchezza - tasteProfile.secchezza),
+                    Math.abs(w.acidita - tasteProfile.acidita),
+                    isRed ? Math.abs(w.tannino - tasteProfile.tannino) : Math.abs(w.bollicine - tasteProfile.bollicine)
                 ];
-
-                if (isRedOrRose) {
-                    diffs.push({ name: 'tannino', diff: Math.abs(w.tannin - tasteProfile.tannin), wineVal: w.tannin, prefVal: tasteProfile.tannin });
-                } else {
-                    diffs.push({ name: 'bollicine', diff: Math.abs(w.fizz - tasteProfile.fizz), wineVal: w.fizz, prefVal: tasteProfile.fizz });
-                }
-
-                const avgDiff = diffs.reduce(function (acc, d) { return acc + d.diff; }, 0) / diffs.length;
-                const score = Math.max(5, Math.min(100, Math.round(100 - avgDiff)));
-
-                let verdict = 'Fuori dal tuo stile abituale';
-                if (score >= 82) verdict = 'Ottima affinità';
-                else if (score >= 65) verdict = 'Buona affinità';
+                var avg = (diffs[0] + diffs[1] + diffs[2] + diffs[3]) / 4;
+                var score = Math.max(5, Math.min(100, Math.round(100 - avg)));
+                var verdict = 'Fuori dal tuo stile abituale';
+                if (score >= 82) verdict = 'Ottima affinità con il tuo gusto';
+                else if (score >= 65) verdict = 'Buona affinità con il tuo gusto';
                 else if (score >= 50) verdict = 'Affinità discreta';
-
-                const best = diffs.slice().sort(function (a, b) { return a.diff - b.diff; })[0];
-                const worst = diffs.slice().sort(function (a, b) { return b.diff - a.diff; })[0];
-
-                let summary = 'Molto in linea per ' + best.name;
-                if (worst.diff >= 25) {
-                    summary += '; si discosta un po\' per ' + worst.name + '.';
-                } else {
-                    summary += ' ed equilibrio generale.';
-                }
-
-                return { score: score, verdict: verdict, summary: summary };
+                return { score: score, verdict: verdict };
             }
 
-            function getTypeColor(type) {
-                switch (type) {
-                    case 'Rosso': return '#7B1E32';
-                    case 'Bianco': return '#C9A84C';
-                    case 'Bollicine': return '#E2C97E';
-                    case 'Rosato': return '#D97B8A';
-                    case 'Dolce': return '#A16207';
-                    default: return '#7B1E32';
-                }
+            /* -----------------------------------------------------------------
+               TOAST & MODALE DI CONFERMA
+               ----------------------------------------------------------------- */
+            function showToast(message, type) {
+                var container = document.getElementById('toast-container');
+                if (!container) return;
+                var el = document.createElement('div');
+                el.className = 'toast' + (type ? ' ' + type : '');
+                el.textContent = message;
+                container.appendChild(el);
+                setTimeout(function () {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(-6px)';
+                    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+                }, 3000);
             }
 
-            function escapeHtml(str) {
-                return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
-                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-                });
+            function openConfirmModal(title, message, okLabel, cancelLabel, onOk, onCancel) {
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                var okBtn = document.getElementById('confirm-ok-btn');
+                var cancelBtn = document.getElementById('confirm-cancel-btn');
+                okBtn.textContent = okLabel || 'Conferma';
+                cancelBtn.textContent = cancelLabel || 'Annulla';
+                okBtn.onclick = function () {
+                    document.getElementById('confirm-modal').classList.remove('open');
+                    if (onOk) onOk();
+                };
+                cancelBtn.onclick = function () {
+                    document.getElementById('confirm-modal').classList.remove('open');
+                    if (onCancel) onCancel();
+                };
+                document.getElementById('confirm-modal').classList.add('open');
             }
 
-            /* =================================================================
-               4. RENDERING CANTINA (DASHBOARD, ALERT, LISTA)
-               ================================================================= */
+            /* -----------------------------------------------------------------
+               RENDERING CANTINA
+               ----------------------------------------------------------------- */
             function renderCantina() {
-                let totalBottles = 0;
-                let totalValue = 0;
-                let peakBottles = 0;
-                const alertWines = [];
-                let overdueCount = 0;
+                var totalBottles = 0;
+                var totalValue = 0;
+                var peakBottles = 0;
+                var alertWines = [];
+                var overdueCount = 0;
 
                 wines.forEach(function (w) {
-                    const qty = w.quantity || 0;
-                    totalBottles += qty;
-                    totalValue += qty * (w.price || 0);
-                    if (qty > 0 && getMaturationStatus(w).key === 'peak') peakBottles += qty;
-                    const exp = getExpiryStatus(w);
+                    var q = w.quantita || 0;
+                    totalBottles += q;
+                    totalValue += q * (w.prezzoStimato || 0);
+                    if (q > 0 && getMaturationStatus(w).key === 'peak') peakBottles += q;
+                    var exp = getExpiryStatus(w);
                     if (exp) {
-                        alertWines.push({ wine: w, exp: exp });
-                        if (exp.level === 'overdue') overdueCount += qty;
+                        alertWines.push(w);
+                        if (exp.level === 'overdue') overdueCount += q;
                     }
                 });
 
@@ -1809,97 +1557,89 @@
                 document.getElementById('stat-peak').textContent = peakBottles;
 
                 // Banner Alert Scadenza
-                const bannerEl = document.getElementById('expiry-alert-banner');
+                var banner = document.getElementById('expiry-alert-banner');
                 if (alertWines.length > 0) {
-                    const alertBottles = alertWines.reduce(function (s, item) { return s + (item.wine.quantity || 0); }, 0);
-                    const firstWine = alertWines[0].wine;
-                    bannerEl.className = 'alert-banner' + (overdueCount > 0 ? ' has-overdue' : '');
-                    bannerEl.innerHTML =
-                        '<div class="alert-banner-top">' +
-                            '<div class="alert-icon">' + (overdueCount > 0 ? '🚨' : '⚠️') + '</div>' +
+                    var alertBottles = alertWines.reduce(function (s, w) { return s + (w.quantita || 0); }, 0);
+                    var firstW = alertWines[0];
+                    banner.className = 'alert-banner' + (overdueCount > 0 ? ' has-overdue' : '');
+                    banner.innerHTML =
+                        '<div style="display:flex; gap:10px; align-items:flex-start;">' +
+                            '<div style="font-size:18px;">' + (overdueCount > 0 ? '🚨' : '⚠️') + '</div>' +
                             '<div>' +
-                                '<div class="alert-title">' + alertBottles + ' bottigli' + (alertBottles === 1 ? 'a' : 'e') + ' in scadenza (≤2 anni dal decadimento)</div>' +
-                                '<div class="alert-desc">' + alertWines.length + ' etichett' + (alertWines.length === 1 ? 'a' : 'e') + ' da consumare a breve, a partire da <strong>' + escapeHtml(firstWine.name) + ' ' + firstWine.year + '</strong> (fine ' + firstWine.endYear + ').</div>' +
+                                '<div class="alert-title">' + alertBottles + ' bottigli' + (alertBottles === 1 ? 'a' : 'e') + ' in scadenza (≤2 anni)</div>' +
+                                '<div class="alert-desc">Da bere entro il ' + firstW.annoFine + ': <strong>' + escapeHtml(firstW.nome) + ' ' + firstW.annata + '</strong>' + (alertWines.length > 1 ? ' e altre ' + (alertWines.length - 1) + ' etichette.' : '.') + '</div>' +
                             '</div>' +
                         '</div>' +
                         '<div class="alert-actions">' +
-                            '<button type="button" class="alert-btn" id="banner-filter-exp-btn">Filtra in scadenza</button>' +
-                            '<button type="button" class="alert-btn" id="banner-open-first-btn">Apri ' + escapeHtml(firstWine.name) + '</button>' +
+                            '<button type="button" class="alert-btn" id="banner-filter-btn">Filtra in scadenza</button>' +
+                            '<button type="button" class="alert-btn" id="banner-open-btn">Apri scheda</button>' +
                         '</div>';
-
-                    document.getElementById('banner-filter-exp-btn').onclick = function () {
-                        setFilter('Scadenza');
-                    };
-                    document.getElementById('banner-open-first-btn').onclick = function () {
-                        openDetailModal(firstWine.id);
-                    };
+                    document.getElementById('banner-filter-btn').addEventListener('click', function () { setFilter('Scadenza'); });
+                    document.getElementById('banner-open-btn').addEventListener('click', function () { openDetailModal(firstW.id); });
                 } else {
-                    bannerEl.classList.add('hidden');
+                    banner.classList.add('hidden');
                 }
 
-                // Filtraggio lista
-                const q = searchQuery.trim().toLowerCase();
-                const filtered = wines.filter(function (w) {
-                    const status = getMaturationStatus(w);
-                    const exp = getExpiryStatus(w);
+                // Filtro + Ricerca
+                var query = searchQuery.trim().toLowerCase();
+                var filtered = wines.filter(function (w) {
+                    var mat = getMaturationStatus(w);
+                    var exp = getExpiryStatus(w);
                     if (activeFilter === 'Scadenza' && !exp) return false;
-                    if (activeFilter === 'Apice' && status.key !== 'peak') return false;
-                    if (activeFilter === 'Invecchiare' && status.key !== 'young' && status.key !== 'evolving') return false;
-                    if (['Rosso', 'Bianco', 'Bollicine', 'Rosato', 'Dolce'].indexOf(activeFilter) !== -1 && w.type !== activeFilter) return false;
-
-                    if (q) {
-                        const hay = [w.name, w.producer, w.grapes, w.region, w.year].join(' ').toLowerCase();
-                        if (hay.indexOf(q) === -1) return false;
+                    if (activeFilter === 'Apice' && mat.key !== 'peak') return false;
+                    if (activeFilter === 'Invecchiare' && mat.key !== 'young' && mat.key !== 'evolving') return false;
+                    if (['Rosso', 'Bianco', 'Bollicine', 'Rosato'].indexOf(activeFilter) !== -1 && w.tipologia !== activeFilter) return false;
+                    if (query) {
+                        var hay = [w.nome, w.produttore, w.vitigni, w.regione, w.annata].join(' ').toLowerCase();
+                        if (hay.indexOf(query) === -1) return false;
                     }
                     return true;
                 });
 
-                const listEl = document.getElementById('wine-list');
-                const emptyEl = document.getElementById('empty-state');
+                var listEl = document.getElementById('wine-list');
+                var emptyEl = document.getElementById('empty-state');
 
                 if (wines.length === 0) {
                     listEl.innerHTML = '';
                     emptyEl.classList.remove('hidden');
                     return;
                 }
-
                 emptyEl.classList.add('hidden');
 
                 if (filtered.length === 0) {
-                    listEl.innerHTML = '<div class="empty-state"><div class="empty-title">Nessun vino trovato</div><p class="empty-desc">Prova a cambiare filtro o testo di ricerca.</p></div>';
+                    listEl.innerHTML = '<div class="empty-state"><div class="empty-title">Nessun vino trovato</div><p class="empty-desc">Prova a modificare la ricerca o il filtro selezionato.</p></div>';
                     return;
                 }
 
                 listEl.innerHTML = filtered.map(function (w) {
-                    const status = getMaturationStatus(w);
-                    const exp = getExpiryStatus(w);
-                    const match = computeTasteMatch(w);
-                    const thumb = w.photo
-                        ? '<img src="' + w.photo + '" alt="' + escapeHtml(w.name) + '">'
-                        : '<span class="thumb-dot" style="background:' + getTypeColor(w.type) + ';"></span><span class="thumb-type-text">' + escapeHtml(w.type) + '</span>';
-
-                    const subParts = [w.producer, w.region].filter(Boolean).join(' · ');
-                    const priceText = w.price ? '€' + parseFloat(w.price).toFixed(0) : '—';
+                    var mat = getMaturationStatus(w);
+                    var exp = getExpiryStatus(w);
+                    var match = computeTasteMatch(w);
+                    var thumb = w.foto
+                        ? '<img src="' + w.foto + '" alt="' + escapeHtml(w.nome) + '">'
+                        : '<span class="thumb-dot" style="background:' + getTypeColor(w.tipologia) + ';"></span><span class="thumb-type-text">' + escapeHtml(w.tipologia) + '</span>';
+                    var sub = [w.produttore, w.regione].filter(Boolean).join(' · ') || w.vitigni || 'Cantina personale';
+                    var priceTxt = w.prezzoStimato ? '€' + parseFloat(w.prezzoStimato).toFixed(0) : '—';
 
                     return (
                         '<article class="wine-card" data-id="' + escapeHtml(w.id) + '">' +
                             '<div class="wine-thumb">' + thumb + '</div>' +
                             '<div class="wine-info">' +
                                 '<div class="wine-top-row">' +
-                                    '<div class="wine-name">' + escapeHtml(w.name) + '</div>' +
-                                    '<div class="wine-year">' + escapeHtml(w.year) + '</div>' +
+                                    '<div class="wine-name">' + escapeHtml(w.nome) + '</div>' +
+                                    '<div class="wine-year">' + escapeHtml(w.annata) + '</div>' +
                                 '</div>' +
-                                '<div class="wine-sub">' + escapeHtml(subParts || w.grapes || 'Cantina personale') + '</div>' +
+                                '<div class="wine-sub">' + escapeHtml(sub) + '</div>' +
                                 '<div class="wine-badges-row">' +
-                                    '<span class="badge ' + status.cls + '">' + status.label + '</span>' +
+                                    '<span class="badge ' + mat.cls + '">' + mat.label + '</span>' +
                                     (exp ? '<span class="badge ' + exp.cls + '">' + exp.label + '</span>' : '') +
                                     '<span class="badge badge-taste">' + match.score + '% Gusto</span>' +
                                 '</div>' +
                                 '<div class="wine-bottom-row">' +
-                                    '<span class="wine-price">' + priceText + '</span>' +
+                                    '<span class="wine-price">' + priceTxt + '</span>' +
                                     '<div class="qty-controls">' +
                                         '<button type="button" class="qty-btn" data-qty-action="dec" data-id="' + escapeHtml(w.id) + '" aria-label="Riduci">−</button>' +
-                                        '<span class="qty-val">' + (w.quantity || 0) + '</span>' +
+                                        '<span class="qty-val">' + w.quantita + '</span>' +
                                         '<button type="button" class="qty-btn" data-qty-action="inc" data-id="' + escapeHtml(w.id) + '" aria-label="Aumenta">+</button>' +
                                     '</div>' +
                                 '</div>' +
@@ -1909,173 +1649,132 @@
                 }).join('');
             }
 
-            /* =================================================================
-               5. RENDERING STATISTICHE & GRAFICI SVG NATIVI
-               ================================================================= */
+            /* -----------------------------------------------------------------
+               RENDERING STATISTICHE (SVG NATIVO)
+               ----------------------------------------------------------------- */
             function renderStatistics() {
-                let totalBottles = 0;
-                let totalValue = 0;
-                let riskValue = 0;
+                var totalBottles = 0;
+                var totalValue = 0;
+                var riskValue = 0;
 
-                const byType = {
-                    Rosso: { val: 0, qty: 0, color: '#7B1E32' },
+                var byType = {
+                    Rosso: { val: 0, qty: 0, color: '#722F37' },
                     Bianco: { val: 0, qty: 0, color: '#C9A84C' },
                     Bollicine: { val: 0, qty: 0, color: '#E2C97E' },
-                    Rosato: { val: 0, qty: 0, color: '#D97B8A' },
-                    Dolce: { val: 0, qty: 0, color: '#A16207' }
+                    Rosato: { val: 0, qty: 0, color: '#D97B8A' }
                 };
 
-                const byMat = {
+                var byMat = {
                     Giovani: { val: 0, color: '#2563EB' },
                     'In evoluzione': { val: 0, color: '#D97706' },
-                    "All'Apice": { val: 0, color: '#7B1E32' },
-                    'In scadenza ≤2a': { val: 0, color: '#EA580C' },
-                    Oltre: { val: 0, color: '#52525B' }
+                    "All'Apice": { val: 0, color: '#722F37' },
+                    'In scadenza': { val: 0, color: '#EA580C' },
+                    Declino: { val: 0, color: '#52525B' }
                 };
 
-                const byYear = {};
-
                 wines.forEach(function (w) {
-                    const qty = w.quantity || 0;
-                    if (qty <= 0) return;
-                    const val = qty * (w.price || 0);
-                    totalBottles += qty;
+                    var q = w.quantita || 0;
+                    if (q <= 0) return;
+                    var val = q * (w.prezzoStimato || 0);
+                    totalBottles += q;
                     totalValue += val;
 
-                    const exp = getExpiryStatus(w);
+                    var exp = getExpiryStatus(w);
                     if (exp) riskValue += val;
 
-                    const tKey = byType[w.type] ? w.type : 'Rosso';
-                    byType[tKey].val += val;
-                    byType[tKey].qty += qty;
+                    var tk = byType[w.tipologia] ? w.tipologia : 'Rosso';
+                    byType[tk].val += val;
+                    byType[tk].qty += q;
 
-                    const mat = getMaturationStatus(w);
-                    if (exp && exp.level === 'overdue') byMat['Oltre'].val += val;
-                    else if (exp && exp.level === 'expiring') byMat['In scadenza ≤2a'].val += val;
-                    else if (mat.key === 'young') byMat['Giovani'].val += val;
+                    var mat = getMaturationStatus(w);
+                    if (exp && exp.level === 'overdue') byMat.Declino.val += val;
+                    else if (exp && exp.level === 'expiring') byMat['In scadenza'].val += val;
+                    else if (mat.key === 'young') byMat.Giovani.val += val;
                     else if (mat.key === 'peak') byMat["All'Apice"].val += val;
                     else byMat['In evoluzione'].val += val;
-
-                    const ey = w.endYear || (CURRENT_YEAR + 5);
-                    byYear[ey] = (byYear[ey] || 0) + val;
                 });
 
-                const avgPrice = totalBottles > 0 ? (totalValue / totalBottles) : 0;
                 document.getElementById('kpi-total-value').textContent = '€' + Math.round(totalValue).toLocaleString('it-IT');
                 document.getElementById('kpi-total-bottles').textContent = totalBottles;
-                document.getElementById('kpi-avg-price').textContent = '€' + avgPrice.toFixed(0);
                 document.getElementById('kpi-risk-value').textContent = '€' + Math.round(riskValue).toLocaleString('it-IT');
 
-                // 1) Grafico a Ciambella SVG (Tipologie)
-                const donutEl = document.getElementById('chart-donut-container');
-                const typeEntries = Object.keys(byType).map(function (k) {
+                // Grafico a Ciambella SVG
+                var donutEl = document.getElementById('chart-donut-container');
+                var entries = Object.keys(byType).map(function (k) {
                     return { name: k, val: byType[k].val, qty: byType[k].qty, color: byType[k].color };
                 }).filter(function (e) { return e.qty > 0; });
 
-                if (totalValue <= 0 || typeEntries.length === 0) {
-                    donutEl.innerHTML = '<p style="font-size:13px; color:#262626;">Aggiungi vini con prezzo per visualizzare il grafico.</p>';
+                if (totalValue <= 0 || entries.length === 0) {
+                    donutEl.innerHTML = '<p style="font-size:13px; color:#1A1A1A;">Aggiungi vini con prezzo stimato per visualizzare il grafico.</p>';
                 } else {
-                    const radius = 52;
-                    const circ = 2 * Math.PI * radius;
-                    let offset = 0;
-                    const slices = typeEntries.map(function (e) {
-                        const pct = e.val / totalValue;
-                        const dash = pct * circ;
-                        const slice = '<circle cx="70" cy="70" r="' + radius + '" fill="none" stroke="' + e.color + '" stroke-width="20" stroke-dasharray="' + dash.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 70 70)"/>';
+                    var r = 52;
+                    var circ = 2 * Math.PI * r;
+                    var offset = 0;
+                    var slices = entries.map(function (e) {
+                        var dash = (e.val / totalValue) * circ;
+                        var s = '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + e.color + '" stroke-width="20" stroke-dasharray="' + dash.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 70 70)"/>';
                         offset += dash;
-                        return slice;
+                        return s;
                     }).join('');
 
-                    const legend = typeEntries.map(function (e) {
-                        const pct = Math.round((e.val / totalValue) * 100);
-                        return (
-                            '<div class="legend-item">' +
-                                '<div class="legend-left"><span class="legend-dot" style="background:' + e.color + ';"></span><span>' + e.name + ' (' + e.qty + ')</span></div>' +
-                                '<div style="font-weight:700;">€' + Math.round(e.val).toLocaleString('it-IT') + ' <span style="font-weight:500; color:#262626;">(' + pct + '%)</span></div>' +
-                            '</div>'
-                        );
+                    var legend = entries.map(function (e) {
+                        var pct = Math.round((e.val / totalValue) * 100);
+                        return '<div class="legend-item"><div class="legend-left"><span class="legend-dot" style="background:' + e.color + ';"></span><span>' + e.name + ' (' + e.qty + ')</span></div><div style="font-weight:700;">€' + Math.round(e.val) + ' (' + pct + '%)</div></div>';
                     }).join('');
 
                     donutEl.innerHTML =
                         '<div class="donut-layout">' +
                             '<svg width="140" height="140" viewBox="0 0 140 140" style="flex-shrink:0;">' +
-                                '<circle cx="70" cy="70" r="' + radius + '" fill="none" stroke="#F0F0F2" stroke-width="20"/>' +
+                                '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#F0F0F2" stroke-width="20"/>' +
                                 slices +
-                                '<text x="70" y="67" text-anchor="middle" font-size="11" font-weight="600" fill="#262626">Totale</text>' +
-                                '<text x="70" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">€' + Math.round(totalValue).toLocaleString('it-IT') + '</text>' +
+                                '<text x="70" y="67" text-anchor="middle" font-size="11" font-weight="600" fill="#1A1A1A">Totale</text>' +
+                                '<text x="70" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">€' + Math.round(totalValue) + '</text>' +
                             '</svg>' +
                             '<div class="donut-legend">' + legend + '</div>' +
                         '</div>';
                 }
 
-                // 2) Grafico a Barre Orizzontali SVG (Maturazione)
-                const matEl = document.getElementById('chart-maturation-container');
-                const matKeys = Object.keys(byMat);
-                const maxMatVal = Math.max.apply(null, matKeys.map(function (k) { return byMat[k].val; }).concat([1]));
+                // Grafico a Barre Orizzontali SVG
+                var matEl = document.getElementById('chart-maturation-container');
+                var matKeys = Object.keys(byMat);
+                var maxMat = Math.max.apply(null, matKeys.map(function (k) { return byMat[k].val; }).concat([1]));
                 if (totalValue <= 0) {
-                    matEl.innerHTML = '<p style="font-size:13px; color:#262626;">Nessun dato disponibile.</p>';
+                    matEl.innerHTML = '<p style="font-size:13px; color:#1A1A1A;">Nessun dato disponibile.</p>';
                 } else {
-                    const rowH = 30;
-                    const svgH = matKeys.length * rowH + 6;
-                    const bars = matKeys.map(function (k, i) {
-                        const val = byMat[k].val;
-                        const barW = Math.max(2, Math.round((val / maxMatVal) * 165));
-                        const y = i * rowH + 6;
+                    var rowH = 30;
+                    var bars = matKeys.map(function (k, idx) {
+                        var v = byMat[k].val;
+                        var bw = Math.max(2, Math.round((v / maxMat) * 165));
+                        var y = idx * rowH + 6;
                         return (
                             '<text x="0" y="' + (y + 13) + '" font-size="11" font-weight="600" fill="#000000">' + k + '</text>' +
-                            '<rect x="108" y="' + (y + 3) + '" width="165" height="12" rx="6" fill="#EFEFF2"/>' +
-                            '<rect x="108" y="' + (y + 3) + '" width="' + barW + '" height="12" rx="6" fill="' + byMat[k].color + '"/>' +
-                            '<text x="320" y="' + (y + 13) + '" text-anchor="end" font-size="11" font-weight="700" fill="#000000">€' + Math.round(val) + '</text>'
+                            '<rect x="105" y="' + (y + 3) + '" width="165" height="12" rx="6" fill="#EFEFF2"/>' +
+                            '<rect x="105" y="' + (y + 3) + '" width="' + bw + '" height="12" rx="6" fill="' + byMat[k].color + '"/>' +
+                            '<text x="320" y="' + (y + 13) + '" text-anchor="end" font-size="11" font-weight="700" fill="#000000">€' + Math.round(v) + '</text>'
                         );
                     }).join('');
-                    matEl.innerHTML = '<svg viewBox="0 0 320 ' + svgH + '" style="width:100%; height:auto; display:block;">' + bars + '</svg>';
+                    matEl.innerHTML = '<svg viewBox="0 0 320 ' + (matKeys.length * rowH + 6) + '" style="width:100%; height:auto; display:block;">' + bars + '</svg>';
                 }
 
-                // 3) Grafico a Barre Verticali SVG (Scadenzario per Anno)
-                const schedEl = document.getElementById('chart-schedule-container');
-                const yearsSorted = Object.keys(byYear).map(Number).sort(function (a, b) { return a - b; }).slice(0, 7);
-                if (yearsSorted.length === 0) {
-                    schedEl.innerHTML = '<p style="font-size:13px; color:#262626;">Nessun dato disponibile.</p>';
-                } else {
-                    const maxYVal = Math.max.apply(null, yearsSorted.map(function (y) { return byYear[y]; }).concat([1]));
-                    const colW = 300 / yearsSorted.length;
-                    const vBars = yearsSorted.map(function (yr, idx) {
-                        const val = byYear[yr];
-                        const h = Math.max(6, Math.round((val / maxYVal) * 82));
-                        const cx = 10 + idx * colW + colW / 2;
-                        const bw = Math.min(28, colW * 0.58);
-                        const isRisk = (yr - CURRENT_YEAR) <= 2;
-                        const fill = isRisk ? '#D97706' : '#7B1E32';
-                        return (
-                            '<text x="' + cx + '" y="' + (98 - h - 5) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000000">€' + Math.round(val) + '</text>' +
-                            '<rect x="' + (cx - bw / 2) + '" y="' + (98 - h) + '" width="' + bw + '" height="' + h + '" rx="5" fill="' + fill + '"/>' +
-                            '<text x="' + cx + '" y="114" text-anchor="middle" font-size="10" font-weight="600" fill="#000000">' + yr + '</text>'
-                        );
-                    }).join('');
-                    schedEl.innerHTML = '<svg viewBox="0 0 320 124" style="width:100%; height:auto; display:block;">' +
-                        '<line x1="10" y1="98" x2="310" y2="98" stroke="#D4D4D8" stroke-width="1"/>' +
-                        vBars + '</svg>';
-                }
-
-                // 4) Classifica Top 5 Vini di Maggior Valore
-                const top5El = document.getElementById('top5-container');
-                const top5 = wines
-                    .filter(function (w) { return (w.quantity || 0) > 0 && (w.price || 0) > 0; })
-                    .sort(function (a, b) { return (b.price * b.quantity) - (a.price * a.quantity); })
+                // Top 5 Bottiglie
+                var top5El = document.getElementById('top5-container');
+                var top5 = wines
+                    .filter(function (w) { return w.quantita > 0 && w.prezzoStimato > 0; })
+                    .sort(function (a, b) { return (b.prezzoStimato * b.quantita) - (a.prezzoStimato * a.quantita); })
                     .slice(0, 5);
 
                 if (top5.length === 0) {
-                    top5El.innerHTML = '<p style="font-size:13px; color:#262626;">Inserisci il prezzo dei tuoi vini per vedere la classifica.</p>';
+                    top5El.innerHTML = '<p style="font-size:13px; color:#1A1A1A;">Inserisci il prezzo dei vini per vedere la classifica.</p>';
                 } else {
                     top5El.innerHTML = top5.map(function (w, i) {
-                        const tot = Math.round(w.price * w.quantity);
+                        var tot = Math.round(w.prezzoStimato * w.quantita);
                         return (
                             '<div class="top-wine-row" data-open-id="' + escapeHtml(w.id) + '">' +
                                 '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
                                     '<div class="top-rank">' + (i + 1) + '</div>' +
                                     '<div style="min-width:0;">' +
-                                        '<div style="font-size:14px; font-weight:700; color:#000000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(w.name) + ' ' + w.year + '</div>' +
-                                        '<div style="font-size:12px; color:#262626;">€' + w.price + ' × ' + w.quantity + ' bott.</div>' +
+                                        '<div style="font-size:14px; font-weight:700; color:#000000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(w.nome) + ' ' + w.annata + '</div>' +
+                                        '<div style="font-size:12px; color:#1A1A1A;">€' + w.prezzoStimato + ' × ' + w.quantita + ' bott.</div>' +
                                     '</div>' +
                                 '</div>' +
                                 '<div style="font-size:15px; font-weight:700; color:#000000; flex-shrink:0;">€' + tot.toLocaleString('it-IT') + '</div>' +
@@ -2085,97 +1784,71 @@
                 }
             }
 
-            /* =================================================================
-               6. VISTA DETTAGLIO + SCHEMA VIVINO + MODIFICA DIRETTA INLINE
-               ================================================================= */
+            /* -----------------------------------------------------------------
+               DETTAGLIO VINO, CURVA MATURAZIONE SVG, STILE VIVINO & INLINE EDIT
+               ----------------------------------------------------------------- */
             function buildMaturationSVG(w) {
-                const year = w.year || CURRENT_YEAR;
-                const start = w.startYear || (year + 2);
-                const peak = w.peakYear || (start + 2);
-                const end = w.endYear || (peak + 4);
-
-                const minX = year;
-                const maxX = Math.max(end + 2, peak + 3);
-                const span = (maxX - minX) || 1;
-                const toX = function (yr) {
-                    const clamped = Math.max(minX, Math.min(maxX, yr));
-                    return Math.round(20 + ((clamped - minX) / span) * 280);
+                var minX = w.annata;
+                var maxX = Math.max(w.annoFine + 2, w.annoApice + 3);
+                var span = (maxX - minX) || 1;
+                var toX = function (yr) {
+                    var c = Math.max(minX, Math.min(maxX, yr));
+                    return Math.round(20 + ((c - minX) / span) * 280);
                 };
-
-                const markerX = toX(CURRENT_YEAR);
-                const peakX = toX(peak);
-                const startX = Math.max(58, Math.min(262, toX(start)));
-                const alertZoneStartX = toX(Math.max(minX, end - 2));
-                const endX = toX(end);
+                var markerX = toX(CURRENT_YEAR);
+                var peakX = toX(w.annoApice);
+                var startX = Math.max(58, Math.min(262, toX(w.annoInizio)));
+                var alertStartX = toX(Math.max(minX, w.annoFine - 2));
+                var endX = toX(w.annoFine);
 
                 return (
                     '<div class="info-card" style="padding:13px;">' +
                         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
                             '<span class="info-label" style="margin:0;">Curva di Maturazione</span>' +
-                            '<span style="font-size:12px; font-weight:700; color:#7B1E32;">Oggi: ' + CURRENT_YEAR + '</span>' +
+                            '<span style="font-size:12px; font-weight:700; color:#722F37;">Anno: ' + CURRENT_YEAR + '</span>' +
                         '</div>' +
-                        '<svg viewBox="0 0 320 116" style="width:100%; height:auto; display:block; overflow:visible;">' +
-                            '<defs>' +
-                                '<linearGradient id="ewMatGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
-                                    '<stop offset="0%" stop-color="#7B1E32" stop-opacity="0.08"/>' +
-                                    '<stop offset="50%" stop-color="#7B1E32" stop-opacity="0.22"/>' +
-                                    '<stop offset="100%" stop-color="#7B1E32" stop-opacity="0.06"/>' +
-                                '</linearGradient>' +
-                            '</defs>' +
-                            // Zona alert ultimi 2 anni prima del decadimento
-                            '<rect x="' + alertZoneStartX + '" y="18" width="' + Math.max(4, endX - alertZoneStartX) + '" height="70" fill="#FEF3C7" opacity="0.85"/>' +
-                            '<line x1="20" y1="88" x2="300" y2="88" stroke="#D4D4D8" stroke-width="1.5"/>' +
-                            '<path d="M 20 88 C 75 86, ' + (peakX - 42) + ' 22, ' + peakX + ' 22 C ' + (peakX + 42) + ' 22, 248 84, 300 88 Z" fill="url(#ewMatGrad)"/>' +
-                            '<path d="M 20 88 C 75 86, ' + (peakX - 42) + ' 22, ' + peakX + ' 22 C ' + (peakX + 42) + ' 22, 248 84, 300 88" fill="none" stroke="#7B1E32" stroke-width="2.5" stroke-linecap="round"/>' +
-                            '<circle cx="' + peakX + '" cy="22" r="4" fill="#7B1E32" stroke="#FFFFFF" stroke-width="1.5"/>' +
-                            '<text x="' + peakX + '" y="12" text-anchor="middle" font-size="9" font-weight="700" fill="#7B1E32">APICE ' + peak + '</text>' +
-                            '<line x1="' + markerX + '" y1="18" x2="' + markerX + '" y2="88" stroke="#000000" stroke-width="1.6" stroke-dasharray="3 3"/>' +
-                            '<circle cx="' + markerX + '" cy="88" r="4.5" fill="#000000"/>' +
-                            '<text x="20" y="104" text-anchor="start" font-size="9" font-weight="600" fill="#000000">' + year + '</text>' +
-                            '<text x="' + startX + '" y="104" text-anchor="middle" font-size="9" font-weight="600" fill="#000000">Inizio ' + start + '</text>' +
-                            '<text x="300" y="104" text-anchor="end" font-size="9" font-weight="600" fill="#000000">Fine ' + end + '</text>' +
+                        '<svg viewBox="0 0 320 114" style="width:100%; height:auto; display:block; overflow:visible;">' +
+                            '<rect x="' + alertStartX + '" y="18" width="' + Math.max(4, endX - alertStartX) + '" height="68" fill="#FEF3C7" opacity="0.85"/>' +
+                            '<line x1="20" y1="86" x2="300" y2="86" stroke="#D4D4D8" stroke-width="1.5"/>' +
+                            '<path d="M 20 86 C 75 84, ' + (peakX - 42) + ' 22, ' + peakX + ' 22 C ' + (peakX + 42) + ' 22, 248 82, 300 86" fill="none" stroke="#722F37" stroke-width="2.5" stroke-linecap="round"/>' +
+                            '<circle cx="' + peakX + '" cy="22" r="4" fill="#722F37" stroke="#FFFFFF" stroke-width="1.5"/>' +
+                            '<text x="' + peakX + '" y="12" text-anchor="middle" font-size="9" font-weight="700" fill="#722F37">APICE ' + w.annoApice + '</text>' +
+                            '<line x1="' + markerX + '" y1="18" x2="' + markerX + '" y2="86" stroke="#000000" stroke-width="1.6" stroke-dasharray="3 3"/>' +
+                            '<circle cx="' + markerX + '" cy="86" r="4.5" fill="#000000"/>' +
+                            '<text x="20" y="102" text-anchor="start" font-size="9" font-weight="600" fill="#000000">' + w.annata + '</text>' +
+                            '<text x="' + startX + '" y="102" text-anchor="middle" font-size="9" font-weight="600" fill="#000000">Inizio ' + w.annoInizio + '</text>' +
+                            '<text x="300" y="102" text-anchor="end" font-size="9" font-weight="600" fill="#000000">Fine ' + w.annoFine + '</text>' +
                         '</svg>' +
-                        '<div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:#262626; margin-top:4px;">' +
-                            '<span>Giovane</span><span>In evoluzione</span><span style="color:#7B1E32;">Apice</span><span style="color:#B45309;">Alert ≤2a</span><span>Declino</span>' +
+                        '<div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:#1A1A1A; margin-top:4px;">' +
+                            '<span>Giovane</span><span>Evoluzione</span><span style="color:#722F37;">Apice</span><span style="color:#B45309;">Alert ≤2a</span><span>Declino</span>' +
                         '</div>' +
                     '</div>'
                 );
             }
 
-            function buildVivinoBar(labelLeft, labelRight, metricName, fieldKey, val, editable) {
+            function buildVivinoBar(leftLbl, rightLbl, metricName, fieldKey, val, editable) {
                 if (editable) {
                     return (
                         '<div class="vivino-row">' +
-                            '<div class="vivino-labels">' +
-                                '<span>' + labelLeft + '</span>' +
-                                '<span class="vivino-metric-name">' + metricName + ' (' + val + ')</span>' +
-                                '<span>' + labelRight + '</span>' +
-                            '</div>' +
+                            '<div class="vivino-labels"><span>' + leftLbl + '</span><span class="vivino-metric-name">' + metricName + ' (' + val + ')</span><span>' + rightLbl + '</span></div>' +
                             '<input type="range" class="taste-slider inline-field" data-field="' + fieldKey + '" min="0" max="100" value="' + val + '">' +
                         '</div>'
                     );
                 }
-                const fillStart = Math.max(0, val - 12);
-                const fillWidth = Math.min(100 - fillStart, 24);
+                var start = Math.max(0, val - 12);
+                var width = Math.min(100 - start, 24);
                 return (
                     '<div class="vivino-row">' +
-                        '<div class="vivino-labels">' +
-                            '<span>' + labelLeft + '</span>' +
-                            '<span class="vivino-metric-name">' + metricName + '</span>' +
-                            '<span>' + labelRight + '</span>' +
-                        '</div>' +
-                        '<div class="vivino-track">' +
-                            '<div class="vivino-fill" style="left:' + fillStart + '%; width:' + fillWidth + '%; opacity:0.28;"></div>' +
-                            '<div class="vivino-dot" style="left:' + val + '%;"></div>' +
-                        '</div>' +
+                        '<div class="vivino-labels"><span>' + leftLbl + '</span><span class="vivino-metric-name">' + metricName + '</span><span>' + rightLbl + '</span></div>' +
+                        '<div class="vivino-track"><div class="vivino-fill" style="left:' + start + '%; width:' + width + '%; opacity:0.28;"></div><div class="vivino-dot" style="left:' + val + '%;"></div></div>' +
                     '</div>'
                 );
             }
 
-            function openDetailModal(wineId) {
-                const w = wines.find(function (x) { return x.id === wineId; });
+            function openDetailModal(id) {
+                var w = wines.find(function (x) { return x.id === id; });
                 if (!w) return;
-                currentDetailId = wineId;
+                currentDetailId = id;
                 inlineEditMode = false;
                 updateInlineToggleUI();
                 renderDetailModal(w);
@@ -2189,7 +1862,7 @@
             }
 
             function updateInlineToggleUI() {
-                const btn = document.getElementById('toggle-inline-edit-btn');
+                var btn = document.getElementById('toggle-inline-edit-btn');
                 if (inlineEditMode) {
                     btn.textContent = '✓ Fine modifica';
                     btn.classList.add('active-toggle');
@@ -2200,141 +1873,114 @@
             }
 
             function flashInlineSaved() {
-                const pill = document.getElementById('inline-saved-pill');
+                var pill = document.getElementById('inline-saved-pill');
                 pill.classList.add('show');
                 clearTimeout(pill._t);
-                pill._t = setTimeout(function () { pill.classList.remove('show'); }, 1500);
+                pill._t = setTimeout(function () { pill.classList.remove('show'); }, 1400);
             }
 
             function renderDetailModal(w) {
-                const status = getMaturationStatus(w);
-                const exp = getExpiryStatus(w);
-                const match = computeTasteMatch(w);
-                const ed = inlineEditMode;
+                var mat = getMaturationStatus(w);
+                var exp = getExpiryStatus(w);
+                var match = computeTasteMatch(w);
+                var ed = inlineEditMode;
 
-                document.getElementById('detail-modal-type').textContent = w.type || 'Dettaglio';
-
-                const photoHtml = w.photo
-                    ? '<img src="' + w.photo + '" alt="' + escapeHtml(w.name) + '" style="width:100%; height:100%; object-fit:cover;">'
-                    : '<span class="thumb-dot" style="background:' + getTypeColor(w.type) + ';"></span><span class="thumb-type-text">' + escapeHtml(w.type) + '</span>';
-
-                const showTannin = (w.type === 'Rosso' || w.type === 'Rosato' || w.tannin > 0 || ed);
-                const showFizz = (w.type === 'Bianco' || w.type === 'Bollicine' || w.fizz > 0 || ed);
+                document.getElementById('detail-modal-type').textContent = w.tipologia;
+                var photoHtml = w.foto
+                    ? '<img src="' + w.foto + '" alt="' + escapeHtml(w.nome) + '" style="width:100%; height:100%; object-fit:cover;">'
+                    : '<span class="thumb-dot" style="background:' + getTypeColor(w.tipologia) + ';"></span><span class="thumb-type-text">' + escapeHtml(w.tipologia) + '</span>';
 
                 document.getElementById('detail-body').innerHTML =
-                    // Hero
                     '<div style="display:flex; gap:14px; margin-bottom:14px; align-items:flex-start;">' +
                         '<div style="width:76px; height:100px; border-radius:12px; overflow:hidden; background:var(--bg-soft); border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;">' + photoHtml + '</div>' +
                         '<div style="flex:1; min-width:0;">' +
                             '<div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;">' +
-                                '<span class="badge ' + status.cls + '">' + status.label + '</span>' +
+                                '<span class="badge ' + mat.cls + '">' + mat.label + '</span>' +
                                 (exp ? '<span class="badge ' + exp.cls + '">' + exp.label + '</span>' : '') +
                             '</div>' +
                             (ed
-                                ? '<input type="text" class="inline-input inline-field" data-field="name" value="' + escapeHtml(w.name) + '" style="font-weight:700; margin-bottom:6px;">' +
-                                  '<input type="text" class="inline-input inline-field" data-field="producer" value="' + escapeHtml(w.producer) + '" placeholder="Produttore" style="font-size:13px; margin-bottom:6px;">' +
+                                ? '<input type="text" class="inline-input inline-field" data-field="nome" value="' + escapeHtml(w.nome) + '" style="font-weight:700; margin-bottom:6px;">' +
+                                  '<input type="text" class="inline-input inline-field" data-field="produttore" value="' + escapeHtml(w.produttore) + '" placeholder="Produttore" style="font-size:13px; margin-bottom:6px;">' +
                                   '<div class="form-grid-2">' +
-                                      '<input type="number" class="inline-input inline-field" data-field="year" value="' + w.year + '" placeholder="Annata">' +
-                                      '<input type="number" class="inline-input inline-field" data-field="price" value="' + w.price + '" step="0.5" placeholder="Prezzo €">' +
+                                      '<input type="number" class="inline-input inline-field" data-field="annata" value="' + w.annata + '" placeholder="Annata">' +
+                                      '<input type="number" class="inline-input inline-field" data-field="prezzoStimato" value="' + w.prezzoStimato + '" step="0.5" placeholder="Prezzo €">' +
                                   '</div>'
-                                : '<h3 style="font-size:19px; font-weight:700; color:#000000; line-height:1.2; margin-bottom:3px;">' + escapeHtml(w.name) + '</h3>' +
-                                  '<div style="font-size:13px; color:#1A1A1A;">' + escapeHtml([w.producer, w.region].filter(Boolean).join(' · ') || 'Produttore non indicato') + '</div>' +
+                                : '<h3 style="font-size:19px; font-weight:700; color:#000000; line-height:1.2; margin-bottom:3px;">' + escapeHtml(w.nome) + '</h3>' +
+                                  '<div style="font-size:13px; color:#1A1A1A;">' + escapeHtml([w.produttore, w.regione].filter(Boolean).join(' · ') || 'Produttore non indicato') + '</div>' +
                                   '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:7px; font-size:13px; font-weight:700; color:#000000;">' +
-                                      '<span>Annata ' + w.year + '</span><span>•</span>' +
-                                      '<span>' + (w.price ? '€' + parseFloat(w.price).toFixed(0) : 'Prezzo N/D') + '</span><span>•</span>' +
-                                      '<span>' + w.quantity + ' bott.</span>' +
+                                      '<span>Annata ' + w.annata + '</span><span>•</span><span>€' + w.prezzoStimato + '</span><span>•</span><span>' + w.quantita + ' bott.</span>' +
                                   '</div>'
                             ) +
                         '</div>' +
                     '</div>' +
 
-                    // Box Compatibilità con il tuo Gusto
                     '<div class="taste-match-box">' +
                         '<div class="taste-match-header">' +
-                            '<div>' +
-                                '<div class="info-label" style="margin:0;">Compatibilità con il tuo gusto</div>' +
-                                '<div style="font-size:14px; font-weight:700; color:#000000;">' + match.verdict + '</div>' +
-                            '</div>' +
+                            '<div><div class="info-label" style="margin:0;">Compatibilità con il tuo gusto</div><div style="font-size:14px; font-weight:700; color:#000000;">' + match.verdict + '</div></div>' +
                             '<div class="taste-score-pct">' + match.score + '%</div>' +
                         '</div>' +
                         '<div class="taste-bar-bg"><div class="taste-bar-fill" style="width:' + match.score + '%;"></div></div>' +
-                        '<div style="font-size:12px; color:#1A1A1A;">' + escapeHtml(w.tasteNote || match.summary) + '</div>' +
                     '</div>' +
 
-                    // Schema visivo caratteristiche tipo Vivino
                     '<div class="info-card" style="padding:13px;">' +
                         '<div class="info-label" style="margin-bottom:10px;">Caratteristiche del gusto (Stile Vivino)</div>' +
-                        buildVivinoBar('Leggero', 'Corposo', 'Corpo', 'body', w.body, ed) +
-                        (showTannin ? buildVivinoBar('Morbido', 'Tannico', 'Tannino', 'tannin', w.tannin, ed) : '') +
-                        buildVivinoBar('Secco', 'Dolce', 'Secchezza', 'sweetness', w.sweetness, ed) +
-                        buildVivinoBar('Morbido', 'Acido / Fresco', 'Acidità', 'acidity', w.acidity, ed) +
-                        (showFizz ? buildVivinoBar('Delicato / Fermo', 'Vivace / Cremoso', 'Bollicine', 'fizz', w.fizz, ed) : '') +
+                        buildVivinoBar('Leggero', 'Corposo', 'Corpo', 'corpo', w.corpo, ed) +
+                        buildVivinoBar('Morbido', 'Tannico', 'Tannino', 'tannino', w.tannino, ed) +
+                        buildVivinoBar('Secco', 'Dolce', 'Secchezza', 'secchezza', w.secchezza, ed) +
+                        buildVivinoBar('Morbido', 'Acido / Fresco', 'Acidità', 'acidita', w.acidita, ed) +
+                        buildVivinoBar('Fermo', 'Vivace', 'Bollicine', 'bollicine', w.bollicine, ed) +
                     '</div>' +
 
-                    // Curva di maturazione (+ anni modificabili se inlineEditMode)
                     buildMaturationSVG(w) +
                     (ed
                         ? '<div class="info-card"><div class="info-label">Finestra di Maturazione (Inizio / Apice / Fine)</div>' +
                           '<div class="form-grid-3">' +
-                              '<input type="number" class="inline-input inline-field" data-field="startYear" value="' + w.startYear + '">' +
-                              '<input type="number" class="inline-input inline-field" data-field="peakYear" value="' + w.peakYear + '">' +
-                              '<input type="number" class="inline-input inline-field" data-field="endYear" value="' + w.endYear + '">' +
+                              '<input type="number" class="inline-input inline-field" data-field="annoInizio" value="' + w.annoInizio + '">' +
+                              '<input type="number" class="inline-input inline-field" data-field="annoApice" value="' + w.annoApice + '">' +
+                              '<input type="number" class="inline-input inline-field" data-field="annoFine" value="' + w.annoFine + '">' +
                           '</div></div>'
                         : ''
                     ) +
 
-                    // Campi testo (editabili direttamente se ed === true)
                     '<div class="form-grid-2">' +
-                        '<div class="info-card"><div class="info-label">Denominazione / Regione</div>' +
-                            (ed ? '<input type="text" class="inline-input inline-field" data-field="region" value="' + escapeHtml(w.region) + '">' : '<div class="info-text">' + escapeHtml(w.region || '—') + '</div>') +
+                        '<div class="info-card"><div class="info-label">Regione</div>' +
+                            (ed ? '<input type="text" class="inline-input inline-field" data-field="regione" value="' + escapeHtml(w.regione) + '">' : '<div class="info-text">' + escapeHtml(w.regione || '—') + '</div>') +
                         '</div>' +
-                        '<div class="info-card"><div class="info-label">Temperatura Servizio</div>' +
-                            (ed ? '<input type="text" class="inline-input inline-field" data-field="servingTemp" value="' + escapeHtml(w.servingTemp) + '">' : '<div class="info-text">' + escapeHtml(w.servingTemp || '—') + '</div>') +
+                        '<div class="info-card"><div class="info-label">Temperatura</div>' +
+                            (ed ? '<input type="text" class="inline-input inline-field" data-field="temperaturaServizio" value="' + escapeHtml(w.temperaturaServizio) + '">' : '<div class="info-text">' + escapeHtml(w.temperaturaServizio || '—') + '</div>') +
                         '</div>' +
                     '</div>' +
                     '<div class="info-card"><div class="info-label">Vitigni</div>' +
-                        (ed ? '<input type="text" class="inline-input inline-field" data-field="grapes" value="' + escapeHtml(w.grapes) + '">' : '<div class="info-text">' + escapeHtml(w.grapes || '—') + '</div>') +
+                        (ed ? '<input type="text" class="inline-input inline-field" data-field="vitigni" value="' + escapeHtml(w.vitigni) + '">' : '<div class="info-text">' + escapeHtml(w.vitigni || '—') + '</div>') +
                     '</div>' +
-                    '<div class="info-card"><div class="info-label">Profilo Aromatico</div>' +
-                        (ed ? '<textarea class="inline-input inline-field" data-field="aroma">' + escapeHtml(w.aroma) + '</textarea>' : '<div class="info-text">' + escapeHtml(w.aroma || '—') + '</div>') +
-                    '</div>' +
-                    '<div class="info-card"><div class="info-label">Descrizione / Struttura</div>' +
-                        (ed ? '<textarea class="inline-input inline-field" data-field="structure">' + escapeHtml(w.structure) + '</textarea>' : '<div class="info-text">' + escapeHtml(w.structure || '—') + '</div>') +
+                    '<div class="info-card"><div class="info-label">Descrizione & Caratteristiche</div>' +
+                        (ed ? '<textarea class="inline-input inline-field" data-field="descrizione">' + escapeHtml(w.descrizione) + '</textarea>' : '<div class="info-text">' + escapeHtml(w.descrizione || '—') + '</div>') +
                     '</div>' +
                     '<div class="info-card"><div class="info-label">Abbinamenti</div>' +
-                        (ed ? '<input type="text" class="inline-input inline-field" data-field="pairings" value="' + escapeHtml(w.pairings) + '">' : '<div class="info-text">' + escapeHtml(w.pairings || '—') + '</div>') +
-                    '</div>' +
-                    '<div class="info-card"><div class="info-label">Note Personali di Degustazione</div>' +
-                        (ed ? '<textarea class="inline-input inline-field" data-field="notes" placeholder="Scrivi qui le tue note...">' + escapeHtml(w.notes) + '</textarea>' : '<div class="info-text">' + escapeHtml(w.notes || 'Nessuna nota personale. Attiva "Modifica diretta" per scrivere.') + '</div>') +
+                        (ed ? '<input type="text" class="inline-input inline-field" data-field="abbinamenti" value="' + escapeHtml(w.abbinamenti) + '">' : '<div class="info-text">' + escapeHtml(w.abbinamenti || '—') + '</div>') +
                     '</div>';
 
-                // Listener per salvataggio immediato inline
                 if (ed) {
                     document.querySelectorAll('#detail-body .inline-field').forEach(function (el) {
                         el.addEventListener('change', function () {
-                            const field = el.getAttribute('data-field');
-                            let val = el.value;
-                            if (['year', 'startYear', 'peakYear', 'endYear', 'body', 'tannin', 'acidity', 'sweetness', 'fizz'].indexOf(field) !== -1) {
+                            var field = el.getAttribute('data-field');
+                            var val = el.value;
+                            if (['annata', 'annoInizio', 'annoApice', 'annoFine', 'corpo', 'tannino', 'secchezza', 'acidita', 'bollicine'].indexOf(field) !== -1) {
                                 val = parseInt(val, 10) || 0;
-                            } else if (field === 'price') {
+                            } else if (field === 'prezzoStimato') {
                                 val = parseFloat(val) || 0;
                             }
                             w[field] = val;
-                            if (field === 'startYear') w.drinkStart = val;
-                            if (field === 'endYear') w.drinkEnd = val;
-                            w.updatedAt = Date.now();
                             saveWines();
                             renderAllViews();
                             flashInlineSaved();
-                            // Aggiorna in tempo reale curva/compatibilità se cambiano parametri numerici
-                            if (['startYear', 'peakYear', 'endYear', 'body', 'tannin', 'acidity', 'sweetness', 'fizz'].indexOf(field) !== -1) {
+                            if (['annoInizio', 'annoApice', 'annoFine', 'corpo', 'tannino', 'secchezza', 'acidita', 'bollicine'].indexOf(field) !== -1) {
                                 renderDetailModal(w);
                             }
                         });
                     });
                 }
 
-                // Azioni footer dettaglio
                 document.getElementById('detail-uncork-btn').onclick = function () { changeQuantity(w.id, -1); };
                 document.getElementById('detail-add1-btn').onclick = function () { changeQuantity(w.id, 1); };
                 document.getElementById('detail-edit-btn').onclick = function () {
@@ -2344,7 +1990,7 @@
                 document.getElementById('detail-delete-btn').onclick = function () {
                     openConfirmModal(
                         'Elimina vino',
-                        'Vuoi eliminare definitivamente "' + w.name + ' (' + w.year + ')" dalla cantina?',
+                        'Vuoi eliminare definitivamente "' + w.nome + ' (' + w.annata + ')"?',
                         'Elimina',
                         'Annulla',
                         function () {
@@ -2356,144 +2002,123 @@
                         }
                     );
                 };
-                document.getElementById('detail-gemini-btn').onclick = async function () {
-                    if (!getApiKey()) {
-                        showToast('Configura prima la Chiave API Gemini nelle Impostazioni.', 'error');
-                        closeDetailModal();
-                        switchTab('impostazioni');
-                        return;
-                    }
-                    const btn = document.getElementById('detail-gemini-btn');
-                    btn.disabled = true;
-                    btn.textContent = '⏳ Aggiornamento...';
-                    try {
-                        const parsed = await callGeminiAPI(w.name, w.year, w.photo);
-                        applyGeminiToWineObject(w, parsed);
-                        saveWines();
-                        renderAllViews();
-                        renderDetailModal(w);
-                        showToast('Scheda aggiornata con Gemini!', 'success');
-                    } catch (err) {
-                        showToast('Errore Gemini: ' + err.message, 'error');
-                    } finally {
-                        btn.disabled = false;
-                        btn.textContent = '✨ Aggiorna con Gemini';
-                    }
-                };
             }
 
-            /* =================================================================
-               7. INTEGRAZIONE GEMINI AI (MODELLO DINAMICO + PROFILO GUSTO)
-               ================================================================= */
-            async function callGeminiAPI(name, year, photoBase64) {
-                const apiKey = getApiKey();
-                if (!apiKey) throw new Error('Chiave API Gemini mancante.');
-                const model = getSelectedModel();
+            /* -----------------------------------------------------------------
+               INTEGRAZIONE GEMINI API (TESTO + FOTO BASE64)
+               ----------------------------------------------------------------- */
+            function showGeminiFeedback(type, text, showSettingsBtn) {
+                var box = document.getElementById('gemini-feedback-box');
+                box.className = 'gemini-feedback ' + type;
+                box.innerHTML = '<span>' + escapeHtml(text) + '</span>' +
+                    (showSettingsBtn ? '<button type="button" id="open-settings-quick-btn" class="btn-secondary" style="padding:5px 9px; font-size:11px; flex-shrink:0;">Apri Impostazioni</button>' : '');
+                if (showSettingsBtn) {
+                    var qBtn = document.getElementById('open-settings-quick-btn');
+                    if (qBtn) {
+                        qBtn.addEventListener('click', function () {
+                            closeFormModal();
+                            switchTab('impostazioni');
+                        });
+                    }
+                }
+            }
 
-                const prompt =
+            function hideGeminiFeedback() {
+                document.getElementById('gemini-feedback-box').classList.add('hidden');
+            }
+
+            async function callGeminiAPI(nome, annata, photoBase64) {
+                var apiKey = getApiKey();
+                if (!apiKey) {
+                    throw { code: 'NO_KEY', message: 'Chiave API Gemini mancante. Inseriscila nelle Impostazioni.' };
+                }
+                var model = getSelectedModel();
+                var prompt =
                     'Sei un sommelier esperto. Analizza questo vino (anno corrente ' + CURRENT_YEAR + '). ' +
-                    'Profilo di gusto dell\'utente (scala 0-100): corpo=' + tasteProfile.body + ', tannino=' + tasteProfile.tannin + ', acidità=' + tasteProfile.acidity + ', secchezza/dolcezza=' + tasteProfile.sweetness + ', bollicine=' + tasteProfile.fizz + ', note="' + (tasteProfile.notes || '') + '". ' +
-                    'Rispondi ESCLUSIVAMENTE con un JSON valido (senza markdown o testo extra) con queste chiavi esatte:\n' +
-                    '{"nome":"","produttore":"","annata":2022,"tipologia":"Rosso|Bianco|Bollicine|Rosato|Dolce","regione":"","vitigni":"","caratteristiche":"","struttura":"","temperatura":"","abbinamenti":"","startYear":2025,"peakYear":2027,"endYear":2032,"price":30,"body":70,"tannin":60,"sweetness":15,"acidity":55,"fizz":0,"tasteNote":"Breve frase (max 20 parole) sul perché si abbina o meno al gusto dell\'utente."}\n' +
-                    (name ? 'Nome vino: ' + name + '. ' : '') +
-                    (year ? 'Annata: ' + year + '. ' : '') +
-                    (photoBase64 ? 'Analizza anche la foto dell\'etichetta allegata.' : '');
+                    'Restituisci SOLO un oggetto JSON valido con queste chiavi esatte:\n' +
+                    '{"nome":"","produttore":"","annata":2022,"tipologia":"Rosso","vitigni":"","regione":"","prezzoStimato":30,"annoInizio":2025,"annoApice":2028,"annoFine":2033,"temperaturaServizio":"16-18°C","descrizione":"","abbinamenti":"","corpo":70,"tannino":60,"secchezza":15,"acidita":55,"bollicine":0}\n' +
+                    'Regole: tipologia deve essere solo una tra Rosso, Bianco, Bollicine, Rosato. I valori numerici corpo, tannino, secchezza, acidita, bollicine devono essere interi tra 0 e 100.\n' +
+                    (nome ? 'Nome vino: ' + nome + '. ' : '') +
+                    (annata ? 'Annata: ' + annata + '. ' : '') +
+                    (photoBase64 ? 'Leggi e analizza la foto dell\'etichetta allegata.' : '');
 
-                const parts = [{ text: prompt }];
+                var parts = [{ text: prompt }];
                 if (photoBase64 && photoBase64.indexOf('base64,') !== -1) {
                     parts.push({
-                        inlineData: { mimeType: 'image/jpeg', data: photoBase64.split(',')[1] }
+                        inline_data: {
+                            mime_type: 'image/jpeg',
+                            data: photoBase64.split(',')[1]
+                        }
                     });
                 }
 
-                const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
-                const res = await fetch(url, {
+                var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+                var response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: parts }] })
+                    body: JSON.stringify({
+                        contents: [{ parts: parts }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    })
                 });
 
-                if (!res.ok) {
-                    const errJson = await res.json().catch(function () { return {}; });
-                    const rawMsg = (errJson.error && errJson.error.message) || ('Errore HTTP ' + res.status);
-                    if (res.status === 404 || /not found|not supported/i.test(rawMsg)) {
-                        throw new Error('Modello "' + model + '" non disponibile per questa chiave. Prova a cambiare modello dal menu a tendina (es. Gemini 2.5 Flash).');
-                    }
-                    throw new Error(rawMsg);
+                if (!response.ok) {
+                    var errBody = await response.json().catch(function () { return {}; });
+                    var msg = (errBody.error && errBody.error.message) ? errBody.error.message : ('Errore HTTP ' + response.status);
+                    throw new Error(msg);
                 }
 
-                const data = await res.json();
-                let text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+                var data = await response.json();
+                var rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
                     ? data.candidates[0].content.parts[0].text
                     : '';
-                if (!text) throw new Error('Risposta vuota da Gemini.');
+                if (!rawText) throw new Error('Risposta vuota ricevuta da Gemini.');
 
-                text = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-                const s = text.indexOf('{');
-                const e = text.lastIndexOf('}');
-                if (s !== -1 && e !== -1) text = text.slice(s, e + 1);
-                return JSON.parse(text);
+                var clean = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+                var firstBrace = clean.indexOf('{');
+                var lastBrace = clean.lastIndexOf('}');
+                if (firstBrace !== -1 && lastBrace !== -1) {
+                    clean = clean.slice(firstBrace, lastBrace + 1);
+                }
+                return JSON.parse(clean);
             }
 
-            function applyGeminiToWineObject(w, p) {
-                if (p.produttore) w.producer = p.produttore;
-                if (p.regione) w.region = p.regione;
-                if (p.vitigni) w.grapes = p.vitigni;
-                if (p.caratteristiche) w.aroma = p.caratteristiche;
-                if (p.struttura) w.structure = p.struttura;
-                if (p.temperatura) w.servingTemp = p.temperatura;
-                if (p.abbinamenti) w.pairings = p.abbinamenti;
-                if (p.startYear) { w.startYear = parseInt(p.startYear, 10); w.drinkStart = w.startYear; }
-                if (p.peakYear) w.peakYear = parseInt(p.peakYear, 10);
-                if (p.endYear) { w.endYear = parseInt(p.endYear, 10); w.drinkEnd = w.endYear; }
-                if (p.price) w.price = parseFloat(p.price);
-                if (p.body != null) w.body = clamp100(p.body);
-                if (p.tannin != null) w.tannin = clamp100(p.tannin);
-                if (p.sweetness != null) w.sweetness = clamp100(p.sweetness);
-                if (p.acidity != null) w.acidity = clamp100(p.acidity);
-                if (p.fizz != null) w.fizz = clamp100(p.fizz);
-                if (p.tasteNote) w.tasteNote = p.tasteNote;
-            }
-
-            /* =================================================================
-               8. FORM AGGIUNGI / MODIFICA VINO
-               ================================================================= */
+            /* -----------------------------------------------------------------
+               FORM AGGIUNGI / MODIFICA VINO
+               ----------------------------------------------------------------- */
             function openFormModal(wineId) {
                 document.getElementById('wine-form').reset();
-                document.getElementById('gemini-key-warning').classList.add('hidden');
+                hideGeminiFeedback();
                 document.getElementById('form-model-select').value = getSelectedModel();
                 clearPhoto();
 
                 if (wineId) {
-                    const w = wines.find(function (x) { return x.id === wineId; });
+                    var w = wines.find(function (x) { return x.id === wineId; });
                     if (!w) return;
                     document.getElementById('form-modal-title').textContent = 'Modifica Bottiglia';
                     document.getElementById('wine-id').value = w.id;
-                    document.getElementById('wine-name').value = w.name;
-                    document.getElementById('wine-year').value = w.year;
-                    document.getElementById('wine-qty').value = w.quantity;
-                    document.getElementById('wine-price').value = w.price || '';
-                    document.getElementById('wine-producer').value = w.producer;
-                    document.getElementById('wine-type').value = w.type;
-                    document.getElementById('wine-region').value = w.region;
-                    document.getElementById('wine-grapes').value = w.grapes;
-                    document.getElementById('wine-start').value = w.startYear;
-                    document.getElementById('wine-peak').value = w.peakYear;
-                    document.getElementById('wine-end').value = w.endYear;
-                    document.getElementById('wine-body').value = w.body;
-                    document.getElementById('wine-tannin').value = w.tannin;
-                    document.getElementById('wine-acidity').value = w.acidity;
-                    document.getElementById('wine-sweetness').value = w.sweetness;
-                    document.getElementById('wine-fizz').value = w.fizz;
-                    document.getElementById('wine-temp').value = w.servingTemp;
-                    document.getElementById('wine-aroma').value = w.aroma;
-                    document.getElementById('wine-structure').value = w.structure;
-                    document.getElementById('wine-pairings').value = w.pairings;
-                    document.getElementById('wine-notes').value = w.notes;
-                    document.getElementById('wine-tastenote').value = w.tasteNote;
-                    if (w.photo) {
-                        currentPhotoBase64 = w.photo;
-                        showPhotoPreview(w.photo);
+                    document.getElementById('wine-name').value = w.nome;
+                    document.getElementById('wine-year').value = w.annata;
+                    document.getElementById('wine-qty').value = w.quantita;
+                    document.getElementById('wine-price').value = w.prezzoStimato || '';
+                    document.getElementById('wine-producer').value = w.produttore;
+                    document.getElementById('wine-type').value = w.tipologia;
+                    document.getElementById('wine-region').value = w.regione;
+                    document.getElementById('wine-grapes').value = w.vitigni;
+                    document.getElementById('wine-start').value = w.annoInizio;
+                    document.getElementById('wine-peak').value = w.annoApice;
+                    document.getElementById('wine-end').value = w.annoFine;
+                    document.getElementById('wine-corpo').value = w.corpo;
+                    document.getElementById('wine-tannino').value = w.tannino;
+                    document.getElementById('wine-secchezza').value = w.secchezza;
+                    document.getElementById('wine-acidita').value = w.acidita;
+                    document.getElementById('wine-bollicine').value = w.bollicine;
+                    document.getElementById('wine-temp').value = w.temperaturaServizio;
+                    document.getElementById('wine-desc').value = w.descrizione;
+                    document.getElementById('wine-pairings').value = w.abbinamenti;
+                    if (w.foto) {
+                        currentPhotoBase64 = w.foto;
+                        showPhotoPreview(w.foto);
                     }
                 } else {
                     document.getElementById('form-modal-title').textContent = 'Nuova Bottiglia';
@@ -2509,66 +2134,62 @@
             }
 
             function saveWineFromForm() {
-                const name = document.getElementById('wine-name').value.trim();
-                const year = parseInt(document.getElementById('wine-year').value, 10);
-                const qty = parseInt(document.getElementById('wine-qty').value, 10);
-                if (!name || isNaN(year) || isNaN(qty)) {
-                    showToast('Compila Nome vino, Annata e Quantità.', 'error');
+                var nome = document.getElementById('wine-name').value.trim();
+                var annata = parseInt(document.getElementById('wine-year').value, 10);
+                var quantita = parseInt(document.getElementById('wine-qty').value, 10);
+                if (!nome || isNaN(annata) || isNaN(quantita)) {
+                    showToast('Compila almeno Nome del vino, Annata e Quantità.', 'error');
                     return;
                 }
 
-                const existingId = document.getElementById('wine-id').value;
-                const wineObj = normalizeWine({
+                var existingId = document.getElementById('wine-id').value;
+                var wineObj = normalizeWine({
                     id: existingId || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-                    name: name,
-                    year: year,
-                    quantity: Math.max(0, qty),
-                    price: parseFloat(document.getElementById('wine-price').value) || 0,
-                    producer: document.getElementById('wine-producer').value.trim(),
-                    type: document.getElementById('wine-type').value,
-                    region: document.getElementById('wine-region').value.trim(),
-                    grapes: document.getElementById('wine-grapes').value.trim(),
-                    startYear: parseInt(document.getElementById('wine-start').value, 10) || (year + 2),
-                    peakYear: parseInt(document.getElementById('wine-peak').value, 10) || (year + 4),
-                    endYear: parseInt(document.getElementById('wine-end').value, 10) || (year + 8),
-                    body: clamp100(document.getElementById('wine-body').value),
-                    tannin: clamp100(document.getElementById('wine-tannin').value),
-                    acidity: clamp100(document.getElementById('wine-acidity').value),
-                    sweetness: clamp100(document.getElementById('wine-sweetness').value),
-                    fizz: clamp100(document.getElementById('wine-fizz').value),
-                    servingTemp: document.getElementById('wine-temp').value.trim(),
-                    aroma: document.getElementById('wine-aroma').value.trim(),
-                    structure: document.getElementById('wine-structure').value.trim(),
-                    pairings: document.getElementById('wine-pairings').value.trim(),
-                    notes: document.getElementById('wine-notes').value.trim(),
-                    tasteNote: document.getElementById('wine-tastenote').value.trim(),
-                    photo: currentPhotoBase64 || ''
+                    nome: nome,
+                    annata: annata,
+                    quantita: Math.max(0, quantita),
+                    prezzoStimato: parseFloat(document.getElementById('wine-price').value) || 0,
+                    produttore: document.getElementById('wine-producer').value.trim(),
+                    tipologia: document.getElementById('wine-type').value,
+                    regione: document.getElementById('wine-region').value.trim(),
+                    vitigni: document.getElementById('wine-grapes').value.trim(),
+                    annoInizio: parseInt(document.getElementById('wine-start').value, 10) || (annata + 2),
+                    annoApice: parseInt(document.getElementById('wine-peak').value, 10) || (annata + 4),
+                    annoFine: parseInt(document.getElementById('wine-end').value, 10) || (annata + 8),
+                    corpo: clamp100(document.getElementById('wine-corpo').value, 60),
+                    tannino: clamp100(document.getElementById('wine-tannino').value, 50),
+                    secchezza: clamp100(document.getElementById('wine-secchezza').value, 15),
+                    acidita: clamp100(document.getElementById('wine-acidita').value, 55),
+                    bollicine: clamp100(document.getElementById('wine-bollicine').value, 0),
+                    temperaturaServizio: document.getElementById('wine-temp').value.trim(),
+                    descrizione: document.getElementById('wine-desc').value.trim(),
+                    abbinamenti: document.getElementById('wine-pairings').value.trim(),
+                    foto: currentPhotoBase64 || ''
                 });
 
-                const idx = wines.findIndex(function (x) { return x.id === wineObj.id; });
+                var idx = wines.findIndex(function (x) { return x.id === wineObj.id; });
                 if (idx >= 0) wines[idx] = wineObj;
                 else wines.unshift(wineObj);
 
                 saveWines();
                 closeFormModal();
                 renderAllViews();
-                showToast(existingId ? 'Vino aggiornato!' : 'Vino aggiunto in cantina!', 'success');
+                showToast(existingId ? 'Vino aggiornato!' : 'Vino salvato in cantina!', 'success');
             }
 
-            /* =================================================================
-               9. QUANTITÀ, FOTO, VINI DI ESEMPIO, NAVIGAZIONE
-               ================================================================= */
+            /* -----------------------------------------------------------------
+               QUANTITÀ, FOTO, VINI DI ESEMPIO E NAVIGAZIONE
+               ----------------------------------------------------------------- */
             function changeQuantity(wineId, delta) {
-                const w = wines.find(function (x) { return x.id === wineId; });
+                var w = wines.find(function (x) { return x.id === wineId; });
                 if (!w) return;
-                const nextQty = (w.quantity || 0) + delta;
-
-                if (nextQty <= 0 && delta < 0) {
+                var nextQ = (w.quantita || 0) + delta;
+                if (nextQ <= 0 && delta < 0) {
                     openConfirmModal(
                         'Ultima bottiglia stappata',
-                        'Hai terminato "' + w.name + '". Vuoi eliminarlo dalla cantina o mantenerlo a quantità 0?',
+                        'Hai terminato "' + w.nome + '". Vuoi eliminarlo dalla cantina o lasciarlo a quantità 0?',
                         'Elimina',
-                        'Tieni a 0',
+                        'Lascia a 0',
                         function () {
                             wines = wines.filter(function (x) { return x.id !== wineId; });
                             saveWines();
@@ -2577,7 +2198,7 @@
                             showToast('Vino rimosso dalla cantina.');
                         },
                         function () {
-                            w.quantity = 0;
+                            w.quantita = 0;
                             saveWines();
                             renderAllViews();
                             if (currentDetailId === wineId) renderDetailModal(w);
@@ -2586,73 +2207,68 @@
                     );
                     return;
                 }
-
-                w.quantity = Math.max(0, nextQty);
+                w.quantita = Math.max(0, nextQ);
                 saveWines();
                 renderAllViews();
                 if (currentDetailId === wineId) renderDetailModal(w);
-                if (delta < 0) showToast('Stappata 1 bottiglia di ' + w.name + '!', 'success');
+                if (delta < 0) showToast('Stappata 1 bottiglia di ' + w.nome + '!', 'success');
             }
 
             function loadSampleWines() {
-                const samples = [
+                var samples = [
                     normalizeWine({
                         id: 'sample_barolo_2019',
-                        name: 'Barolo Cannubi',
-                        producer: 'Marchesi di Barolo',
-                        region: 'Barolo DOCG, Piemonte',
-                        year: 2019,
-                        type: 'Rosso',
-                        quantity: 3,
-                        price: 78,
-                        startYear: 2024,
-                        peakYear: CURRENT_YEAR + 1,
-                        endYear: CURRENT_YEAR + 10,
-                        grapes: 'Nebbiolo 100%',
-                        servingTemp: '18°C',
-                        aroma: 'Rosa appassita, marasca, liquirizia, tabacco dolce e spezie.',
-                        structure: 'Strutturato, tannini eleganti e lunga persistenza.',
-                        pairings: 'Brasato al Barolo, tajarin al tartufo, formaggi stagionati.',
-                        body: 85, tannin: 82, acidity: 68, sweetness: 10, fizz: 0
+                        nome: 'Barolo Cannubi',
+                        produttore: 'Marchesi di Barolo',
+                        regione: 'Piemonte, Barolo DOCG',
+                        annata: 2019,
+                        tipologia: 'Rosso',
+                        quantita: 3,
+                        prezzoStimato: 78,
+                        annoInizio: 2024,
+                        annoApice: 2027,
+                        annoFine: 2036,
+                        vitigni: 'Nebbiolo 100%',
+                        temperaturaServizio: '18°C',
+                        descrizione: 'Rosa appassita, marasca, liquirizia e spezie. Strutturato con tannini eleganti.',
+                        abbinamenti: 'Brasato al Barolo, tajarin al tartufo, formaggi stagionati.',
+                        corpo: 85, tannino: 82, secchezza: 10, acidita: 68, bollicine: 0
                     }),
                     normalizeWine({
                         id: 'sample_franciacorta_saten',
-                        name: 'Franciacorta Satèn',
-                        producer: 'Bellavista',
-                        region: 'Franciacorta DOCG, Lombardia',
-                        year: 2021,
-                        type: 'Bollicine',
-                        quantity: 2,
-                        price: 46,
-                        startYear: 2024,
-                        peakYear: CURRENT_YEAR,
-                        endYear: CURRENT_YEAR + 3,
-                        grapes: 'Chardonnay 100%',
-                        servingTemp: '8°C',
-                        aroma: 'Fiori bianchi, pesca gialla, crosta di pane e nocciola.',
-                        structure: 'Perlage cremoso e setoso, fresco ed equilibrato.',
-                        pairings: 'Crudo di pesce, risotto ai frutti di mare, aperitivo.',
-                        body: 48, tannin: 0, acidity: 72, sweetness: 18, fizz: 82
+                        nome: 'Franciacorta Satèn',
+                        produttore: 'Bellavista',
+                        regione: 'Lombardia, Franciacorta DOCG',
+                        annata: 2021,
+                        tipologia: 'Bollicine',
+                        quantita: 2,
+                        prezzoStimato: 46,
+                        annoInizio: 2024,
+                        annoApice: 2026,
+                        annoFine: 2029,
+                        vitigni: 'Chardonnay 100%',
+                        temperaturaServizio: '8°C',
+                        descrizione: 'Fiori bianchi, pesca gialla, crosta di pane. Perlage cremoso e setoso.',
+                        abbinamenti: 'Crudo di pesce, risotto ai frutti di mare, aperitivo.',
+                        corpo: 48, tannino: 0, secchezza: 18, acidita: 72, bollicine: 82
                     }),
                     normalizeWine({
                         id: 'sample_vermentino_bolgheri',
-                        name: 'Vermentino di Bolgheri',
-                        producer: 'Tenuta Guado al Tasso',
-                        region: 'Bolgheri DOC, Toscana',
-                        year: 2023,
-                        type: 'Bianco',
-                        quantity: 2,
-                        price: 22,
-                        startYear: 2024,
-                        peakYear: CURRENT_YEAR,
-                        // In scadenza entro 2 anni per mostrare subito l'alert!
-                        endYear: CURRENT_YEAR + 1,
-                        grapes: 'Vermentino 100%',
-                        servingTemp: '10°C',
-                        aroma: 'Agrumi mediterranei, pesca bianca, salvia e nota sapida.',
-                        structure: 'Fresco, sapido, scorrevole e fragrante.',
-                        pairings: 'Spaghetti alle vongole, orata al forno, verdure grigliate.',
-                        body: 42, tannin: 0, acidity: 74, sweetness: 14, fizz: 12
+                        nome: 'Vermentino di Bolgheri',
+                        produttore: 'Tenuta Guado al Tasso',
+                        regione: 'Toscana, Bolgheri DOC',
+                        annata: 2023,
+                        tipologia: 'Bianco',
+                        quantita: 2,
+                        prezzoStimato: 22,
+                        annoInizio: 2024,
+                        annoApice: 2026,
+                        annoFine: 2027,
+                        vitigni: 'Vermentino 100%',
+                        temperaturaServizio: '10°C',
+                        descrizione: 'Agrumi mediterranei, pesca bianca, salvia. Fresco e sapido.',
+                        abbinamenti: 'Spaghetti alle vongole, orata al forno, verdure grigliate.',
+                        corpo: 42, tannino: 0, secchezza: 14, acidita: 74, bollicine: 10
                     })
                 ];
 
@@ -2686,18 +2302,17 @@
             }
 
             function syncTasteUI() {
-                ['body', 'tannin', 'acidity', 'sweetness', 'fizz'].forEach(function (k) {
+                ['corpo', 'tannino', 'secchezza', 'acidita', 'bollicine'].forEach(function (k) {
                     document.getElementById('pref-' + k).value = tasteProfile[k];
                     document.getElementById('lbl-pref-' + k).textContent = tasteProfile[k];
                 });
-                document.getElementById('pref-notes').value = tasteProfile.notes || '';
             }
 
             function syncSettingsUI() {
-                const key = getApiKey();
+                var key = getApiKey();
                 document.getElementById('api-key-input').value = key;
                 document.getElementById('settings-model-select').value = getSelectedModel();
-                const badge = document.getElementById('api-status-badge');
+                var badge = document.getElementById('api-status-badge');
                 if (key) {
                     badge.textContent = 'Configurata';
                     badge.className = 'badge badge-peak';
@@ -2713,7 +2328,7 @@
             }
 
             function showPhotoPreview(dataUrl) {
-                const img = document.getElementById('photo-preview');
+                var img = document.getElementById('photo-preview');
                 img.src = dataUrl;
                 img.classList.remove('hidden');
                 document.getElementById('photo-placeholder').classList.add('hidden');
@@ -2729,40 +2344,33 @@
                 document.getElementById('remove-photo-btn').classList.add('hidden');
             }
 
-            function showToast(message, type) {
-                const container = document.getElementById('toast-container');
-                const el = document.createElement('div');
-                el.className = 'toast' + (type ? ' ' + type : '');
-                el.textContent = message;
-                container.appendChild(el);
-                setTimeout(function () {
-                    el.style.opacity = '0';
-                    el.style.transform = 'translateY(-6px)';
-                    setTimeout(function () { el.remove(); }, 250);
-                }, 2800);
+            function handlePhotoUpload(e) {
+                var file = e.target.files && e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var maxDim = 800;
+                        var w = img.width;
+                        var h = img.height;
+                        if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                        else if (h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                        var canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.78);
+                        showPhotoPreview(currentPhotoBase64);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
             }
 
-            function openConfirmModal(title, message, okLabel, cancelLabel, onOk, onCancel) {
-                document.getElementById('confirm-title').textContent = title;
-                document.getElementById('confirm-message').textContent = message;
-                const okBtn = document.getElementById('confirm-ok-btn');
-                const cancelBtn = document.getElementById('confirm-cancel-btn');
-                okBtn.textContent = okLabel || 'Conferma';
-                cancelBtn.textContent = cancelLabel || 'Annulla';
-                okBtn.onclick = function () {
-                    document.getElementById('confirm-modal').classList.remove('open');
-                    if (onOk) onOk();
-                };
-                cancelBtn.onclick = function () {
-                    document.getElementById('confirm-modal').classList.remove('open');
-                    if (onCancel) onCancel();
-                };
-                document.getElementById('confirm-modal').classList.add('open');
-            }
-
-            /* =================================================================
-               10. EVENT LISTENERS
-               ================================================================= */
+            /* -----------------------------------------------------------------
+               COLLEGAMENTO EVENT LISTENER
+               ----------------------------------------------------------------- */
             document.querySelectorAll('.nav-tab').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     switchTab(btn.getAttribute('data-tab'));
@@ -2777,28 +2385,33 @@
                 switchTab('cantina');
             });
 
-            document.getElementById('clear-cellar-btn').addEventListener('click', function () {
-                if (wines.length === 0) {
-                    showToast('La cantina è già vuota.');
-                    return;
-                }
-                openConfirmModal(
-                    'Svuota cantina',
-                    'Sei sicuro di voler eliminare tutti i ' + wines.length + ' vini salvati? Consigliamo di fare prima un Backup JSON.',
-                    'Svuota tutto',
-                    'Annulla',
-                    function () {
-                        wines = [];
-                        saveWines();
-                        renderAllViews();
-                        showToast('Cantina svuotata.');
-                    }
-                );
+            document.getElementById('close-form-btn').addEventListener('click', closeFormModal);
+            document.getElementById('cancel-form-btn').addEventListener('click', closeFormModal);
+            document.getElementById('save-wine-btn').addEventListener('click', saveWineFromForm);
+            document.getElementById('remove-photo-btn').addEventListener('click', clearPhoto);
+            document.getElementById('close-detail-btn').addEventListener('click', closeDetailModal);
+
+            document.getElementById('wine-camera-input').addEventListener('change', handlePhotoUpload);
+            document.getElementById('wine-gallery-input').addEventListener('change', handlePhotoUpload);
+
+            document.getElementById('toggle-inline-edit-btn').addEventListener('click', function () {
+                inlineEditMode = !inlineEditMode;
+                updateInlineToggleUI();
+                var w = wines.find(function (x) { return x.id === currentDetailId; });
+                if (w) renderDetailModal(w);
+            });
+
+            document.getElementById('form-model-select').addEventListener('change', function (e) {
+                setSelectedModel(e.target.value);
+            });
+
+            document.getElementById('settings-model-select').addEventListener('change', function (e) {
+                setSelectedModel(e.target.value);
             });
 
             document.getElementById('toggle-api-visibility-btn').addEventListener('click', function () {
-                const input = document.getElementById('api-key-input');
-                const btn = document.getElementById('toggle-api-visibility-btn');
+                var input = document.getElementById('api-key-input');
+                var btn = document.getElementById('toggle-api-visibility-btn');
                 if (input.type === 'password') {
                     input.type = 'text';
                     btn.textContent = '🙈';
@@ -2808,177 +2421,132 @@
                 }
             });
 
-            document.getElementById('close-form-btn').addEventListener('click', closeFormModal);
-            document.getElementById('cancel-form-btn').addEventListener('click', closeFormModal);
-            document.getElementById('save-wine-btn').addEventListener('click', saveWineFromForm);
-            document.getElementById('remove-photo-btn').addEventListener('click', clearPhoto);
-            document.getElementById('close-detail-btn').addEventListener('click', closeDetailModal);
-
-            document.getElementById('toggle-inline-edit-btn').addEventListener('click', function () {
-                inlineEditMode = !inlineEditMode;
-                updateInlineToggleUI();
-                const w = wines.find(function (x) { return x.id === currentDetailId; });
-                if (w) renderDetailModal(w);
-            });
-
-            document.getElementById('go-settings-from-form').addEventListener('click', function () {
-                closeFormModal();
-                switchTab('impostazioni');
-            });
-
-            document.getElementById('form-model-select').addEventListener('change', function (e) {
-                setSelectedModel(e.target.value);
-            });
-
             document.getElementById('save-api-settings-btn').addEventListener('click', function () {
-                const key = document.getElementById('api-key-input').value.trim();
-                const model = document.getElementById('settings-model-select').value;
+                var key = document.getElementById('api-key-input').value.trim();
+                var model = document.getElementById('settings-model-select').value;
                 try {
                     if (key) localStorage.setItem(STORAGE_KEY_API, key);
                     else localStorage.removeItem(STORAGE_KEY_API);
                     setSelectedModel(model);
                     syncSettingsUI();
-                    showToast('Impostazioni AI salvate!', 'success');
+                    var fb = document.getElementById('settings-save-feedback');
+                    fb.classList.remove('hidden');
+                    setTimeout(function () { fb.classList.add('hidden'); }, 2500);
+                    showToast('Impostazioni salvate!', 'success');
                 } catch (e) {
                     showToast('Errore nel salvataggio impostazioni.', 'error');
                 }
             });
 
-            // Pulsante Gemini nel Form
+            /* Pulsante Gemini con spinner e gestione errori chiara */
             document.getElementById('gemini-btn').addEventListener('click', async function () {
-                const name = document.getElementById('wine-name').value.trim();
-                const year = document.getElementById('wine-year').value.trim();
-                const warn = document.getElementById('gemini-key-warning');
+                var nome = document.getElementById('wine-name').value.trim();
+                var annata = document.getElementById('wine-year').value.trim();
+                hideGeminiFeedback();
+
                 if (!getApiKey()) {
-                    warn.classList.remove('hidden');
-                    showToast('Inserisci la Chiave API Gemini nelle Impostazioni.', 'error');
+                    showGeminiFeedback('error', 'Chiave API Gemini mancante. Inseriscila nelle Impostazioni per continuare.', true);
                     return;
                 }
-                warn.classList.add('hidden');
-                if (!name && !currentPhotoBase64) {
-                    showToast('Inserisci il nome del vino o carica la foto dell\'etichetta.', 'error');
+
+                if (!nome && !currentPhotoBase64) {
+                    showGeminiFeedback('error', 'Inserisci il nome del vino oppure carica/scatta una foto dell\'etichetta.', false);
                     return;
                 }
-                const btn = document.getElementById('gemini-btn');
+
+                var btn = document.getElementById('gemini-btn');
                 btn.disabled = true;
-                btn.textContent = '⏳ Analisi con ' + getSelectedModel() + '...';
+                btn.innerHTML = '<span class="spinner"></span> Analisi con Gemini in corso...';
+
                 try {
-                    const p = await callGeminiAPI(name, year, currentPhotoBase64);
-                    if (p.nome && !name) document.getElementById('wine-name').value = p.nome;
-                    if (p.annata && !year) document.getElementById('wine-year').value = p.annata;
+                    var p = await callGeminiAPI(nome, annata, currentPhotoBase64);
+                    if (p.nome && !nome) document.getElementById('wine-name').value = p.nome;
+                    if (p.annata) document.getElementById('wine-year').value = p.annata;
                     if (p.produttore) document.getElementById('wine-producer').value = p.produttore;
-                    if (p.tipologia && ['Rosso', 'Bianco', 'Bollicine', 'Rosato', 'Dolce'].indexOf(p.tipologia) !== -1) {
+                    if (p.tipologia && ['Rosso', 'Bianco', 'Bollicine', 'Rosato'].indexOf(p.tipologia) !== -1) {
                         document.getElementById('wine-type').value = p.tipologia;
                     }
                     if (p.regione) document.getElementById('wine-region').value = p.regione;
                     if (p.vitigni) document.getElementById('wine-grapes').value = p.vitigni;
-                    if (p.caratteristiche) document.getElementById('wine-aroma').value = p.caratteristiche;
-                    if (p.struttura) document.getElementById('wine-structure').value = p.struttura;
-                    if (p.temperatura) document.getElementById('wine-temp').value = p.temperatura;
+                    if (p.prezzoStimato != null) document.getElementById('wine-price').value = p.prezzoStimato;
+                    if (p.annoInizio) document.getElementById('wine-start').value = p.annoInizio;
+                    if (p.annoApice) document.getElementById('wine-peak').value = p.annoApice;
+                    if (p.annoFine) document.getElementById('wine-end').value = p.annoFine;
+                    if (p.temperaturaServizio) document.getElementById('wine-temp').value = p.temperaturaServizio;
+                    if (p.descrizione) document.getElementById('wine-desc').value = p.descrizione;
                     if (p.abbinamenti) document.getElementById('wine-pairings').value = p.abbinamenti;
-                    if (p.startYear) document.getElementById('wine-start').value = p.startYear;
-                    if (p.peakYear) document.getElementById('wine-peak').value = p.peakYear;
-                    if (p.endYear) document.getElementById('wine-end').value = p.endYear;
-                    if (p.price) document.getElementById('wine-price').value = p.price;
-                    if (p.body != null) document.getElementById('wine-body').value = clamp100(p.body);
-                    if (p.tannin != null) document.getElementById('wine-tannin').value = clamp100(p.tannin);
-                    if (p.acidity != null) document.getElementById('wine-acidity').value = clamp100(p.acidity);
-                    if (p.sweetness != null) document.getElementById('wine-sweetness').value = clamp100(p.sweetness);
-                    if (p.fizz != null) document.getElementById('wine-fizz').value = clamp100(p.fizz);
-                    if (p.tasteNote) document.getElementById('wine-tastenote').value = p.tasteNote;
-                    showToast('Dati ricavati con Gemini!', 'success');
+                    if (p.corpo != null) document.getElementById('wine-corpo').value = clamp100(p.corpo, 60);
+                    if (p.tannino != null) document.getElementById('wine-tannino').value = clamp100(p.tannino, 50);
+                    if (p.secchezza != null) document.getElementById('wine-secchezza').value = clamp100(p.secchezza, 15);
+                    if (p.acidita != null) document.getElementById('wine-acidita').value = clamp100(p.acidita, 55);
+                    if (p.bollicine != null) document.getElementById('wine-bollicine').value = clamp100(p.bollicine, 0);
+
+                    showGeminiFeedback('success', 'Dati ricavati con successo! Controlla i campi e premi Salva Vino.', false);
+                    showToast('Scheda compilata con Gemini!', 'success');
                 } catch (err) {
-                    showToast('Errore Gemini: ' + err.message, 'error');
+                    var msg = (err && err.message) ? err.message : 'Errore durante la richiesta a Gemini.';
+                    showGeminiFeedback('error', 'Errore: ' + msg, err && err.code === 'NO_KEY');
+                    showToast('Errore Gemini: ' + msg, 'error');
                 } finally {
                     btn.disabled = false;
                     btn.textContent = '✨ Ricava dati con Gemini';
-            // Compressione Foto Etichetta (gestisce sia Fotocamera che Galleria Android)
-            function handlePhotoUpload(e) {
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = function (ev) {
-                    const img = new Image();
-                    img.onload = function () {
-                        const maxDim = 800;
-                        let w = img.width, h = img.height;
-                        if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-                        else if (h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
-                        showPhotoPreview(currentPhotoBase64);
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
+                }
+            });
 
-            document.getElementById('wine-camera-input').addEventListener('change', handlePhotoUpload);
-            document.getElementById('wine-gallery-input').addEventListener('change', handlePhotoUpload);
-
-            // Slider Profilo "Il mio Gusto" (salvataggio istantaneo)
+            /* Slider Il mio Gusto */
             function flashTasteSaved() {
-                const p = document.getElementById('taste-saved-pill');
-                p.classList.add('show');
-                clearTimeout(p._t);
-                p._t = setTimeout(function () { p.classList.remove('show'); }, 1400);
+                var pill = document.getElementById('taste-saved-pill');
+                pill.classList.add('show');
+                clearTimeout(pill._t);
+                pill._t = setTimeout(function () { pill.classList.remove('show'); }, 1400);
             }
 
-            ['body', 'tannin', 'acidity', 'sweetness', 'fizz'].forEach(function (k) {
+            ['corpo', 'tannino', 'secchezza', 'acidita', 'bollicine'].forEach(function (k) {
                 document.getElementById('pref-' + k).addEventListener('input', function (e) {
-                    const v = clamp100(e.target.value);
+                    var v = clamp100(e.target.value, 50);
                     tasteProfile[k] = v;
                     document.getElementById('lbl-pref-' + k).textContent = v;
-                    saveTasteProfile();
+                    saveTaste();
                     renderCantina();
                     flashTasteSaved();
                 });
             });
 
-            document.getElementById('pref-notes').addEventListener('input', function (e) {
-                tasteProfile.notes = e.target.value;
-                saveTasteProfile();
-                flashTasteSaved();
-            });
-
-            // Ricerca & Filtri
+            /* Ricerca & Filtri */
             document.getElementById('search-input').addEventListener('input', function (e) {
                 searchQuery = e.target.value;
                 renderCantina();
             });
 
             document.getElementById('filters-row').addEventListener('click', function (e) {
-                const chip = e.target.closest('.filter-chip');
+                var chip = e.target.closest('.filter-chip');
                 if (chip) setFilter(chip.getAttribute('data-filter'));
             });
 
-            // Click lista vini & Top 5
+            /* Click Lista Vini & Top 5 */
             document.getElementById('wine-list').addEventListener('click', function (e) {
-                const qtyBtn = e.target.closest('[data-qty-action]');
+                var qtyBtn = e.target.closest('[data-qty-action]');
                 if (qtyBtn) {
                     e.stopPropagation();
                     changeQuantity(qtyBtn.getAttribute('data-id'), qtyBtn.getAttribute('data-qty-action') === 'inc' ? 1 : -1);
                     return;
                 }
-                const card = e.target.closest('.wine-card');
+                var card = e.target.closest('.wine-card');
                 if (card) openDetailModal(card.getAttribute('data-id'));
             });
 
             document.getElementById('top5-container').addEventListener('click', function (e) {
-                const row = e.target.closest('[data-open-id]');
+                var row = e.target.closest('[data-open-id]');
                 if (row) openDetailModal(row.getAttribute('data-open-id'));
             });
 
-            // Esporta / Importa JSON
+            /* Backup JSON & Svuota Cantina */
             document.getElementById('export-json-btn').addEventListener('click', function () {
-                const blob = new Blob([JSON.stringify(wines, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
+                var blob = new Blob([JSON.stringify(wines, null, 2)], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
                 a.href = url;
-                a.download = 'cantina_enikastwine_' + CURRENT_YEAR + '.json';
+                a.download = 'cantina_enikastwine_2026.json';
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -2987,18 +2555,18 @@
             });
 
             document.getElementById('import-json-input').addEventListener('change', function (e) {
-                const file = e.target.files && e.target.files[0];
+                var file = e.target.files && e.target.files[0];
                 if (!file) return;
-                const reader = new FileReader();
+                var reader = new FileReader();
                 reader.onload = function (ev) {
                     try {
-                        const imported = JSON.parse(ev.target.result);
+                        var imported = JSON.parse(ev.target.result);
                         if (!Array.isArray(imported)) throw new Error('Formato non valido');
-                        let count = 0;
+                        var count = 0;
                         imported.forEach(function (item) {
-                            if (item && item.name) {
-                                const norm = normalizeWine(item);
-                                const idx = wines.findIndex(function (w) { return w.id === norm.id; });
+                            if (item && (item.nome || item.name)) {
+                                var norm = normalizeWine(item);
+                                var idx = wines.findIndex(function (w) { return w.id === norm.id; });
                                 if (idx >= 0) wines[idx] = norm;
                                 else wines.push(norm);
                                 count++;
@@ -3015,7 +2583,26 @@
                 reader.readAsText(file);
             });
 
-            // Avvio applicazione
+            document.getElementById('clear-cellar-btn').addEventListener('click', function () {
+                if (wines.length === 0) {
+                    showToast('La cantina è già vuota.');
+                    return;
+                }
+                openConfirmModal(
+                    'Svuota tutta la cantina',
+                    'Sei sicuro di voler eliminare tutti i ' + wines.length + ' vini salvati? Consigliamo di esportare prima un backup JSON.',
+                    'Svuota tutto',
+                    'Annulla',
+                    function () {
+                        wines = [];
+                        saveWines();
+                        renderAllViews();
+                        showToast('Cantina svuotata.');
+                    }
+                );
+            });
+
+            /* Avvio applicazione */
             loadState();
             syncTasteUI();
             syncSettingsUI();
