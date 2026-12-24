@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EnikastWine — La Tua Cantina Personale</title>
+    <!-- Meta tag per installazione su schermata Home / PWA -->
+    <meta name="application-name" content="EnikastWine">
+    <meta name="apple-mobile-web-app-title" content="EnikastWine">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#6D1A36">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bordeaux: {
+                            DEFAULT: '#6D1A36',
+                            light: '#8E294A',
+                            dark: '#4D1125',
+                            soft: '#FDF2F5',
+                        },
+                        oro: {
+                            DEFAULT: '#C5A059',
+                            light: '#DFC58B',
+                            soft: '#FBF8F1',
+                        },
+                        crema: '#FAF9F6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    boxShadow: {
+                        'oeni': '0 4px 20px -2px rgba(109, 26, 54, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.03)',
+                        'oeni-lg': '0 10px 30px -5px rgba(109, 26, 54, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili personalizzati per fluidità mobile e scrollbar pulite */
+        body {
+            background-color: #FAF9F6;
+            color: #1F1D1E;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animazione shimmer per il caricamento Gemini */
+        @keyframes pulse-gold {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+        .animate-pulse-gold {
+            animation: pulse-gold 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Transizioni modali */
+        .modal-enter {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Contenitore Toast Notifiche -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- Header Principale -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/70">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-bordeaux flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-oro-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 22h8"></path>
+                        <path d="M7 10h10"></path>
+                        <path d="M12 15v7"></path>
+                        <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl font-bold tracking-tight text-bordeaux leading-none">EnikastWine</h1>
+                    <p class="text-[11px] font-medium text-stone-400 tracking-wider uppercase mt-0.5">La tua cantina</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Indicatore stato salvataggio -->
+                <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-stone-100 text-stone-500">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span id="sync-text">Sincronizzato</span>
+                </span>
+                <!-- Pulsante Impostazioni / Backup -->
+                <button onclick="openSettingsModal()" aria-label="Impostazioni e Backup" class="p-2.5 rounded-xl text-stone-500 hover:text-bordeaux hover:bg-bordeaux-soft transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-28">
+
+        <!-- 1. Riepilogo Statistiche Cantina (Stile Oeni) -->
+        <section aria-label="Riepilogo Cantina" class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
+            <div class="bg-white rounded-2xl p-3.5 sm:p-5 shadow-oeni border border-stone-100 flex flex-col justify-between">
+                <span class="text-[11px] sm:text-xs font-medium text-stone-400 uppercase tracking-wider">Bottiglie</span>
+                <div class="mt-1.5 flex items-baseline gap-1">
+                    <span id="stat-bottles" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900">0</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-3.5 sm:p-5 shadow-oeni border border-stone-100 flex flex-col justify-between">
+                <span class="text-[11px] sm:text-xs font-medium text-stone-400 uppercase tracking-wider">Valore Stimato</span>
+                <div class="mt-1.5 flex items-baseline gap-0.5">
+                    <span id="stat-value" class="font-serif text-2xl sm:text-3xl font-bold text-bordeaux">€0</span>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-oro-soft to-white rounded-2xl p-3.5 sm:p-5 shadow-oeni border border-oro/25 flex flex-col justify-between">
+                <span class="text-[11px] sm:text-xs font-semibold text-oro uppercase tracking-wider">All'Apice</span>
+                <div class="mt-1.5 flex items-baseline gap-1">
+                    <span id="stat-peak" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900">0</span>
+                    <span class="text-xs text-stone-400 hidden sm:inline">pronte</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Barra di Ricerca e Filtri Rapidi -->
+        <section class="mb-6 space-y-3">
+            <div class="relative">
+                <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" id="search-input" placeholder="Cerca vino, cantina, vitigno o annata..." 
+                    class="w-full pl-11 pr-4 py-3 bg-white border border-stone-200/90 rounded-2xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-bordeaux/20 focus:border-bordeaux transition-all shadow-sm">
+            </div>
+
+            <!-- Filtri orizzontali scorrevoli -->
+            <div id="filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button data-filter="Tutti" class="filter-btn active px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all bg-bordeaux text-white shadow-sm">Tutti</button>
+                <button data-filter="Rosso" class="filter-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-white text-stone-600 border border-stone-200 hover:border-bordeaux/40">Rossi</button>
+                <button data-filter="Bianco" class="filter-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-white text-stone-600 border border-stone-200 hover:border-bordeaux/40">Bianchi</button>
+                <button data-filter="Bollicine" class="filter-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-white text-stone-600 border border-stone-200 hover:border-bordeaux/40">Bollicine</button>
+                <button data-filter="Rosato" class="filter-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-white text-stone-600 border border-stone-200 hover:border-bordeaux/40">Rosati</button>
+                <button data-filter="All'Apice" class="filter-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-oro-soft text-oro border border-oro/30 hover:bg-oro/10">✨ All'Apice</button>
+                <button data-filter="Da Invecchiare" class="filter-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all bg-white text-stone-600 border border-stone-200 hover:border-bordeaux/40">Da Invecchiare</button>
+            </div>
+        </section>
+
+        <!-- 3. Griglia / Lista Vini -->
+        <section id="wine-list-container">
+            <!-- Stato Caricamento Iniziale -->
+            <div id="initial-loading" class="py-16 text-center">
+                <div class="w-10 h-10 border-2 border-bordeaux/20 border-t-bordeaux rounded-full animate-spin mx-auto mb-3"></div>
+                <p class="text-sm text-stone-500">Apertura della cantina...</p>
+            </div>
+
+            <!-- Griglia Vini (1 colonna su mobile, 2 su foldable/tablet/desktop) -->
+            <div id="wine-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 hidden"></div>
+
+            <!-- Stato Vuoto -->
+            <div id="empty-state" class="hidden py-14 px-6 text-center bg-white rounded-3xl border border-stone-200/70 shadow-oeni">
+                <div class="w-16 h-16 rounded-2xl bg-bordeaux-soft text-bordeaux flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+                    </svg>
+                </div>
+                <h3 class="font-serif text-xl font-semibold text-stone-900 mb-1.5">La tua cantina è vuota</h3>
+                <p class="text-sm text-stone-500 max-w-xs mx-auto mb-6">Aggiungi la tua prima bottiglia e lascia che Gemini compili automaticamente caratteristiche, apice e valore.</p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="openFormModal()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-bordeaux text-white text-sm font-semibold shadow-oeni-lg hover:bg-bordeaux-light transition-all">
+                        + Aggiungi Vino
+                    </button>
+                    <button onclick="loadSampleWines()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-stone-100 text-stone-700 text-sm font-medium hover:bg-stone-200 transition-all">
+                        Carica 3 vini di esempio
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pulsante Flottante (FAB) Aggiungi Vino -->
+    <button onclick="openFormModal()" aria-label="Aggiungi nuovo vino"
+        class="fixed bottom-6 right-5 sm:right-8 z-40 flex items-center gap-2 px-5 py-3.5 rounded-full bg-bordeaux text-white font-semibold text-sm shadow-oeni-lg hover:bg-bordeaux-light active:scale-95 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span>Aggiungi Vino</span>
+    </button>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 1: INSERIMENTO / MODIFICA VINO CON GEMINI AI                   -->
+    <!-- ===================================================================== -->
+    <div id="form-modal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="modal-enter bg-white w-full sm:max-w-xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <!-- Header Modale -->
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-white sticky top-0 z-10">
+                <h2 id="form-modal-title" class="font-serif text-xl font-bold text-stone-900">Nuova Bottiglia</h2>
+                <button onclick="closeFormModal()" class="p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Corpo Form Scorrevole -->
+            <form id="wine-form" class="flex-1 overflow-y-auto p-5 space-y-5">
+                <input type="hidden" id="wine-id">
+
+                <!-- Sezione Foto Etichetta + Dati Base -->
+                <div class="flex flex-col sm:flex-row gap-4 items-start">
+                    <!-- Caricamento Foto -->
+                    <div class="w-full sm:w-32 shrink-0">
+                        <label for="wine-photo-input" class="block cursor-pointer group">
+                            <div id="photo-preview-box" class="w-full h-36 sm:h-40 rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 flex flex-col items-center justify-center overflow-hidden relative group-hover:border-bordeaux/50 transition-colors">
+                                <img id="photo-preview-img" src="" alt="Anteprima etichetta" class="hidden w-full h-full object-cover">
+                                <div id="photo-placeholder" class="text-center p-3">
+                                    <svg class="w-7 h-7 text-stone-400 mx-auto mb-1.5 group-hover:text-bordeaux transition-colors" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                    <span class="text-[11px] font-medium text-stone-500 block leading-tight">Foto Etichetta<br>(Fotocamera / File)</span>
+                                </div>
+                            </div>
+                        </label>
+                        <input type="file" id="wine-photo-input" accept="image/*" class="hidden">
+                        <button type="button" id="remove-photo-btn" onclick="clearPhoto()" class="hidden mt-1.5 w-full text-[11px] text-rose-600 font-medium hover:underline">Rimuovi foto</button>
+                    </div>
+
+                    <!-- Campi Principali -->
+                    <div class="flex-1 w-full space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Nome Etichetta *</label>
+                            <input type="text" id="wine-name" required placeholder="Es. Barolo Cannubi, Sassicaia..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-bordeaux/20 focus:border-bordeaux">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">Annata *</label>
+                                <input type="number" id="wine-year" required min="1900" max="2026" value="2020"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-bordeaux/20 focus:border-bordeaux">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">Quantità *</label>
+                                <input type="number" id="wine-qty" required min="0" max="999" value="1"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-bordeaux/20 focus:border-bordeaux">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pulsante Magico Gemini AI -->
+                <div class="p-3.5 rounded-2xl bg-gradient-to-r from-bordeaux-soft via-oro-soft to-bordeaux-soft border border-oro/30">
+                    <button type="button" id="gemini-autofill-btn" onclick="fetchWineDataWithGemini()"
+                        class="w-full py-3 px-4 rounded-xl bg-bordeaux text-white font-semibold text-sm shadow-sm hover:bg-bordeaux-light active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                        <span id="gemini-btn-icon">✨</span>
+                        <span id="gemini-btn-text">Ricava dati con Gemini</span>
+                    </button>
+                    <p class="text-[11px] text-stone-500 text-center mt-2">
+                        Inserisci nome e annata (o carica la foto dell'etichetta): Gemini compilerà automaticamente caratteristiche, maturazione e prezzo stimato.
+                    </p>
+                </div>
+
+                <!-- Produttore, Tipologia e Prezzo -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Produttore e Denominazione / Regione</label>
+                        <input type="text" id="wine-producer" placeholder="Es. Marchesi di Barolo — Barolo DOCG, Piemonte"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-bordeaux/20 focus:border-bordeaux">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Tipologia</label>
+                        <select id="wine-type" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-bordeaux/20 focus:border-bordeaux">
+                            <option value="Rosso">Rosso</option>
+                            <option value="Bianco">Bianco</option>
+                            <option value="Bollicine">Bollicine</option>
+                            <option value="Rosato">Rosato</option>
+                            <option value="Passito/Dolce">Passito / Dolce</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Prezzo Stimato (€ / bottiglia)</label>
+                        <input type="number" id="wine-price" min="0" step="0.5" placeholder="Es. 45"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-bordeaux/20 focus:border-bordeaux">
+                    </div>
+                </div>
+
+                <!-- Finestra di Maturazione -->
+                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-bordeaux">Finestra di Maturazione</h3>
+                        <span class="text-[11px] text-stone-400">Anno corrente: 2026</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-stone-500 mb-1">Inizio Beva</label>
+                            <input type="number" id="wine-drink-start" min="1950" max="2100" placeholder="2024"
+                                class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm text-center focus:outline-none focus:border-bordeaux">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-oro mb-1">Anno Apice</label>
+                            <input type="number" id="wine-peak-year" min="1950" max="2100" placeholder="2027"
+                                class="w-full px-3 py-2 rounded-xl border border-oro/50 bg-oro-soft/40 text-sm font-semibold text-center focus:outline-none focus:border-oro">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-stone-500 mb-1">Fine Finestra</label>
+                            <input type="number" id="wine-drink-end" min="1950" max="2100" placeholder="2035"
+                                class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm text-center focus:outline-none focus:border-bordeaux">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caratteristiche Organolettiche -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Caratteristiche del Vino</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Vitigni</label>
+                            <input type="text" id="wine-grapes" placeholder="Es. Nebbiolo 100%"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-bordeaux">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Temperatura di Servizio</label>
+                            <input type="text" id="wine-temp" placeholder="Es. 18°C"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-bordeaux">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Profilo Aromatico e Note</label>
+                        <textarea id="wine-aroma" rows="2" placeholder="Es. Rosa appassita, ciliegia sotto spirito, liquirizia e spezie..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-bordeaux resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Struttura e Tannini</label>
+                        <input type="text" id="wine-structure" placeholder="Es. Corpo pieno, tannini fini ed eleganti, lunga persistenza"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-bordeaux">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Abbinamenti Gastronomici</label>
+                        <input type="text" id="wine-pairings" placeholder="Es. Brasato al Barolo, tajarin al tartufo, formaggi stagionati"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-bordeaux">
+                    </div>
+                </div>
+            </form>
+
+            <!-- Footer Azioni Form -->
+            <div class="px-5 py-4 border-t border-stone-100 bg-stone-50/70 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-200/70 transition-colors">
+                    Annulla
+                </button>
+                <button type="button" onclick="saveWineFromForm()" class="px-6 py-2.5 rounded-xl bg-bordeaux text-white text-sm font-semibold shadow-sm hover:bg-bordeaux-light transition-all">
+                    Salva in Cantina
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 2: VISTA DETTAGLIO VINO (STILE OENI)                           -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="modal-enter bg-white w-full sm:max-w-xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <!-- Header Dettaglio -->
+            <div class="px-5 py-3.5 border-b border-stone-100 flex items-center justify-between bg-white sticky top-0 z-10">
+                <span id="detail-type-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-bordeaux-soft text-bordeaux">Rosso</span>
+                <div class="flex items-center gap-1">
+                    <button id="detail-edit-btn" class="p-2 rounded-full text-stone-500 hover:text-bordeaux hover:bg-bordeaux-soft transition-colors" title="Modifica">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    </button>
+                    <button id="detail-delete-btn" class="p-2 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Elimina">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                    <button onclick="closeDetailModal()" class="p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Corpo Dettaglio Scorrevole -->
+            <div id="detail-content" class="flex-1 overflow-y-auto p-5 space-y-6">
+                <!-- Popolato dinamicamente via JS -->
+            </div>
+
+            <!-- Footer Azioni Rapide Dettaglio -->
+            <div class="px-5 py-4 border-t border-stone-100 bg-stone-50/80 flex items-center justify-between gap-3">
+                <button id="detail-recalc-btn" class="px-4 py-2.5 rounded-xl bg-white border border-oro/40 text-stone-700 text-xs sm:text-sm font-semibold hover:bg-oro-soft transition-all flex items-center gap-1.5">
+                    <span>✨</span> Aggiorna con Gemini
+                </button>
+                <button id="detail-uncork-btn" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-bordeaux text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-bordeaux-light transition-all flex items-center justify-center gap-1.5">
+                    🍷 Stappa 1 Bottiglia
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 3: IMPOSTAZIONI & BACKUP JSON                                  -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-enter bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+                <h2 class="font-serif text-xl font-bold text-stone-900">Impostazioni Cantina</h2>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <!-- Configurazione Chiave API Gemini (per uso su GitHub Pages / Android) -->
+                <div class="p-4 rounded-2xl bg-bordeaux-soft/50 border border-bordeaux/15">
+                    <h3 class="text-sm font-semibold text-bordeaux mb-1">Chiave API Gemini</h3>
+                    <p class="text-xs text-stone-500 mb-3">Opzionale in anteprima; necessaria su GitHub Pages per usare il pulsante "Ricava dati con Gemini".</p>
+                    <div class="flex gap-2">
+                        <input type="password" id="gemini-api-key-input" placeholder="Incolla la tua API Key (AIza...)"
+                            class="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:border-bordeaux">
+                        <button type="button" onclick="saveGeminiApiKey()" class="px-3.5 py-2 rounded-xl bg-bordeaux text-white text-xs font-semibold hover:bg-bordeaux-light transition-all shrink-0">
+                            Salva
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70">
+                    <h3 class="text-sm font-semibold text-stone-800 mb-1">Backup Locale (JSON)</h3>
+                    <p class="text-xs text-stone-500 mb-3.5">Esporta la tua intera cantina per conservarne una copia sul dispositivo o importa un backup precedente.</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="exportCellarJSON()" class="py-2.5 px-3 rounded-xl bg-white border border-stone-200 text-stone-700 text-xs font-semibold hover:border-bordeaux hover:text-bordeaux transition-all flex items-center justify-center gap-1.5">
+                            ⬇️ Esporta JSON
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-bordeaux text-white text-xs font-semibold hover:bg-bordeaux-light transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            ⬆️ Importa JSON
+                            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importCellarJSON(event)">
+                        </label>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-oro-soft/60 border border-oro/25">
+                    <h3 class="text-sm font-semibold text-stone-800 mb-1">Dati Dimostrativi</h3>
+                    <p class="text-xs text-stone-500 mb-3">Vuoi provare subito la curva di maturazione e i filtri?</p>
+                    <button onclick="loadSampleWines(); closeSettingsModal();" class="w-full py-2.5 rounded-xl bg-white border border-oro/40 text-stone-700 text-xs font-semibold hover:bg-oro-soft transition-all">
+                        Aggiungi 3 vini italiani di esempio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 4: CONFERMA PERSONALIZZATA (NO BROWSER CONFIRM)                -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-enter bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center">
+            <h3 id="confirm-title" class="font-serif text-lg font-bold text-stone-900 mb-2">Conferma operazione</h3>
+            <p id="confirm-message" class="text-sm text-stone-500 mb-6">Sei sicuro di voler procedere?</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-sm font-medium hover:bg-stone-200 transition-colors">Annulla</button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition-colors">Conferma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGICA APPLICATIVA, FIREBASE/FIRESTORE & GEMINI API                   -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Anno di riferimento corrente
+        const CURRENT_YEAR = 2026;
+        const STORAGE_KEY_WINES = 'enikastwine_cellar_v1';
+        const STORAGE_KEY_API = 'enikastwine_gemini_key';
+
+        // Stato globale dell'applicazione
+        let wines = [];
+        let activeFilter = 'Tutti';
+        let searchQuery = '';
+        let currentPhotoBase64 = '';
+        let currentDetailWineId = null;
+
+        // Variabili Firebase
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let useFirestore = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // =========================================================================
+        // 1. INIZIALIZZAZIONE PERSISTENZA (FIRESTORE CON FALLBACK SICURO)
+        // =========================================================================
+        async function initApp() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    // REGOLA 3: Autenticazione PRIMA di qualsiasi query Firestore
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    currentUser = auth.currentUser;
+                    if (currentUser) {
+                        useFirestore = true;
+            // Fallback in localStorage (perfetto per GitHub Pages / Android)
+            useFirestore = false;
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_WINES);
+                if (saved) {
+                    wines = JSON.parse(saved);
+                    wines.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                }
+            } catch (e) {
+                console.warn("Impossibile leggere localStorage:", e);
+            }
+            updateSyncBadge('Salvato sul telefono', false);
+            document.getElementById('initial-loading').classList.add('hidden');
+            renderApp();
+        }
+
+        function subscribeToWines() {
+            if (!useFirestore || !currentUser) return;
+            // REGOLA 1 & 2: Percorso stretto e query semplice senza orderBy/where complessi
+            const winesRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'wines');
+            onSnapshot(
+                winesRef,
+                (snapshot) => {
+                    wines = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    // Ordinamento in memoria JS (più recenti prima)
+                    wines.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                    document.getElementById('initial-loading').classList.add('hidden');
+                    renderApp();
+                    // Se la modale dettaglio è aperta, aggiornala in tempo reale
+                    if (currentDetailWineId && !document.getElementById('detail-modal').classList.contains('hidden')) {
+                        const updated = wines.find(w => w.id === currentDetailWineId);
+                        if (updated) renderDetailModal(updated);
+                    }
+                },
+                (error) => {
+                    console.error("Errore sincronizzazione cantina:", error);
+                    showToast("Errore di sincronizzazione. Riprova.", "error");
+                    document.getElementById('initial-loading').classList.add('hidden');
+                    renderApp();
+                }
+            );
+        }
+
+        async function persistWine(wineObj) {
+            wineObj.updatedAt = Date.now();
+            if (useFirestore && currentUser) {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'wines', wineObj.id);
+                await setDoc(docRef, wineObj);
+            } else {
+                const idx = wines.findIndex(w => w.id === wineObj.id);
+                if (idx >= 0) wines[idx] = wineObj;
+                else wines.unshift(wineObj);
+                try { localStorage.setItem(STORAGE_KEY_WINES, JSON.stringify(wines)); } catch (e) {}
+                renderApp();
+            }
+        }
+
+        async function removeWine(wineId) {
+            if (useFirestore && currentUser) {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'wines', wineId);
+                await deleteDoc(docRef);
+            } else {
+                wines = wines.filter(w => w.id !== wineId);
+                try { localStorage.setItem(STORAGE_KEY_WINES, JSON.stringify(wines)); } catch (e) {}
+                renderApp();
+            }
+        }
+
+        async function removeWine(wineId) {
+            if (useFirestore && currentUser) {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'wines', wineId);
+                await deleteDoc(docRef);
+            } else {
+                wines = wines.filter(w => w.id !== wineId);
+                renderApp();
+            }
+        }
+
+        function updateSyncBadge(text, isCloud) {
+            const badge = document.getElementById('sync-badge');
+            const label = document.getElementById('sync-text');
+            if (!badge || !label) return;
+            label.textContent = text;
+            badge.classList.remove('hidden');
+            badge.classList.add('inline-flex');
+            const dot = badge.querySelector('span');
+            if (dot) {
+                dot.className = `w-1.5 h-1.5 rounded-full ${isCloud ? 'bg-emerald-500' : 'bg-amber-500'}`;
+            }
+        }
+
+        // =========================================================================
+        // 2. CALCOLO STATO DI MATURAZIONE (RISPETTO AL 2026)
+        // =========================================================================
+        function getMaturationStatus(wine) {
+            const start = parseInt(wine.drinkStart) || (parseInt(wine.year) + 2);
+            const peak = parseInt(wine.peakYear) || (start + 3);
+            const end = parseInt(wine.drinkEnd) || (peak + 4);
+
+            if (CURRENT_YEAR < start) {
+                return { label: 'Giovane', code: 'young', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' };
+            }
+            if (CURRENT_YEAR >= start && CURRENT_YEAR < peak - 1) {
+                return { label: 'In evoluzione', code: 'evolving', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+            }
+            if (CURRENT_YEAR >= peak - 1 && CURRENT_YEAR <= peak + 1 && CURRENT_YEAR <= end) {
+                return { label: "All'Apice", code: 'peak', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+            }
+            if (CURRENT_YEAR > peak + 1 && CURRENT_YEAR <= end) {
+                return { label: 'In evoluzione', code: 'evolving', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+            }
+            return { label: 'Passato', code: 'past', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' };
+        }
+
+        // =========================================================================
+        // 3. RENDERING DASHBOARD E SCHEDE VINO
+        // =========================================================================
+        function renderApp() {
+            // Aggiorna statistiche
+            let totalBottles = 0;
+            let totalValue = 0;
+            let peakBottles = 0;
+
+            wines.forEach(w => {
+                const qty = parseInt(w.quantity) || 0;
+                const price = parseFloat(w.price) || 0;
+                totalBottles += qty;
+                totalValue += qty * price;
+                if (getMaturationStatus(w).code === 'peak') {
+                    peakBottles += qty;
+                }
+            });
+
+            document.getElementById('stat-bottles').textContent = totalBottles;
+            document.getElementById('stat-value').textContent = `€${Math.round(totalValue).toLocaleString('it-IT')}`;
+            document.getElementById('stat-peak').textContent = peakBottles;
+
+            // Filtra vini
+            const filtered = wines.filter(w => {
+                const status = getMaturationStatus(w);
+                if (activeFilter === "All'Apice" && status.code !== 'peak') return false;
+                if (activeFilter === 'Da Invecchiare' && status.code !== 'young' && status.code !== 'evolving') return false;
+                if (['Rosso', 'Bianco', 'Bollicine', 'Rosato'].includes(activeFilter) && w.type !== activeFilter) return false;
+
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    const hay = `${w.name} ${w.producer || ''} ${w.year} ${w.grapes || ''} ${w.type || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const grid = document.getElementById('wine-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (wines.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-stone-200/70">
+                        <p class="text-sm text-stone-500">Nessun vino trovato con i filtri selezionati.</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(wine => {
+                const status = getMaturationStatus(wine);
+                const priceFormatted = wine.price ? `€${parseFloat(wine.price).toFixed(0)}` : '—';
+                const visual = wine.photo
+                    ? `<img src="${wine.photo}" alt="${escapeHtml(wine.name)}" class="w-full h-full object-cover">`
+                    : getWineTypeIcon(wine.type);
+
+                return `
+                <article onclick="openDetailModal('${wine.id}')" class="bg-white rounded-2xl p-3.5 shadow-oeni border border-stone-100 hover:border-bordeaux/30 transition-all cursor-pointer flex gap-3.5 items-stretch group">
+                    <!-- Immagine Etichetta o Icona -->
+                    <div class="w-20 sm:w-22 shrink-0 rounded-xl overflow-hidden bg-stone-50 border border-stone-100 flex items-center justify-center">
+                        ${visual}
+                    </div>
+                    <!-- Info Vino -->
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-serif font-bold text-stone-900 text-base leading-snug truncate group-hover:text-bordeaux transition-colors">${escapeHtml(wine.name)}</h3>
+                                <span class="text-xs font-bold text-bordeaux bg-bordeaux-soft px-2 py-0.5 rounded-md shrink-0">${wine.year}</span>
+                            </div>
+                            <p class="text-xs text-stone-500 truncate mt-0.5">${escapeHtml(wine.producer || wine.type)}</p>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${status.badgeClass}">${status.label}</span>
+                                <span class="text-xs font-semibold text-stone-700">${priceFormatted}</span>
+                            </div>
+                            <!-- Controlli Rapidi Quantità -->
+                            <div class="flex items-center gap-1 bg-stone-50 border border-stone-200/80 rounded-xl p-0.5" onclick="event.stopPropagation()">
+                                <button onclick="adjustQuantity('${wine.id}', -1)" aria-label="Rimuovi una bottiglia" class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white hover:text-bordeaux font-bold text-sm transition-colors">−</button>
+                                <span class="w-6 text-center text-xs font-bold text-stone-800">${wine.quantity}</span>
+                                <button onclick="adjustQuantity('${wine.id}', 1)" aria-label="Aggiungi una bottiglia" class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-600 hover:bg-white hover:text-bordeaux font-bold text-sm transition-colors">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function getWineTypeIcon(type) {
+            const colors = {
+                'Rosso': 'text-bordeaux bg-bordeaux-soft',
+                'Bianco': 'text-amber-600 bg-amber-50',
+                'Bollicine': 'text-oro bg-oro-soft',
+                'Rosato': 'text-rose-500 bg-rose-50',
+                'Passito/Dolce': 'text-orange-600 bg-orange-50'
+            };
+            const cls = colors[type] || 'text-bordeaux bg-bordeaux-soft';
+            return `
+                <div class="w-full h-full flex flex-col items-center justify-center ${cls} p-2">
+                    <svg class="w-8 h-8 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 22h8"></path>
+                        <path d="M7 10h10"></path>
+                        <path d="M12 15v7"></path>
+                        <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+                    </svg>
+                    <span class="text-[10px] font-semibold mt-1 uppercase tracking-wider opacity-80">${type || 'Vino'}</span>
+                </div>`;
+        }
+
+        // =========================================================================
+        // 4. INTEGRAZIONE GEMINI API (JSON STRUTTURATO + VISIONE ETICHETTA)
+        // =========================================================================
+        async function callGeminiForWine(name, year, photoBase64) {
+            let savedKey = "";
+            try { savedKey = localStorage.getItem(STORAGE_KEY_API) || ""; } catch (e) {}
+            const apiKey = savedKey; // Vuota in anteprima Canvas, letta da Impostazioni su GitHub Pages
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `Sei un Master Sommelier italiano esperto in valutazioni enologiche, finestre di maturazione e prezzi di mercato. 
+Rispondi SEMPRE in italiano con precisione, eleganza e dati realistici. L'anno corrente è il ${CURRENT_YEAR}.`;
+
+            let userPrompt = `Analizza questo vino e restituisci tutti i dati richiesti in formato JSON strutturato.`;
+            if (name) userPrompt += ` Nome etichetta: "${name}".`;
+            if (year) userPrompt += ` Annata: ${year}.`;
+            if (photoBase64) userPrompt += ` Ho allegato anche la foto dell'etichetta: usala per identificare con precisione nome, produttore, denominazione e annata se visibili.`;
+
+            const parts = [{ text: userPrompt }];
+            if (photoBase64 && photoBase64.includes('base64,')) {
+                const mimeType = photoBase64.substring(photoBase64.indexOf(':') + 1, photoBase64.indexOf(';'));
+                const data = photoBase64.split(',')[1];
+                parts.push({ inlineData: { mimeType, data } });
+            }
+
+            const payload = {
+                contents: [{ role: "user", parts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            name: { type: "STRING", description: "Nome completo e corretto del vino" },
+                            producer: { type: "STRING", description: "Produttore e Denominazione/Regione (es. Cantina XYZ — Barolo DOCG, Piemonte)" },
+                            year: { type: "INTEGER", description: "Annata del vino" },
+                            type: { type: "STRING", enum: ["Rosso", "Bianco", "Bollicine", "Rosato", "Passito/Dolce"] },
+                            grapes: { type: "STRING", description: "Vitigni principali con percentuali se note" },
+                            aroma: { type: "STRING", description: "Profilo aromatico e note degustative sintetiche" },
+                            structure: { type: "STRING", description: "Struttura, corpo, acidità e tannini" },
+                            servingTemp: { type: "STRING", description: "Temperatura di servizio ideale (es. 16-18°C)" },
+                            pairings: { type: "STRING", description: "Abbinamenti gastronomici consigliati" },
+                            drinkStart: { type: "INTEGER", description: "Anno di inizio finestra di consumo ottimale" },
+                            peakYear: { type: "INTEGER", description: "Anno di apice (picco massimo di maturazione)" },
+                            drinkEnd: { type: "INTEGER", description: "Anno di fine finestra di consumo" },
+                            estimatedPriceEur: { type: "NUMBER", description: "Prezzo medio stimato a bottiglia in Euro" }
+                        },
+                        required: ["producer", "type", "grapes", "aroma", "structure", "servingTemp", "pairings", "drinkStart", "peakYear", "drinkEnd", "estimatedPriceEur"]
+                    }
+                }
+            };
+
+            // Exponential backoff (1s, 2s, 4s)
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("Risposta vuota da Gemini");
+                    return JSON.parse(text);
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    } else {
+                        throw err;
+                    }
+                }
+            }
+        }
+
+        window.fetchWineDataWithGemini = async function() {
+            const nameInput = document.getElementById('wine-name').value.trim();
+            const yearInput = document.getElementById('wine-year').value.trim();
+
+            if (!nameInput && !currentPhotoBase64) {
+                showToast("Inserisci almeno il nome del vino o carica la foto dell'etichetta.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('gemini-autofill-btn');
+            const btnText = document.getElementById('gemini-btn-text');
+            const btnIcon = document.getElementById('gemini-btn-icon');
+            btn.disabled = true;
+            btn.classList.add('animate-pulse-gold');
+            btnIcon.textContent = '⏳';
+            btnText.textContent = 'Gemini sta analizzando il vino...';
+
+            try {
+                const data = await callGeminiForWine(nameInput, yearInput, currentPhotoBase64);
+
+                if (data.name && !nameInput) document.getElementById('wine-name').value = data.name;
+                if (data.year && !yearInput) document.getElementById('wine-year').value = data.year;
+                if (data.producer) document.getElementById('wine-producer').value = data.producer;
+                if (data.type) document.getElementById('wine-type').value = data.type;
+                if (data.estimatedPriceEur) document.getElementById('wine-price').value = data.estimatedPriceEur;
+                if (data.drinkStart) document.getElementById('wine-drink-start').value = data.drinkStart;
+                if (data.peakYear) document.getElementById('wine-peak-year').value = data.peakYear;
+                if (data.drinkEnd) document.getElementById('wine-drink-end').value = data.drinkEnd;
+                if (data.grapes) document.getElementById('wine-grapes').value = data.grapes;
+                if (data.servingTemp) document.getElementById('wine-temp').value = data.servingTemp;
+                if (data.aroma) document.getElementById('wine-aroma').value = data.aroma;
+                if (data.structure) document.getElementById('wine-structure').value = data.structure;
+                if (data.pairings) document.getElementById('wine-pairings').value = data.pairings;
+
+                showToast("Scheda compilata da Gemini! Controlla e salva.", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Impossibile contattare Gemini ora. Compila manualmente o riprova.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('animate-pulse-gold');
+                btnIcon.textContent = '✨';
+                btnText.textContent = 'Ricava dati con Gemini';
+            }
+        };
+
+        // =========================================================================
+        // 5. CURVA VISIVA DI MATURAZIONE SVG (STILE OENI)
+        // =========================================================================
+        function buildMaturationCurveSVG(wine) {
+            const year = parseInt(wine.year) || 2020;
+            const start = parseInt(wine.drinkStart) || (year + 2);
+            const peak = parseInt(wine.peakYear) || (start + 3);
+            const end = parseInt(wine.drinkEnd) || (peak + 4);
+
+            // Calcolo posizione X dell'anno corrente (2026) tra year e end+2
+            const minX = year;
+            const maxX = Math.max(end + 2, peak + 3);
+            const clampedCurrent = Math.max(minX, Math.min(maxX, CURRENT_YEAR));
+            const progress = (clampedCurrent - minX) / (maxX - minX || 1);
+            const markerX = 20 + progress * 280; // Range SVG x: 20 -> 300
+
+            // Calcolo Y approssimato sulla campana (picco a x=180)
+            const peakNorm = (peak - minX) / (maxX - minX || 1);
+            const peakX = 20 + peakNorm * 280;
+
+            return `
+            <div class="bg-stone-50/80 rounded-2xl p-4 border border-stone-200/70">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bordeaux">Curva di Maturazione</span>
+                    <span class="text-xs font-semibold text-stone-600">Oggi: <strong class="text-bordeaux">${CURRENT_YEAR}</strong></span>
+                </div>
+                <svg viewBox="0 0 320 115" class="w-full h-auto overflow-visible">
+                    <defs>
+                        <linearGradient id="curveFill" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+                            <stop offset="45%" stop-color="#10B981" stop-opacity="0.28"/>
+                            <stop offset="75%" stop-color="#C5A059" stop-opacity="0.25"/>
+                            <stop offset="100%" stop-color="#E11D48" stop-opacity="0.18"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Linea base -->
+                    <line x1="20" y1="90" x2="300" y2="90" stroke="#E7E5E4" stroke-width="1.5"/>
+                    <!-- Area sotto la curva -->
+                    <path d="M 20 90 C 80 88, ${peakX - 45} 22, ${peakX} 22 C ${peakX + 45} 22, 250 86, 300 90 Z" fill="url(#curveFill)"/>
+                    <!-- Linea curva -->
+                    <path d="M 20 90 C 80 88, ${peakX - 45} 22, ${peakX} 22 C ${peakX + 45} 22, 250 86, 300 90" fill="none" stroke="#6D1A36" stroke-width="2.5" stroke-linecap="round"/>
+                    
+                    <!-- Punto Apice -->
+                    <circle cx="${peakX}" cy="22" r="4" fill="#C5A059" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <text x="${peakX}" y="12" text-anchor="middle" font-size="9" font-weight="700" fill="#C5A059">APICE ${peak}</text>
+
+                    <!-- Indicatore Anno Corrente (2026) -->
+                    <line x1="${markerX}" y1="18" x2="${markerX}" y2="90" stroke="#6D1A36" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <circle cx="${markerX}" cy="90" r="4.5" fill="#6D1A36"/>
+
+                    <!-- Etichette Anni -->
+                    <text x="20" y="106" text-anchor="start" font-size="9" fill="#78716C">${year}</text>
+                    <text x="${Math.max(55, Math.min(265, 20 + ((start - minX)/(maxX - minX || 1))*280))}" y="106" text-anchor="middle" font-size="9" fill="#78716C">Inizio ${start}</text>
+                    <text x="300" y="106" text-anchor="end" font-size="9" fill="#78716C">Fine ${end}</text>
+                </svg>
+                <div class="flex justify-between text-[10px] font-medium text-stone-400 mt-1 px-1">
+                    <span>Giovane</span>
+                    <span>In evoluzione</span>
+                    <span class="text-emerald-600 font-semibold">Apice</span>
+                    <span>Declino</span>
+                </div>
+            </div>`;
+        }
+
+        // =========================================================================
+        // 6. GESTIONE MODALI, FOTO, QUANTITÀ & AZIONI
+        // =========================================================================
+        window.openFormModal = function(wineId = null) {
+            const modal = document.getElementById('form-modal');
+            const title = document.getElementById('form-modal-title');
+            document.getElementById('wine-form').reset();
+            clearPhoto();
+
+            if (wineId) {
+                const w = wines.find(x => x.id === wineId);
+                if (!w) return;
+                title.textContent = "Modifica Bottiglia";
+                document.getElementById('wine-id').value = w.id;
+                document.getElementById('wine-name').value = w.name || '';
+                document.getElementById('wine-producer').value = w.producer || '';
+                document.getElementById('wine-year').value = w.year || 2020;
+                document.getElementById('wine-type').value = w.type || 'Rosso';
+                document.getElementById('wine-qty').value = w.quantity ?? 1;
+                document.getElementById('wine-price').value = w.price || '';
+                document.getElementById('wine-drink-start').value = w.drinkStart || '';
+                document.getElementById('wine-peak-year').value = w.peakYear || '';
+                document.getElementById('wine-drink-end').value = w.drinkEnd || '';
+                document.getElementById('wine-grapes').value = w.grapes || '';
+                document.getElementById('wine-temp').value = w.servingTemp || '';
+                document.getElementById('wine-aroma').value = w.aroma || '';
+                document.getElementById('wine-structure').value = w.structure || '';
+                document.getElementById('wine-pairings').value = w.pairings || '';
+
+                if (w.photo) {
+                    currentPhotoBase64 = w.photo;
+                    showPhotoPreview(w.photo);
+                }
+            } else {
+                title.textContent = "Nuova Bottiglia";
+                document.getElementById('wine-id').value = '';
+                document.getElementById('wine-year').value = 2021;
+                document.getElementById('wine-qty').value = 1;
+            }
+
+            modal.classList.remove('hidden');
+        };
+
+        window.closeFormModal = function() {
+            document.getElementById('form-modal').classList.add('hidden');
+        };
+
+        window.saveWineFromForm = async function() {
+            const name = document.getElementById('wine-name').value.trim();
+            const year = parseInt(document.getElementById('wine-year').value);
+            const quantity = parseInt(document.getElementById('wine-qty').value);
+
+            if (!name || isNaN(year) || isNaN(quantity)) {
+                showToast("Compila almeno Nome, Annata e Quantità.", "error");
+                return;
+            }
+
+            const existingId = document.getElementById('wine-id').value;
+            const wineObj = {
+                id: existingId || ('wine_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                name,
+                producer: document.getElementById('wine-producer').value.trim(),
+                year,
+                type: document.getElementById('wine-type').value,
+                quantity: Math.max(0, quantity),
+                price: parseFloat(document.getElementById('wine-price').value) || 0,
+                drinkStart: parseInt(document.getElementById('wine-drink-start').value) || (year + 2),
+                peakYear: parseInt(document.getElementById('wine-peak-year').value) || (year + 5),
+                drinkEnd: parseInt(document.getElementById('wine-drink-end').value) || (year + 9),
+                grapes: document.getElementById('wine-grapes').value.trim(),
+                servingTemp: document.getElementById('wine-temp').value.trim(),
+                aroma: document.getElementById('wine-aroma').value.trim(),
+                structure: document.getElementById('wine-structure').value.trim(),
+                pairings: document.getElementById('wine-pairings').value.trim(),
+                photo: currentPhotoBase64 || ''
+            };
+
+            try {
+                await persistWine(wineObj);
+                closeFormModal();
+                showToast(existingId ? "Vino aggiornato!" : "Vino aggiunto in cantina!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Errore nel salvataggio del vino.", "error");
+            }
+        };
+
+        window.adjustQuantity = async function(wineId, delta) {
+            const w = wines.find(x => x.id === wineId);
+            if (!w) return;
+            const newQty = Math.max(0, (parseInt(w.quantity) || 0) + delta);
+            const updated = { ...w, quantity: newQty };
+            await persistWine(updated);
+            if (delta < 0) showToast(`Stappata 1 bottiglia di ${w.name}`, "info");
+        };
+
+        window.openDetailModal = function(wineId) {
+            const w = wines.find(x => x.id === wineId);
+            if (!w) return;
+            currentDetailWineId = wineId;
+            renderDetailModal(w);
+            document.getElementById('detail-modal').classList.remove('hidden');
+        };
+
+        function renderDetailModal(w) {
+            const status = getMaturationStatus(w);
+            document.getElementById('detail-type-pill').textContent = w.type || 'Vino';
+
+            const visual = w.photo
+                ? `<img src="${w.photo}" alt="${escapeHtml(w.name)}" class="w-full h-full object-cover">`
+                : getWineTypeIcon(w.type);
+
+            document.getElementById('detail-content').innerHTML = `
+                <div class="flex gap-4 items-start">
+                    <div class="w-24 h-32 sm:w-28 sm:h-36 shrink-0 rounded-2xl overflow-hidden bg-stone-50 border border-stone-200/70 shadow-sm">
+                        ${visual}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border mb-1.5 ${status.badgeClass}">${status.label}</span>
+                        <h2 class="font-serif text-2xl font-bold text-stone-900 leading-tight">${escapeHtml(w.name)}</h2>
+                        <p class="text-sm text-stone-500 mt-1">${escapeHtml(w.producer || 'Produttore non specificato')}</p>
+                        <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                            <span class="font-bold text-bordeaux bg-bordeaux-soft px-2.5 py-1 rounded-lg">Annata ${w.year}</span>
+                            <span class="font-semibold text-stone-800">${w.price ? '€' + parseFloat(w.price).toFixed(0) + ' / bott.' : 'Prezzo N/D'}</span>
+                            <span class="text-stone-500 font-medium">${w.quantity} in cantina</span>
+                        </div>
+                    </div>
+                </div>
+
+                ${buildMaturationCurveSVG(w)}
+
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Scheda Degustativa</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-100">
+                            <span class="text-[11px] font-semibold text-stone-400 uppercase block">Vitigni</span>
+                            <p class="text-sm font-medium text-stone-800 mt-0.5">${escapeHtml(w.grapes || 'Non specificati')}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-100">
+                            <span class="text-[11px] font-semibold text-stone-400 uppercase block">Servizio</span>
+                            <p class="text-sm font-medium text-stone-800 mt-0.5">${escapeHtml(w.servingTemp || 'Non specificata')}</p>
+                        </div>
+                    </div>
+                    ${w.aroma ? `
+                    <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-100">
+                        <span class="text-[11px] font-semibold text-stone-400 uppercase block">Profilo Aromatico</span>
+                        <p class="text-sm text-stone-700 mt-0.5 leading-relaxed">${escapeHtml(w.aroma)}</p>
+                    </div>` : ''}
+                    ${w.structure ? `
+                    <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-100">
+                        <span class="text-[11px] font-semibold text-stone-400 uppercase block">Struttura e Tannini</span>
+                        <p class="text-sm text-stone-700 mt-0.5 leading-relaxed">${escapeHtml(w.structure)}</p>
+                    </div>` : ''}
+                    ${w.pairings ? `
+                    <div class="p-3.5 rounded-2xl bg-oro-soft/60 border border-oro/25">
+                        <span class="text-[11px] font-semibold text-oro uppercase block">Abbinamenti Consigliati</span>
+                        <p class="text-sm text-stone-800 mt-0.5 leading-relaxed">${escapeHtml(w.pairings)}</p>
+                    </div>` : ''}
+                </div>
+            `;
+
+            // Collega pulsanti azione
+            document.getElementById('detail-edit-btn').onclick = () => {
+                closeDetailModal();
+                openFormModal(w.id);
+            };
+            document.getElementById('detail-delete-btn').onclick = () => {
+                openConfirmModal("Elimina bottiglia", `Vuoi eliminare "${w.name} (${w.year})" dalla tua cantina?`, async () => {
+                    await removeWine(w.id);
+                    closeDetailModal();
+                    showToast("Vino rimosso dalla cantina.", "info");
+                });
+            };
+            document.getElementById('detail-uncork-btn').onclick = async () => {
+                if ((parseInt(w.quantity) || 0) <= 0) {
+                    showToast("Nessuna bottiglia rimasta da stappare.", "error");
+                    return;
+                }
+                await adjustQuantity(w.id, -1);
+                const updated = wines.find(x => x.id === w.id);
+                if (updated) renderDetailModal(updated);
+            };
+            document.getElementById('detail-recalc-btn').onclick = async () => {
+                const btn = document.getElementById('detail-recalc-btn');
+                btn.disabled = true;
+                btn.innerHTML = '⏳ Aggiornamento...';
+                try {
+                    const data = await callGeminiForWine(w.name, w.year, w.photo);
+                    const updated = {
+                        ...w,
+                        producer: data.producer || w.producer,
+                        type: data.type || w.type,
+                        grapes: data.grapes || w.grapes,
+                        aroma: data.aroma || w.aroma,
+                        structure: data.structure || w.structure,
+                        servingTemp: data.servingTemp || w.servingTemp,
+                        pairings: data.pairings || w.pairings,
+                        drinkStart: data.drinkStart || w.drinkStart,
+                        peakYear: data.peakYear || w.peakYear,
+                        drinkEnd: data.drinkEnd || w.drinkEnd,
+                        price: data.estimatedPriceEur || w.price
+                    };
+                    await persistWine(updated);
+                    renderDetailModal(updated);
+                    showToast("Scheda aggiornata con Gemini!", "success");
+                } catch (e) {
+                    showToast("Errore durante l'aggiornamento con Gemini.", "error");
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>✨</span> Aggiorna con Gemini';
+                }
+            };
+        }
+
+        window.closeDetailModal = function() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            currentDetailWineId = null;
+        };
+
+        // Ridimensionamento automatico immagine etichetta (max 500px, JPEG 0.75) per Firestore
+        document.getElementById('wine-photo-input').addEventListener('change', function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 500;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height && width > maxDim) {
+                        height *= maxDim / width;
+                        width = maxDim;
+                    } else if (height > maxDim) {
+                        width *= maxDim / height;
+                        height = maxDim;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                    showPhotoPreview(currentPhotoBase64);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function showPhotoPreview(dataUrl) {
+            const img = document.getElementById('photo-preview-img');
+            img.src = dataUrl;
+            img.classList.remove('hidden');
+            document.getElementById('photo-placeholder').classList.add('hidden');
+            document.getElementById('remove-photo-btn').classList.remove('hidden');
+        }
+
+        window.clearPhoto = function() {
+            currentPhotoBase64 = '';
+            document.getElementById('wine-photo-input').value = '';
+            document.getElementById('photo-preview-img').classList.add('hidden');
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+            document.getElementById('remove-photo-btn').classList.add('hidden');
+        };
+
+        // =========================================================================
+        // 7. IMPOSTAZIONI, EXPORT / IMPORT JSON & VINI DI ESEMPIO
+        // =========================================================================
+        window.openSettingsModal = () => {
+            try {
+                document.getElementById('gemini-api-key-input').value = localStorage.getItem(STORAGE_KEY_API) || '';
+            } catch (e) {}
+            document.getElementById('settings-modal').classList.remove('hidden');
+        };
+        window.closeSettingsModal = () => document.getElementById('settings-modal').classList.add('hidden');
+
+        window.saveGeminiApiKey = function() {
+            const val = document.getElementById('gemini-api-key-input').value.trim();
+            try {
+                if (val) localStorage.setItem(STORAGE_KEY_API, val);
+                else localStorage.removeItem(STORAGE_KEY_API);
+                showToast(val ? "Chiave API Gemini salvata!" : "Chiave API rimossa.", "success");
+            } catch (e) {
+                showToast("Impossibile salvare la chiave sul dispositivo.", "error");
+            }
+        };
+
+        window.exportCellarJSON = function() {
+            const blob = new Blob([JSON.stringify(wines, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cantina_enikastwine_${CURRENT_YEAR}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup JSON esportato!", "success");
+        };
+
+        window.importCellarJSON = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error("Formato non valido");
+                    for (const item of imported) {
+                        if (item.name && item.year) {
+                            item.id = item.id || ('wine_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+                            await persistWine(item);
+                        }
+                    }
+                    closeSettingsModal();
+                    showToast(`Importati ${imported.length} vini in cantina!`, "success");
+                } catch (err) {
+                    showToast("File JSON non valido.", "error");
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.loadSampleWines = async function() {
+            const samples = [
+                {
+                    id: 'sample_barolo_2019',
+                    name: 'Barolo Cannubi',
+                    producer: 'Marchesi di Barolo — Barolo DOCG, Piemonte',
+                    year: 2019,
+                    type: 'Rosso',
+                    quantity: 3,
+                    price: 78,
+                    drinkStart: 2024,
+                    peakYear: 2027,
+                    drinkEnd: 2038,
+                    grapes: 'Nebbiolo 100%',
+                    servingTemp: '18°C',
+                    aroma: 'Petali di rosa, ciliegia matura, liquirizia, tabacco dolce e sottobosco.',
+                    structure: 'Struttura importante, tannini setosi e avvolgenti, finale lunghissimo.',
+                    pairings: 'Brasato al Barolo, tajarin al tartufo bianco, formaggi stagionati.',
+                    photo: ''
+                },
+                {
+                    id: 'sample_franciacorta_2020',
+                    name: 'Franciacorta Satèn',
+                    producer: 'Bellavista — Franciacorta DOCG, Lombardia',
+                    year: 2020,
+                    type: 'Bollicine',
+                    quantity: 4,
+                    price: 42,
+                    drinkStart: 2023,
+                    peakYear: 2026,
+                    drinkEnd: 2029,
+                    grapes: 'Chardonnay 100%',
+                    servingTemp: '6-8°C',
+                    aroma: 'Fiori bianchi, pesca gialla, crosta di pane, mandorla tostata e agrumi.',
+                    structure: 'Perlage finissimo e cremoso, freschezza equilibrata e grande eleganza.',
+                    pairings: 'Crudo di mare, risotto agli scampi, tartare di ricciola.',
+                    photo: ''
+                },
+                {
+                    id: 'sample_cervaro_2022',
+                    name: 'Cervaro della Sala',
+                    producer: 'Castello della Sala (Antinori) — Umbria IGT',
+                    year: 2022,
+                    type: 'Bianco',
+                    quantity: 2,
+                    price: 65,
+                    drinkStart: 2024,
+                    peakYear: 2028,
+                    drinkEnd: 2033,
+                    grapes: 'Chardonnay 90%, Grechetto 10%',
+                    servingTemp: '10-12°C',
+                    aroma: 'Agrumi canditi, camomilla, vaniglia delicata, burro fuso e note minerali.',
+                    structure: 'Corpo ricco e sapido, sostenuto da una vibrante acidità.',
+                    pairings: 'Astice alla catalana, tagliolini al tartufo, carni bianche in salsa.',
+                    photo: ''
+                }
+            ];
+            for (const s of samples) {
+                await persistWine(s);
+            }
+            showToast("3 vini di esempio aggiunti in cantina!", "success");
+        };
+
+        // =========================================================================
+        // 8. UTILITÀ UI (TOAST, MODALE CONFERMA, FILTRI, ESCAPE)
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-stone-900 text-white border-emerald-500/40',
+                error: 'bg-rose-700 text-white border-rose-400',
+                info: 'bg-stone-800 text-white border-stone-600'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium text-center transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            document.getElementById('confirm-ok-btn').onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        };
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        // Event listener per ricerca e filtri
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderApp();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-bordeaux', 'text-white', 'shadow-sm', 'font-semibold');
+                    b.classList.add('bg-white', 'text-stone-600', 'border', 'border-stone-200', 'font-medium');
+                });
+                btn.classList.remove('bg-white', 'text-stone-600', 'border', 'border-stone-200', 'font-medium');
+                btn.classList.add('bg-bordeaux', 'text-white', 'shadow-sm', 'font-semibold');
+                activeFilter = btn.dataset.filter;
+                renderApp();
+            });
+        });
+
+        // Avvio applicazione
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
