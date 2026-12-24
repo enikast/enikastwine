@@ -26,8 +26,8 @@
             --bg-page: #FAFAFA;
             --bg-card: #FFFFFF;
             --bg-soft: #F2F2F5;
-            --bordeaux: #722F37;
-            --bordeaux-hover: #5A232A;
+            --bordeaux: #721C24;
+            --bordeaux-hover: #58151B;
             --bordeaux-soft: #F9EFF0;
             --amber-bg: #FFFBEB;
             --amber-border: #D97706;
@@ -80,6 +80,51 @@
 
         .hidden {
             display: none !important;
+        }
+
+        /* Input file accessibile per Android/Chrome (evita display:none) */
+        .sr-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .photo-preview-box {
+            position: relative;
+            width: 72px;
+            height: 92px;
+            border-radius: 10px;
+            border: 1px dashed var(--border);
+            background: var(--bg-soft);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1A1A1A;
+            text-align: center;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .photo-remove-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.75);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
         }
 
         /* =========================================================================
@@ -1040,9 +1085,9 @@
                 <div class="form-group">
                     <label class="form-label" for="settings-model-select">Modello Gemini Predefinito</label>
                     <select id="settings-model-select" class="form-control">
-                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Consigliato - Veloce)</option>
-                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
-                        <option value="gemini-2.0-flash">Gemini 2.0 Flash (Alternativo)</option>
+                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Consigliato - Veloce)</option>
+                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Più preciso)</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Avanzato)</option>
                     </select>
                 </div>
 
@@ -1111,25 +1156,25 @@
                 <form id="wine-form">
                     <input type="hidden" id="wine-id">
 
-                    <!-- Foto Etichetta (Pulsanti separati Fotocamera e Galleria) -->
+                    <!-- Foto Etichetta (Pulsanti separati Fotocamera e Galleria ottimizzati per Android) -->
                     <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-                        <div style="width:66px; height:86px; border-radius:10px; border:1px dashed var(--border); background:var(--bg-soft); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:11px; color:#1A1A1A; text-align:center; flex-shrink:0;">
+                        <div class="photo-preview-box">
                             <img id="photo-preview" class="hidden" style="width:100%; height:100%; object-fit:cover;" alt="Etichetta">
                             <span id="photo-placeholder">Foto<br>Etichetta</span>
+                            <button type="button" id="remove-photo-btn" class="photo-remove-badge hidden" aria-label="Rimuovi foto">✕</button>
                         </div>
-                        <div style="flex:1;">
+                        <div style="flex:1; position:relative;">
                             <label class="form-label">Etichetta del vino</label>
                             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                                <label class="btn-secondary" style="cursor:pointer; flex:1; min-width:110px; padding:8px 10px; font-size:12px;">
+                                <label for="wine-camera-input" class="btn-secondary" style="cursor:pointer; flex:1; min-width:110px; padding:9px 10px; font-size:12px;">
                                     📷 Scatta foto
-                                    <input type="file" id="wine-camera-input" accept="image/*" capture="environment" class="hidden">
                                 </label>
-                                <label class="btn-secondary" style="cursor:pointer; flex:1; min-width:110px; padding:8px 10px; font-size:12px;">
+                                <label for="wine-gallery-input" class="btn-secondary" style="cursor:pointer; flex:1; min-width:110px; padding:9px 10px; font-size:12px;">
                                     🖼️ Galleria
-                                    <input type="file" id="wine-gallery-input" accept="image/*" class="hidden">
                                 </label>
                             </div>
-                            <button type="button" id="remove-photo-btn" class="btn-secondary hidden" style="margin-top:6px; padding:5px 10px; font-size:11px;">Rimuovi foto</button>
+                            <input type="file" id="wine-camera-input" accept="image/*" capture="environment" class="sr-file-input">
+                            <input type="file" id="wine-gallery-input" accept="image/*" class="sr-file-input">
                         </div>
                     </div>
 
@@ -1138,9 +1183,9 @@
                         <div class="form-group" style="margin-bottom:8px;">
                             <label class="form-label" for="form-model-select" style="font-size:11px;">Modello Gemini AI</label>
                             <select id="form-model-select" class="form-control" style="padding:8px 10px; font-size:12px;">
-                                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Consigliato - Veloce)</option>
-                                <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
-                                <option value="gemini-2.0-flash">Gemini 2.0 Flash (Alternativo)</option>
+                                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Consigliato - Veloce)</option>
+                                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Più preciso)</option>
+                                <option value="gemini-2.5-pro">Gemini 2.5 Pro (Avanzato)</option>
                             </select>
                         </div>
                         <button type="button" id="gemini-btn" class="btn-primary" style="width:100%;">✨ Ricava dati con Gemini</button>
@@ -1313,7 +1358,8 @@
             var STORAGE_KEY_TASTE = 'enikastwine_taste_v1';
             var STORAGE_KEY_API = 'enikastwine_gemini_key';
             var STORAGE_KEY_MODEL = 'enikastwine_gemini_model';
-            var VALID_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+            var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+            var VALID_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-pro'];
 
             var wines = [];
             var tasteProfile = {
@@ -1447,12 +1493,14 @@
                 try {
                     var m = localStorage.getItem(STORAGE_KEY_MODEL);
                     if (m && VALID_MODELS.indexOf(m) !== -1) return m;
+                    // Migrazione automatica se il modello salvato è obsoleto (es. gemini-2.5-flash)
+                    localStorage.setItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
                 } catch (e) { /* ignore */ }
-                return 'gemini-2.5-flash';
+                return DEFAULT_MODEL;
             }
 
             function setSelectedModel(model) {
-                var safeModel = VALID_MODELS.indexOf(model) !== -1 ? model : 'gemini-2.5-flash';
+                var safeModel = VALID_MODELS.indexOf(model) !== -1 ? model : DEFAULT_MODEL;
                 try { localStorage.setItem(STORAGE_KEY_MODEL, safeModel); } catch (e) { /* ignore */ }
                 var s1 = document.getElementById('settings-model-select');
                 var s2 = document.getElementById('form-model-select');
@@ -2044,326 +2092,94 @@
 
                 var parts = [{ text: prompt }];
                 if (photoBase64 && photoBase64.indexOf('base64,') !== -1) {
+                    var mimeMatch = photoBase64.match(/^data:([^;]+);base64,/);
+                    var detectedMime = (mimeMatch && mimeMatch[1]) ? mimeMatch[1] : 'image/jpeg';
+                    var base64Data = photoBase64.split('base64,')[1];
                     parts.push({
                         inline_data: {
-                            mime_type: 'image/jpeg',
-                            data: photoBase64.split(',')[1]
+                            mime_type: detectedMime,
+                            data: base64Data
                         }
                     });
                 }
 
-                var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+                var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey.trim());
                 var response = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: parts }],
-                        generationConfig: { responseMimeType: 'application/json' }
-                    })
-                });
-
-                if (!response.ok) {
-                    var errBody = await response.json().catch(function () { return {}; });
-                    var msg = (errBody.error && errBody.error.message) ? errBody.error.message : ('Errore HTTP ' + response.status);
-                    throw new Error(msg);
-                }
-
-                var data = await response.json();
-                var rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
-                    ? data.candidates[0].content.parts[0].text
-                    : '';
-                if (!rawText) throw new Error('Risposta vuota ricevuta da Gemini.');
-
-                var clean = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-                var firstBrace = clean.indexOf('{');
-                var lastBrace = clean.lastIndexOf('}');
-                if (firstBrace !== -1 && lastBrace !== -1) {
-                    clean = clean.slice(firstBrace, lastBrace + 1);
-                }
-                return JSON.parse(clean);
-            }
-
-            /* -----------------------------------------------------------------
-               FORM AGGIUNGI / MODIFICA VINO
-               ----------------------------------------------------------------- */
-            function openFormModal(wineId) {
-                document.getElementById('wine-form').reset();
-                hideGeminiFeedback();
-                document.getElementById('form-model-select').value = getSelectedModel();
-                clearPhoto();
-
-                if (wineId) {
-                    var w = wines.find(function (x) { return x.id === wineId; });
-                    if (!w) return;
-                    document.getElementById('form-modal-title').textContent = 'Modifica Bottiglia';
-                    document.getElementById('wine-id').value = w.id;
-                    document.getElementById('wine-name').value = w.nome;
-                    document.getElementById('wine-year').value = w.annata;
-                    document.getElementById('wine-qty').value = w.quantita;
-                    document.getElementById('wine-price').value = w.prezzoStimato || '';
-                    document.getElementById('wine-producer').value = w.produttore;
-                    document.getElementById('wine-type').value = w.tipologia;
-                    document.getElementById('wine-region').value = w.regione;
-                    document.getElementById('wine-grapes').value = w.vitigni;
-                    document.getElementById('wine-start').value = w.annoInizio;
-                    document.getElementById('wine-peak').value = w.annoApice;
-                    document.getElementById('wine-end').value = w.annoFine;
-                    document.getElementById('wine-corpo').value = w.corpo;
-                    document.getElementById('wine-tannino').value = w.tannino;
-                    document.getElementById('wine-secchezza').value = w.secchezza;
-                    document.getElementById('wine-acidita').value = w.acidita;
-                    document.getElementById('wine-bollicine').value = w.bollicine;
-                    document.getElementById('wine-temp').value = w.temperaturaServizio;
-                    document.getElementById('wine-desc').value = w.descrizione;
-                    document.getElementById('wine-pairings').value = w.abbinamenti;
-                    if (w.foto) {
-                        currentPhotoBase64 = w.foto;
-                        showPhotoPreview(w.foto);
-                    }
-                } else {
-                    document.getElementById('form-modal-title').textContent = 'Nuova Bottiglia';
-                    document.getElementById('wine-id').value = '';
-                    document.getElementById('wine-year').value = CURRENT_YEAR - 2;
-                    document.getElementById('wine-qty').value = 1;
-                }
-                document.getElementById('form-modal').classList.add('open');
-            }
-
-            function closeFormModal() {
-                document.getElementById('form-modal').classList.remove('open');
-            }
-
-            function saveWineFromForm() {
-                var nome = document.getElementById('wine-name').value.trim();
-                var annata = parseInt(document.getElementById('wine-year').value, 10);
-                var quantita = parseInt(document.getElementById('wine-qty').value, 10);
-                if (!nome || isNaN(annata) || isNaN(quantita)) {
-                    showToast('Compila almeno Nome del vino, Annata e Quantità.', 'error');
-                    return;
-                }
-
-                var existingId = document.getElementById('wine-id').value;
-                var wineObj = normalizeWine({
-                    id: existingId || ('w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-                    nome: nome,
-                    annata: annata,
-                    quantita: Math.max(0, quantita),
-                    prezzoStimato: parseFloat(document.getElementById('wine-price').value) || 0,
-                    produttore: document.getElementById('wine-producer').value.trim(),
-                    tipologia: document.getElementById('wine-type').value,
-                    regione: document.getElementById('wine-region').value.trim(),
-                    vitigni: document.getElementById('wine-grapes').value.trim(),
-                    annoInizio: parseInt(document.getElementById('wine-start').value, 10) || (annata + 2),
-                    annoApice: parseInt(document.getElementById('wine-peak').value, 10) || (annata + 4),
-                    annoFine: parseInt(document.getElementById('wine-end').value, 10) || (annata + 8),
-                    corpo: clamp100(document.getElementById('wine-corpo').value, 60),
-                    tannino: clamp100(document.getElementById('wine-tannino').value, 50),
-                    secchezza: clamp100(document.getElementById('wine-secchezza').value, 15),
-                    acidita: clamp100(document.getElementById('wine-acidita').value, 55),
-                    bollicine: clamp100(document.getElementById('wine-bollicine').value, 0),
-                    temperaturaServizio: document.getElementById('wine-temp').value.trim(),
-                    descrizione: document.getElementById('wine-desc').value.trim(),
-                    abbinamenti: document.getElementById('wine-pairings').value.trim(),
-                    foto: currentPhotoBase64 || ''
-                });
-
-                var idx = wines.findIndex(function (x) { return x.id === wineObj.id; });
-                if (idx >= 0) wines[idx] = wineObj;
-                else wines.unshift(wineObj);
-
-                saveWines();
-                closeFormModal();
-                renderAllViews();
-                showToast(existingId ? 'Vino aggiornato!' : 'Vino salvato in cantina!', 'success');
-            }
-
-            /* -----------------------------------------------------------------
-               QUANTITÀ, FOTO, VINI DI ESEMPIO E NAVIGAZIONE
-               ----------------------------------------------------------------- */
-            function changeQuantity(wineId, delta) {
-                var w = wines.find(function (x) { return x.id === wineId; });
-                if (!w) return;
-                var nextQ = (w.quantita || 0) + delta;
-                if (nextQ <= 0 && delta < 0) {
-                    openConfirmModal(
-                        'Ultima bottiglia stappata',
-                        'Hai terminato "' + w.nome + '". Vuoi eliminarlo dalla cantina o lasciarlo a quantità 0?',
-                        'Elimina',
-                        'Lascia a 0',
-                        function () {
-                            wines = wines.filter(function (x) { return x.id !== wineId; });
-                            saveWines();
-                            if (currentDetailId === wineId) closeDetailModal();
-                            renderAllViews();
-                            showToast('Vino rimosso dalla cantina.');
-                        },
-                        function () {
-                            w.quantita = 0;
-                            saveWines();
-                            renderAllViews();
-                            if (currentDetailId === wineId) renderDetailModal(w);
-                            showToast('Quantità impostata a 0.');
-                        }
-                    );
-                    return;
-                }
-                w.quantita = Math.max(0, nextQ);
-                saveWines();
-                renderAllViews();
-                if (currentDetailId === wineId) renderDetailModal(w);
-                if (delta < 0) showToast('Stappata 1 bottiglia di ' + w.nome + '!', 'success');
-            }
-
-            function loadSampleWines() {
-                var samples = [
-                    normalizeWine({
-                        id: 'sample_barolo_2019',
-                        nome: 'Barolo Cannubi',
-                        produttore: 'Marchesi di Barolo',
-                        regione: 'Piemonte, Barolo DOCG',
-                        annata: 2019,
-                        tipologia: 'Rosso',
-                        quantita: 3,
-                        prezzoStimato: 78,
-                        annoInizio: 2024,
-                        annoApice: 2027,
-                        annoFine: 2036,
-                        vitigni: 'Nebbiolo 100%',
-                        temperaturaServizio: '18°C',
-                        descrizione: 'Rosa appassita, marasca, liquirizia e spezie. Strutturato con tannini eleganti.',
-                        abbinamenti: 'Brasato al Barolo, tajarin al tartufo, formaggi stagionati.',
-                        corpo: 85, tannino: 82, secchezza: 10, acidita: 68, bollicine: 0
-                    }),
-                    normalizeWine({
-                        id: 'sample_franciacorta_saten',
-                        nome: 'Franciacorta Satèn',
-                        produttore: 'Bellavista',
-                        regione: 'Lombardia, Franciacorta DOCG',
-                        annata: 2021,
-                        tipologia: 'Bollicine',
-                        quantita: 2,
-                        prezzoStimato: 46,
-                        annoInizio: 2024,
-                        annoApice: 2026,
-                        annoFine: 2029,
-                        vitigni: 'Chardonnay 100%',
-                        temperaturaServizio: '8°C',
-                        descrizione: 'Fiori bianchi, pesca gialla, crosta di pane. Perlage cremoso e setoso.',
-                        abbinamenti: 'Crudo di pesce, risotto ai frutti di mare, aperitivo.',
-                        corpo: 48, tannino: 0, secchezza: 18, acidita: 72, bollicine: 82
-                    }),
-                    normalizeWine({
-                        id: 'sample_vermentino_bolgheri',
-                        nome: 'Vermentino di Bolgheri',
-                        produttore: 'Tenuta Guado al Tasso',
-                        regione: 'Toscana, Bolgheri DOC',
-                        annata: 2023,
-                        tipologia: 'Bianco',
-                        quantita: 2,
-                        prezzoStimato: 22,
-                        annoInizio: 2024,
-                        annoApice: 2026,
-                        annoFine: 2027,
-                        vitigni: 'Vermentino 100%',
-                        temperaturaServizio: '10°C',
-                        descrizione: 'Agrumi mediterranei, pesca bianca, salvia. Fresco e sapido.',
-                        abbinamenti: 'Spaghetti alle vongole, orata al forno, verdure grigliate.',
-                        corpo: 42, tannino: 0, secchezza: 14, acidita: 74, bollicine: 10
-                    })
-                ];
-
-                samples.forEach(function (s) {
-                    if (!wines.some(function (w) { return w.id === s.id; })) wines.push(s);
-                });
-                saveWines();
-                renderAllViews();
-                showToast('3 vini di esempio caricati!', 'success');
-            }
-
-            function switchTab(tabName) {
-                activeTab = tabName;
-                document.querySelectorAll('.tab-view').forEach(function (sec) {
-                    sec.classList.toggle('active', sec.id === 'tab-' + tabName);
-                });
-                document.querySelectorAll('.nav-tab').forEach(function (btn) {
-                    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
-                });
-                if (tabName === 'statistiche') renderStatistics();
-                if (tabName === 'impostazioni') syncSettingsUI();
-                window.scrollTo({ top: 0, behavior: 'instant' });
-            }
-
-            function setFilter(filterName) {
-                activeFilter = filterName;
-                document.querySelectorAll('.filter-chip').forEach(function (c) {
-                    c.classList.toggle('active', c.getAttribute('data-filter') === filterName);
-                });
-                renderCantina();
-            }
-
-            function syncTasteUI() {
-                ['corpo', 'tannino', 'secchezza', 'acidita', 'bollicine'].forEach(function (k) {
-                    document.getElementById('pref-' + k).value = tasteProfile[k];
-                    document.getElementById('lbl-pref-' + k).textContent = tasteProfile[k];
-                });
-            }
-
-            function syncSettingsUI() {
-                var key = getApiKey();
-                document.getElementById('api-key-input').value = key;
-                document.getElementById('settings-model-select').value = getSelectedModel();
-                var badge = document.getElementById('api-status-badge');
-                if (key) {
-                    badge.textContent = 'Configurata';
-                    badge.className = 'badge badge-peak';
-                } else {
-                    badge.textContent = 'Non configurata';
-                    badge.className = 'badge badge-decline';
-                }
-            }
-
-            function renderAllViews() {
-                renderCantina();
-                if (activeTab === 'statistiche') renderStatistics();
-            }
-
-            function showPhotoPreview(dataUrl) {
-                var img = document.getElementById('photo-preview');
-                img.src = dataUrl;
-                img.classList.remove('hidden');
-                document.getElementById('photo-placeholder').classList.add('hidden');
-                document.getElementById('remove-photo-btn').classList.remove('hidden');
-            }
-
+// ... existing code ... -->
             function clearPhoto() {
                 currentPhotoBase64 = '';
                 document.getElementById('wine-camera-input').value = '';
                 document.getElementById('wine-gallery-input').value = '';
                 document.getElementById('photo-preview').classList.add('hidden');
-                document.getElementById('photo-placeholder').classList.remove('hidden');
+                var placeholder = document.getElementById('photo-placeholder');
+                placeholder.innerHTML = 'Foto<br>Etichetta';
+                placeholder.classList.remove('hidden');
                 document.getElementById('remove-photo-btn').classList.add('hidden');
             }
 
+            function finalizePhotoLoad(dataUrl, inputEl) {
+                currentPhotoBase64 = dataUrl;
+                showPhotoPreview(dataUrl);
+                showGeminiFeedback('success', '✓ Foto caricata, ora premi Ricava dati con Gemini', false);
+                if (inputEl) inputEl.value = '';
+            }
+
             function handlePhotoUpload(e) {
-                var file = e.target.files && e.target.files[0];
+                var inputEl = e.target;
+                var file = inputEl.files && inputEl.files[0];
                 if (!file) return;
+
+                // Mostra subito lo stato di caricamento nel riquadro anteprima
+                var imgPreview = document.getElementById('photo-preview');
+                var placeholder = document.getElementById('photo-placeholder');
+                imgPreview.classList.add('hidden');
+                placeholder.textContent = 'Caricamento foto...';
+                placeholder.classList.remove('hidden');
+                document.getElementById('remove-photo-btn').classList.add('hidden');
+
                 var reader = new FileReader();
+                reader.onerror = function () {
+                    clearPhoto();
+                    showGeminiFeedback('error', 'Impossibile leggere il file selezionato. Riprova con un\'altra foto.', false);
+                    if (inputEl) inputEl.value = '';
+                };
+
                 reader.onload = function (ev) {
-                    var img = new Image();
-                    img.onload = function () {
-                        var maxDim = 800;
-                        var w = img.width;
-                        var h = img.height;
-                        if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-                        else if (h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
-                        var canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.78);
-                        showPhotoPreview(currentPhotoBase64);
-                    };
-                    img.src = ev.target.result;
+                    var rawDataUrl = ev.target.result;
+                    if (!rawDataUrl) {
+                        clearPhoto();
+                        return;
+                    }
+
+                    // Prova a ridimensionare su canvas (max 800px, JPEG 0.8) con fallback automatico
+                    try {
+                        var img = new Image();
+                        img.onload = function () {
+                            try {
+                                var maxDim = 800;
+                                var w = img.width;
+                                var h = img.height;
+                                if (w > h && w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                                else if (h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                                var canvas = document.createElement('canvas');
+                                canvas.width = w;
+                                canvas.height = h;
+                                var ctx = canvas.getContext('2d');
+                                ctx.drawImage(img, 0, 0, w, h);
+                                var resizedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                                finalizePhotoLoad(resizedDataUrl, inputEl);
+                            } catch (canvasErr) {
+                                finalizePhotoLoad(rawDataUrl, inputEl);
+                            }
+                        };
+                        img.onerror = function () {
+                            // Fallback diretto per formati non decodificabili su canvas (es. HEIC)
+                            finalizePhotoLoad(rawDataUrl, inputEl);
+                        };
+                        img.src = rawDataUrl;
+                    } catch (err) {
+                        finalizePhotoLoad(rawDataUrl, inputEl);
+                    }
                 };
                 reader.readAsDataURL(file);
             }
@@ -2604,6 +2420,7 @@
 
             /* Avvio applicazione */
             loadState();
+            setSelectedModel(getSelectedModel());
             syncTasteUI();
             syncSettingsUI();
             renderCantina();
