@@ -2,7 +2,7 @@
   "id": "./",
   "name": "EnikastWine — La tua cantina personale",
   "short_name": "EnikastWine",
-  "description": "Gestisci la tua cantina di vini con curve di maturazione, cantina 3D, profilo gustativo, lente etichette e Sommelier AI.",
+  "description": "Gestisci la tua cantina personale di vini con curve di maturazione, vini in cantina, profilo gustativo e Sommelier AI.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

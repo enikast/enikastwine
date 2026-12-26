@@ -274,6 +274,7 @@
             display: flex;
             align-items: center;
             gap: 11px;
+            min-width: 0;
             cursor: pointer;
             text-align: left;
             box-shadow: var(--shadow-xs);
@@ -1587,12 +1588,13 @@
             }
 
             .quick-grid {
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 12px;
             }
 
-            .quick-label br {
-                display: none;
+            .quick-label {
+                white-space: normal;
+                word-break: normal;
             }
 
             .wine-list {
@@ -4782,7 +4784,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js?v=6.0');
+            navigator.serviceWorker.register('./sw.js?v=6.1', { scope: './' });
         }
     </script>
 </body>
