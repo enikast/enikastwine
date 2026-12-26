@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v5.4 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v5.5 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -1829,9 +1829,15 @@
                             <input type="number" id="wine-qty" class="form-input" value="1" min="0" max="999" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label" for="wine-price">Prezzo (€)</label>
+                            <label class="form-label" for="wine-price">Prezzo d'acquisto / scaffale (€)</label>
                             <input type="number" id="wine-price" class="form-input" value="25" min="0" step="0.5">
                         </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="wine-current-value">Valore attuale a bottiglia (€, opzionale)</label>
+                        <input type="number" id="wine-current-value" class="form-input" placeholder="Lascia vuoto se uguale al prezzo d'acquisto" min="0" step="0.5">
+                        <div class="form-helper">Confrontato con il prezzo d'acquisto allo scaffale: verde se salito, rosso se sceso.</div>
                     </div>
 
                     <div class="form-grid">
@@ -2268,6 +2274,7 @@
                     abbinamenti: String(w.abbinamenti || w.pairings || '').trim(),
                     note: String(w.note || w.notes || '').trim(),
                     techSheet: (w.techSheet && typeof w.techSheet === 'object') ? w.techSheet : null,
+                    valore_attuale: (w.valore_attuale != null && w.valore_attuale !== '' && !isNaN(Number(w.valore_attuale))) ? Number(w.valore_attuale) : null,
                     valore_precedente: (w.valore_precedente != null && w.valore_precedente !== '' && !isNaN(Number(w.valore_precedente))) ? Number(w.valore_precedente) : null,
                     thumb: isValidDataUrl(w.thumb) ? w.thumb : ''
                 };
@@ -2275,16 +2282,14 @@
 
             function getValueTrend(w) {
                 const qty = Math.max(1, Number(w.quantita || 0));
-                const base = Number(w.prezzo || 0) * qty;
-                const prevRaw = w.valore_precedente != null ? w.valore_precedente : w.prevValue;
-                if (prevRaw == null || prevRaw === '' || isNaN(Number(prevRaw))) {
-                    return { current: base, prev: null, delta: 0, cls: 'val-flat', arrow: '' };
-                }
-                const prev = Number(prevRaw);
-                const diff = base - prev;
-                if (diff > 0.009) return { current: base, prev: prev, delta: diff, cls: 'val-up', arrow: ' ▲' };
-                if (diff < -0.009) return { current: base, prev: prev, delta: diff, cls: 'val-down', arrow: ' ▼' };
-                return { current: base, prev: prev, delta: 0, cls: 'val-flat', arrow: '' };
+                const purchaseTotal = Number(w.prezzo || 0) * qty;
+                const curUnitRaw = w.valore_attuale;
+                const hasCurUnit = curUnitRaw != null && curUnitRaw !== '' && !isNaN(Number(curUnitRaw));
+                const currentTotal = hasCurUnit ? (Number(curUnitRaw) * qty) : purchaseTotal;
+                const diff = currentTotal - purchaseTotal;
+                if (diff > 0.009) return { current: currentTotal, purchase: purchaseTotal, delta: diff, cls: 'val-up', arrow: ' ▲' };
+                if (diff < -0.009) return { current: currentTotal, purchase: purchaseTotal, delta: diff, cls: 'val-down', arrow: ' ▼' };
+                return { current: currentTotal, purchase: purchaseTotal, delta: 0, cls: 'val-flat', arrow: '' };
             }
 
             function getActiveCellarWines() {
@@ -3303,7 +3308,7 @@
                         '</div>' +
                     '</div>' +
                     '<div class="home-kpi-card" style="box-shadow:none; border:1px solid var(--border); margin-bottom:14px;">' +
-                        '<div class="home-kpi-box"><div class="home-kpi-label">Prezzo / Quantità</div><div style="font-size:16px; font-weight:800;">€' + Math.round(w.prezzo) + ' · ' + w.quantita + ' bott.</div></div>' +
+                        '<div class="home-kpi-box"><div class="home-kpi-label">Scaffale · Valore attuale</div><div style="font-size:15px; font-weight:800;">€' + Math.round(w.prezzo) + ' · <span class="' + getValueTrend(w).cls + '">€' + Math.round(getValueTrend(w).current / Math.max(1, w.quantita)) + getValueTrend(w).arrow + '</span></div></div>' +
                         '<div class="home-kpi-box"><div class="home-kpi-label">Vitigni</div><div style="font-size:15px; font-weight:800;">' + escapeHtml(w.vitigni || '—') + '</div></div>' +
                     '</div>' +
                     '<div class="stat-card" style="box-shadow:none; padding:14px;">' +
@@ -3351,7 +3356,8 @@
                 } else {
                     html += '<div class="stat-card" style="box-shadow:none; border-color:var(--caramel); padding:14px; margin-bottom:0;">' +
                         '<strong style="font-size:14px; color:var(--caramel-dark); display:block; margin-bottom:10px;">✏️ Modifica rapida (salvataggio automatico)</strong>' +
-                        '<div class="form-grid"><div class="form-group"><label class="form-label">Prezzo (€)</label><input type="number" class="form-input inline-field" data-field="prezzo" value="' + w.prezzo + '"></div>' +
+                        '<div class="form-grid-3"><div class="form-group"><label class="form-label">Scaffale (€)</label><input type="number" class="form-input inline-field" data-field="prezzo" value="' + w.prezzo + '"></div>' +
+                        '<div class="form-group"><label class="form-label">Attuale (€)</label><input type="number" class="form-input inline-field" data-field="valore_attuale" value="' + (w.valore_attuale != null ? w.valore_attuale : '') + '" placeholder="' + w.prezzo + '"></div>' +
                         '<div class="form-group"><label class="form-label">Quantità</label><input type="number" class="form-input inline-field" data-field="quantita" value="' + w.quantita + '"></div></div>' +
                         '<div class="form-group"><label class="form-label">Abbinamenti</label><input type="text" class="form-input inline-field" data-field="abbinamenti" value="' + escapeHtml(w.abbinamenti) + '"></div>' +
                         '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Note</label><textarea class="form-textarea inline-field" data-field="note">' + escapeHtml(w.note) + '</textarea></div>' +
@@ -3424,7 +3430,7 @@
                     el.addEventListener('input', function () {
                         const f = el.getAttribute('data-field');
                         const prevTotal = Number(w.prezzo || 0) * Math.max(1, Number(w.quantita || 0));
-                        w[f] = (f === 'prezzo' || f === 'quantita') ? (Number(el.value) || 0) : el.value;
+                        w[f] = (f === 'prezzo' || f === 'quantita') ? (Number(el.value) || 0) : (f === 'valore_attuale' ? (el.value === '' ? null : (Number(el.value) || 0)) : el.value);
                         const nextTotal = Number(w.prezzo || 0) * Math.max(1, Number(w.quantita || 0));
                         if ((f === 'prezzo' || f === 'quantita') && Math.abs(nextTotal - prevTotal) > 0.009) {
                             w.valore_precedente = prevTotal;
@@ -3493,6 +3499,7 @@
                     lastCalculatedVintage = w.annata;
                     document.getElementById('wine-qty').value = w.quantita;
                     document.getElementById('wine-price').value = w.prezzo;
+                    document.getElementById('wine-current-value').value = (w.valore_attuale != null && w.valore_attuale !== '') ? w.valore_attuale : '';
                     document.getElementById('wine-producer').value = w.produttore;
                     document.getElementById('wine-type').value = w.tipologia;
                     document.getElementById('wine-region').value = w.regione;
@@ -3512,6 +3519,7 @@
                     document.getElementById('form-modal-title').textContent = 'Nuova Bottiglia';
                     document.getElementById('wine-status').value = activeTab === 'vini' ? activeWineSubtab : 'cellar';
                     document.getElementById('wine-year').value = '';
+                    document.getElementById('wine-current-value').value = '';
                 }
 
                 syncFormSliders();
@@ -3612,6 +3620,7 @@
                     annata: document.getElementById('wine-year').value || CURRENT_YEAR,
                     quantita: document.getElementById('wine-qty').value,
                     prezzo: document.getElementById('wine-price').value,
+                    valore_attuale: document.getElementById('wine-current-value').value,
                     produttore: document.getElementById('wine-producer').value,
                     tipologia: document.getElementById('wine-type').value,
                     regione: document.getElementById('wine-region').value,
