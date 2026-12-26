@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v5.8 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v5.9 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -1610,6 +1610,91 @@
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
+
+        /* =====================================================================
+           LENTE VIVINO / SCANNER ETICHETTE (EnikastWine v5.9)
+           ===================================================================== */
+        .lens-banner-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+            font-size: 18px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .lens-banner-btn:active { transform: scale(0.94); }
+
+        .scanner-preview-wrap {
+            width: 100%;
+            min-height: 170px;
+            max-height: 250px;
+            border-radius: 18px;
+            background: #2A2E35;
+            border: 1px dashed #5A6270;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 14px;
+            padding: 12px;
+            text-align: center;
+            color: #D1D5DB;
+        }
+        .scanner-preview-wrap img {
+            max-width: 100%;
+            max-height: 224px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #FFFFFF;
+            padding: 4px;
+        }
+
+        .vivino-result-card {
+            background: #2A2E35;
+            border: 1px solid #3E444E;
+            border-radius: 18px;
+            padding: 16px;
+            color: #FFFFFF;
+            margin-top: 12px;
+        }
+        .vivino-score-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #722F37;
+            color: #FFFFFF;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 16px;
+            font-weight: 800;
+        }
+        .btn-vivino {
+            background: linear-gradient(135deg, #8B1E2E 0%, #A92337 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            width: 100%;
+            box-shadow: 0 6px 16px rgba(139, 30, 46, 0.35);
+        }
+        .btn-vivino:active { transform: scale(0.98); }
     </style>
 </head>
 <body>
@@ -1622,7 +1707,7 @@
             <div class="home-banner">
                 <div class="home-banner-row">
                     <h1>Ciao enikastWine!</h1>
-                    <button type="button" class="avatar-btn" data-action="open-settings" title="Profilo e Impostazioni">EN</button>
+                    <div style="display:flex; align-items:center; gap:10px;"><button type="button" class="lens-banner-btn" data-action="open-scanner" title="Scansiona etichetta (Vivino)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button><button type="button" class="avatar-btn" data-action="open-settings" title="Profilo e Impostazioni">EN</button></div>
                 </div>
             </div>
 
@@ -1678,7 +1763,7 @@
         <section id="tab-vini" class="hidden">
             <div class="page-header">
                 <h1>I miei vini</h1>
-                <button type="button" class="icon-square-btn" data-action="open-add" title="Aggiungi vino">+</button>
+                <div style="display:flex; align-items:center; gap:8px;"><button type="button" class="icon-square-btn" data-action="open-scanner" title="Scansiona etichetta (Vivino)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button><button type="button" class="icon-square-btn" data-action="open-add" title="Aggiungi vino">+</button></div>
             </div>
             <div class="page-content">
                 <div class="seg-bar">
@@ -2010,7 +2095,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v5.8</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v5.9</div>
             </div>
         </div>
     </div>
@@ -2048,6 +2133,50 @@
                 <button type="button" class="icon-close-btn" data-close-modal="picker">✕</button>
             </div>
             <div class="modal-body" id="picker-body"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================
+         MODALE LENTE ETICHETTE & RICERCA VIVINO (v5.9)
+         =================================================================== -->
+    <div id="scanner-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2>🔍 Lente Etichette &amp; Vivino</h2>
+                    <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Fotografa l'etichetta e cerca subito il punteggio su Vivino</div>
+                </div>
+                <button type="button" class="icon-close-btn" data-close-modal="scanner">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="scanner-preview-wrap" id="scanner-preview-wrap">
+                    <img id="scanner-photo-preview" class="hidden" alt="Anteprima etichetta">
+                    <div id="scanner-placeholder">
+                        <div style="font-size:34px; margin-bottom:6px;">📷</div>
+                        <div style="font-size:14px; font-weight:700; color:#FFFFFF;">Inquadra l'etichetta della bottiglia</div>
+                        <div style="font-size:12.5px; color:#9CA3AF; margin-top:4px;">Gemini leggerà nome, produttore e annata e ti aprirà subito la scheda su Vivino.</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                    <div class="file-btn-wrap" style="flex:1; min-width:135px; background:var(--caramel); color:#FFFFFF; border-color:var(--caramel);">
+                        <span>📷 Fotografa etichetta</span>
+                        <input type="file" id="scanner-camera-input" accept="image/*" capture="environment">
+                    </div>
+                    <div class="file-btn-wrap" style="flex:1; min-width:125px;">
+                        <span>🖼️ Galleria</span>
+                        <input type="file" id="scanner-gallery-input" accept="image/*">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                    <input type="text" id="scanner-manual-query" class="form-input" style="flex:1; font-size:14px;" placeholder="Oppure scrivi il vino da cercare su Vivino...">
+                    <button type="button" id="scanner-manual-btn" class="btn-secondary" style="padding:11px 14px;">Cerca</button>
+                </div>
+
+                <div id="scanner-feedback" class="gemini-feedback hidden"></div>
+                <div id="scanner-result" class="hidden"></div>
+            </div>
         </div>
     </div>
 
@@ -3331,6 +3460,7 @@
                         '<div class="file-btn-wrap"><span>📷 Scatta</span><input type="file" id="detail-camera-input" accept="image/*" capture="environment"></div>' +
                         '<div class="file-btn-wrap"><span>🖼️ Galleria</span><input type="file" id="detail-gallery-input" accept="image/*"></div>' +
                         '<button type="button" class="btn-secondary" data-action="search-clean-photo" data-id="' + escapeHtml(w.id) + '">🔍 Foto pulita</button>' +
+                        '<button type="button" class="btn-secondary" data-action="search-vivino-wine" data-id="' + escapeHtml(w.id) + '">🍷 Vivino</button>' +
                         (hasPhoto ? '<button type="button" id="detail-remove-photo" class="btn-danger">✕</button>' : '') +
                     '</div>' +
                     '<div style="margin-bottom:14px;">' +
@@ -3779,6 +3909,160 @@
             }
 
 
+
+            /* =================================================================
+               LENTE ETICHETTE & VIVINO SCANNER (v5.9)
+               ================================================================= */
+            let lastScannedData = null;
+            let lastScannedPhoto = '';
+            let lastScannedThumb = '';
+
+            function buildVivinoSearchUrl(query) {
+                return 'https://www.vivino.com/search/wines?q=' + encodeURIComponent(String(query || '').trim());
+            }
+
+            function buildVivinoGoogleUrl(query) {
+                return 'https://www.google.com/search?q=' + encodeURIComponent('site:vivino.com ' + String(query || '').trim());
+            }
+
+            function openScannerModal() {
+                lastScannedData = null;
+                lastScannedPhoto = '';
+                lastScannedThumb = '';
+                const img = document.getElementById('scanner-photo-preview');
+                const ph = document.getElementById('scanner-placeholder');
+                const fb = document.getElementById('scanner-feedback');
+                const res = document.getElementById('scanner-result');
+                const inp = document.getElementById('scanner-manual-query');
+                if (img) { img.removeAttribute('src'); img.classList.add('hidden'); }
+                if (ph) ph.classList.remove('hidden');
+                if (fb) fb.classList.add('hidden');
+                if (res) { res.innerHTML = ''; res.classList.add('hidden'); }
+                if (inp) inp.value = '';
+                document.getElementById('scanner-modal').classList.remove('hidden');
+            }
+
+            function renderScannerResult(data, usedModel) {
+                const resEl = document.getElementById('scanner-result');
+                if (!resEl) return;
+                const queryParts = [data.producer, data.name, data.vintage].filter(Boolean);
+                const fullQuery = queryParts.join(' ').trim();
+                const shortQuery = [data.producer, data.name].filter(Boolean).join(' ').trim() || fullQuery;
+                const vivinoUrl = buildVivinoSearchUrl(shortQuery);
+                const googleVivinoUrl = buildVivinoGoogleUrl(fullQuery);
+                const estScore = data.estimatedVivinoScore != null && !isNaN(Number(data.estimatedVivinoScore))
+                    ? Number(data.estimatedVivinoScore).toFixed(1)
+                    : null;
+
+                resEl.innerHTML =
+                    '<div class="vivino-result-card">' +
+                        '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">' +
+                            '<div>' +
+                                '<div style="font-size:12.5px; color:#D1D5DB; font-weight:600;">' + escapeHtml(data.producer || data.type || 'Vino riconosciuto') + '</div>' +
+                                '<div style="font-size:19px; font-weight:800; color:#FFFFFF; line-height:1.2; margin:2px 0;">' + escapeHtml(data.name || 'Etichetta riconosciuta') + '</div>' +
+                                '<div style="font-size:13px; color:#D1D5DB;">' + escapeHtml([data.vintage, data.region].filter(Boolean).join(' · ')) + '</div>' +
+                            '</div>' +
+                            (estScore ? '<div style="text-align:right; flex-shrink:0;"><div class="vivino-score-badge">★ ' + escapeHtml(estScore) + '</div><div style="font-size:10.5px; color:#9CA3AF; margin-top:4px;">Stima AI</div></div>' : '') +
+                        '</div>' +
+                        (data.vivinoSummary ? '<div style="font-size:13px; color:#E5E7EB; background:#3A3F47; border:1px solid #4B525C; border-radius:12px; padding:10px 12px; margin-bottom:12px; line-height:1.45;">' + escapeHtml(data.vivinoSummary) + '</div>' : '') +
+                        '<div style="display:flex; flex-direction:column; gap:8px;">' +
+                            '<a href="' + vivinoUrl + '" target="_blank" rel="noopener" class="btn-vivino">🍷 Apri punteggio live su Vivino</a>' +
+                            '<div style="display:flex; gap:8px;">' +
+                                '<a href="' + googleVivinoUrl + '" target="_blank" rel="noopener" class="btn-secondary" style="flex:1; text-decoration:none; background:#3A3F47; color:#FFFFFF; border-color:#5A6270;">🌐 Google / Vivino</a>' +
+                                '<button type="button" class="btn-primary" style="flex:1;" data-action="scanner-add-to-cellar">➕ Aggiungi in cantina</button>' +
+                            '</div>' +
+                        '</div>' +
+                        (usedModel ? '<div style="font-size:11px; color:#9CA3AF; text-align:center; margin-top:10px;">Riconosciuto con ' + escapeHtml(MODEL_LABELS[usedModel] || usedModel) + '</div>' : '') +
+                    '</div>';
+                resEl.classList.remove('hidden');
+            }
+
+            async function handleScannerPhoto(e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const fb = document.getElementById('scanner-feedback');
+                const resEl = document.getElementById('scanner-result');
+                const img = document.getElementById('scanner-photo-preview');
+                const ph = document.getElementById('scanner-placeholder');
+
+                fb.className = 'gemini-feedback info';
+                fb.innerHTML = '<span class="spinner dark"></span> Lettura etichetta e ricerca punteggio in corso...';
+                fb.classList.remove('hidden');
+                resEl.classList.add('hidden');
+
+                try {
+                    const processed = await processImageFile(file);
+                    lastScannedPhoto = processed.full;
+                    lastScannedThumb = processed.thumb;
+                    img.src = processed.full;
+                    img.classList.remove('hidden');
+                    ph.classList.add('hidden');
+
+                    const prompt = 'Sei un sommelier esperto. Riconosci con precisione il vino da questa etichetta per cercarlo su Vivino. ' +
+                        'Rispondi SOLO con JSON valido in italiano: ' +
+                        '{"name":"","producer":"","vintage":' + (CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,' +
+                        '"estimatedVivinoScore":4.0,"vivinoSummary":"2 frasi sintetiche su stile, punteggio medio tipico e rapporto qualità/prezzo",' +
+                        '"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
+
+                    const res = await fetchGeminiWithFallback({
+                        model: getSelectedModel(),
+                        prompt: prompt,
+                        photoDataUrl: processed.full,
+                        onFallback: function (f, n) {
+                            fb.className = 'gemini-feedback info';
+                            fb.textContent = '⏳ Provo automaticamente ' + (MODEL_LABELS[n] || n) + '...';
+                        }
+                    });
+
+                    lastScannedData = res.data || {};
+                    const qText = [lastScannedData.producer, lastScannedData.name, lastScannedData.vintage].filter(Boolean).join(' ').trim();
+                    const manualInp = document.getElementById('scanner-manual-query');
+                    if (manualInp && qText) manualInp.value = qText;
+
+                    fb.className = 'gemini-feedback success';
+                    fb.textContent = '✓ Etichetta riconosciuta! Tocca il pulsante rosso per vedere il punteggio reale su Vivino.';
+                    renderScannerResult(lastScannedData, res.usedModel);
+                } catch (err) {
+                    fb.className = 'gemini-feedback error';
+                    if (err.message === 'NO_API_KEY') {
+                        fb.innerHTML = 'Chiave API Gemini mancante per leggere la foto. <button type="button" data-action="open-settings" class="btn-secondary" style="margin-top:8px; width:100%;">Apri Impostazioni</button>';
+                    } else {
+                        fb.textContent = 'Errore lettura etichetta: ' + err.message;
+                    }
+                } finally {
+                    e.target.value = '';
+                }
+            }
+
+            function transferScannedToForm() {
+                const d = lastScannedData || {};
+                const p = d.profile || {};
+                const photoCopy = lastScannedPhoto;
+                const thumbCopy = lastScannedThumb;
+                document.getElementById('scanner-modal').classList.add('hidden');
+                openFormModal(null);
+                if (isValidDataUrl(photoCopy)) updateFormPhotoPreview(photoCopy, thumbCopy);
+                if (d.name) document.getElementById('wine-name').value = d.name;
+                if (d.producer) document.getElementById('wine-producer').value = d.producer;
+                if (d.vintage) { document.getElementById('wine-year').value = d.vintage; lastCalculatedVintage = parseInt(d.vintage, 10) || CURRENT_YEAR; }
+                if (d.type && ['Rosso', 'Bianco', 'Bollicine', 'Rosato'].indexOf(d.type) !== -1) document.getElementById('wine-type').value = d.type;
+                if (d.region) document.getElementById('wine-region').value = d.region;
+                if (d.grapes) document.getElementById('wine-grapes').value = d.grapes;
+                if (d.price != null) document.getElementById('wine-price').value = d.price;
+                if (d.startYear) document.getElementById('wine-start').value = d.startYear;
+                if (d.peakYear) document.getElementById('wine-peak').value = d.peakYear;
+                if (d.endYear) document.getElementById('wine-end').value = d.endYear;
+                if (d.pairings) document.getElementById('wine-pairings').value = d.pairings;
+                if (d.notes) document.getElementById('wine-notes').value = d.notes;
+                if (p.body != null) document.getElementById('wine-corpo').value = clamp(p.body, 0, 100, 65);
+                if (p.tannin != null) document.getElementById('wine-tannino').value = clamp(p.tannino, 0, 100, 55);
+                if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
+                if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
+                if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
+                syncFormSliders();
+                document.getElementById('form-recalc-btn').classList.remove('hidden');
+            }
+
             /* =================================================================
                VIRTUAL SOMMELIER AI (VIVINO-STYLE)
                ================================================================= */
@@ -3989,6 +4273,7 @@
                         else if (which === 'confirm') closeConfirmModal();
                         else if (which === 'sommelier') document.getElementById('sommelier-modal').classList.add('hidden');
                         else if (which === 'lightbox') document.getElementById('lightbox-modal').classList.add('hidden');
+                        else if (which === 'scanner') document.getElementById('scanner-modal').classList.add('hidden');
                         return;
                     }
 
@@ -4036,6 +4321,16 @@
                             return;
                         }
                         if (action === 'open-add') { openFormModal(null); return; }
+                        if (action === 'open-scanner') { openScannerModal(); return; }
+                        if (action === 'scanner-add-to-cellar') { transferScannedToForm(); return; }
+                        if (action === 'search-vivino-wine') {
+                            const w = wines.find(function (x) { return String(x.id) === String(id); });
+                            if (w) {
+                                const q = [w.produttore, w.nome].filter(Boolean).join(' ').trim();
+                                window.open(buildVivinoSearchUrl(q), '_blank', 'noopener');
+                            }
+                            return;
+                        }
                         if (action === 'open-sommelier') { openSommelierModal(null); return; }
                         if (action === 'open-sommelier-wine') { closeDetailModal(); openSommelierModal(id); return; }
                         if (action === 'sommelier-chip') { sendSommelierQuestion(actionEl.getAttribute('data-q')); return; }
@@ -4167,6 +4462,16 @@
                     eb.textContent = 'Formato immagine non supportato.'; eb.classList.remove('hidden');
                 } finally { e.target.value = ''; }
             }
+            safeOn('scanner-camera-input', 'change', handleScannerPhoto);
+            safeOn('scanner-gallery-input', 'change', handleScannerPhoto);
+            safeOn('scanner-manual-btn', 'click', function () {
+                const q = (document.getElementById('scanner-manual-query').value || '').trim();
+                if (!q) { showToast('Scrivi il nome di un vino o fotografa l\'etichetta.', 'error'); return; }
+                window.open(buildVivinoSearchUrl(q), '_blank', 'noopener');
+            });
+            safeOn('scanner-manual-query', 'keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); document.getElementById('scanner-manual-btn').click(); }
+            });
             safeOn('form-camera-input', 'change', handleFormPhoto);
             safeOn('form-gallery-input', 'change', handleFormPhoto);
 
@@ -4327,7 +4632,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js?v=5.8');
+            navigator.serviceWorker.register('sw.js?v=5.9');
         }
     </script>
 </body>
