@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v5.1 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v4.9 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -374,53 +374,35 @@
         }
 
         .v-bottle-circle {
-            width: 150px;
-            height: 150px;
+            width: 148px;
+            height: 148px;
             border-radius: 999px;
             position: absolute;
-            top: 52%;
+            top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
-            box-shadow: inset 0 7px 16px rgba(0, 0, 0, 0.24), inset 0 -4px 10px rgba(255, 255, 255, 0.22);
         }
 
         .v-bottle-media {
             position: relative;
             z-index: 2;
             width: 100%;
-            height: 192px;
+            height: 190px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .v-bottle-media::after {
-            content: '';
-            position: absolute;
-            bottom: 2px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 68px;
-            height: 10px;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0) 72%);
-            z-index: 1;
-            pointer-events: none;
-        }
-
         .v-bottle-media img {
-            position: relative;
-            z-index: 2;
-            max-width: 96%;
-            max-height: 188px;
-            width: auto;
+            width: 108px;
             height: 186px;
             object-fit: contain;
-            filter:
-                drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.96))
-                drop-shadow(0 0 6px rgba(255, 255, 255, 0.55))
-                drop-shadow(0 12px 14px rgba(0, 0, 0, 0.30))
-                drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+            background: #FFFFFF;
+            padding: 3px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
         }
 
         .v-card-meta {
@@ -635,31 +617,28 @@
         }
 
         .h-thumb-circle {
-            width: 104px;
-            height: 104px;
+            width: 100px;
+            height: 100px;
             border-radius: 999px;
             position: absolute;
             top: 57%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
-            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.24), inset 0 -3px 8px rgba(255, 255, 255, 0.22);
         }
 
         .h-thumb-box img {
             position: relative;
             z-index: 2;
-            max-width: 96%;
-            max-height: 144px;
-            width: auto;
+            width: 82px;
             height: 142px;
             object-fit: contain;
             display: block;
-            filter:
-                drop-shadow(0 0 2px rgba(255, 255, 255, 0.96))
-                drop-shadow(0 0 5px rgba(255, 255, 255, 0.50))
-                drop-shadow(0 10px 12px rgba(0, 0, 0, 0.28))
-                drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
+            background: #FFFFFF;
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
         }
 
         .overlay-badge {
@@ -1321,20 +1300,19 @@
             border: 1px solid var(--border);
         }
         .detail-hero-circle {
-            width: 220px; height: 220px; border-radius: 999px;
+            width: 216px; height: 216px; border-radius: 999px;
             position: absolute; top: 54%; left: 50%;
             transform: translate(-50%, -50%); z-index: 1;
-            box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.24), inset 0 -5px 12px rgba(255, 255, 255, 0.22);
         }
         .detail-hero-box.zoomable { cursor: zoom-in; }
         .detail-hero-box img {
             position: relative; z-index: 2;
-            max-width: 90%; max-height: 266px; object-fit: contain;
-            filter:
-                drop-shadow(0 0 3px rgba(255, 255, 255, 0.96))
-                drop-shadow(0 0 8px rgba(255, 255, 255, 0.55))
-                drop-shadow(0 16px 20px rgba(0, 0, 0, 0.32))
-                drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+            max-width: 84%; max-height: 262px; object-fit: contain;
+            background: #FFFFFF;
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
         }
         .detail-hero-hint {
             position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.58);
@@ -1502,7 +1480,7 @@
         }
 
         /* =====================================================================
-           FULL-WIDTH LANDSCAPE & WIDE SCREEN LAYOUT (EnikastWine v5.1)
+           FULL-WIDTH LANDSCAPE & WIDE SCREEN LAYOUT (EnikastWine v4.9)
            ===================================================================== */
         @media (min-width: 700px), (orientation: landscape) and (min-width: 600px) {
             .app-shell {
@@ -1965,7 +1943,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v5.1</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.9</div>
             </div>
         </div>
     </div>
@@ -2169,17 +2147,9 @@
             function getWinePhoto(wine) {
                 if (!wine) return '';
                 const key = String(wine.id);
-                const cut = cutoutCache[key];
-                if (cut && cut !== 'pending' && isValidDataUrl(cut)) return cut;
                 const cached = photoCache[key];
-                if (isValidDataUrl(cached)) {
-                    if (cached.startsWith('data:image/jpeg')) scheduleExistingPhotoCutout(key, cached);
-                    return cached;
-                }
-                if (isValidDataUrl(wine.thumb)) {
-                    if (wine.thumb.startsWith('data:image/jpeg')) scheduleExistingPhotoCutout(key, wine.thumb);
-                    return wine.thumb;
-                }
+                if (isValidDataUrl(cached)) return cached;
+                if (isValidDataUrl(wine.thumb)) return wine.thumb;
                 return '';
             }
 
@@ -2189,14 +2159,6 @@
                 if (type === 'Bollicine') return '#E4D484';
                 if (type === 'Rosato') return '#E5B8BC';
                 return '#9CA3AF';
-            }
-
-            function getTypeCircleGradient(type) {
-                if (type === 'Rosso') return 'radial-gradient(circle at 50% 42%, #B53E42 0%, #8E2528 65%, #6A171A 100%)';
-                if (type === 'Bianco') return 'radial-gradient(circle at 50% 42%, #EFE296 0%, #D9C462 68%, #BCA340 100%)';
-                if (type === 'Bollicine') return 'radial-gradient(circle at 50% 42%, #F4E8A4 0%, #DFCA6D 68%, #C0A645 100%)';
-                if (type === 'Rosato') return 'radial-gradient(circle at 50% 42%, #F3CAD0 0%, #DFABB3 68%, #C48992 100%)';
-                return 'radial-gradient(circle at 50% 42%, #B8BEC7 0%, #8E96A3 100%)';
             }
 
             function getTypeCardBg(type) {
@@ -2554,10 +2516,6 @@
                 tctx.clearRect(0, 0, w, h);
                 tctx.drawImage(source, 0, 0, w, h);
 
-                try {
-                    const res = removeExteriorWhiteBg(tmp);
-                    if (res.removed) return res.canvas.toDataURL('image/png');
-                } catch (e) {}
                 tctx.globalCompositeOperation = 'destination-over';
                 tctx.fillStyle = '#FFFFFF';
                 tctx.fillRect(0, 0, w, h);
@@ -2762,7 +2720,7 @@
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
                         '<div class="v-bottle-stage">' +
-                            '<div class="v-bottle-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
+                            '<div class="v-bottle-circle" style="background:' + circleColor + ';"></div>' +
                             '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
                         '<div class="v-card-meta">' +
@@ -2880,7 +2838,7 @@
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
                             '<div class="h-thumb-box">' +
-                                '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
+                                '<div class="h-thumb-circle" style="background:' + getTypeCircleColor(w.tipologia) + ';"></div>' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 '<span class="overlay-badge right">x' + w.quantita + '</span>' +
                                 thumbInner +
@@ -3273,7 +3231,7 @@
 
                 let html =
                     '<div class="detail-hero-box' + (hasPhoto ? ' zoomable' : '') + '"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
-                        '<div class="detail-hero-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
+                        '<div class="detail-hero-circle" style="background:' + getTypeCircleColor(w.tipologia) + ';"></div>' +
                         '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
                         '<span class="overlay-badge right" style="font-size:15px;">x' + w.quantita + '</span>' +
                         (hasPhoto ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '"><span class="detail-hero-hint">🔍 Tocca per ingrandire</span>' : buildBottleSilhouetteSvg(w.tipologia, 210)) +
