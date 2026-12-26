@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.enikast.twa",
+        "sha256_cert_fingerprints": ["D7:84:F8:8D:C4:71:5D:1A:41:52:07:D3:67:36:70:DF:74:97:DF:03:8F:A8:15:81:02:9E:36:D4:D4:85:45:61"]
+      }
+    }]
