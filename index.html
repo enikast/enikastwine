@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v4.1 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v4.2 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -616,8 +616,7 @@
         }
 
         .h-thumb-box.has-photo {
-            background: #F8F8F9 !important;
-            border: 1px solid var(--border);
+            border: 1px solid rgba(0, 0, 0, 0.06);
         }
 
         .h-thumb-box img {
@@ -1288,8 +1287,7 @@
             overflow: hidden; margin-bottom: 12px; padding: 14px;
         }
         .detail-hero-box.has-photo {
-            background: #F7F7F8 !important;
-            border: 1px solid var(--border);
+            border: 1px solid rgba(0, 0, 0, 0.06);
         }
         .detail-hero-box.zoomable { cursor: zoom-in; }
         .detail-hero-box img {
@@ -1744,7 +1742,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.1</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.2</div>
             </div>
         </div>
     </div>
@@ -1923,11 +1921,11 @@
             }
 
             function getTypeCardBg(type) {
-                if (type === 'Rosso') return '#9B2226';
-                if (type === 'Bianco') return '#E9DCAD';
-                if (type === 'Bollicine') return '#E0CC7D';
-                if (type === 'Rosato') return '#EAB0BA';
-                return '#9CA3AF';
+                if (type === 'Rosso') return '#D96B70';
+                if (type === 'Bianco') return '#F8F0C6';
+                if (type === 'Bollicine') return '#F4E8B0';
+                if (type === 'Rosato') return '#F4C6D0';
+                return '#E5E7EB';
             }
 
             function showToast(msg, type) {
@@ -2344,8 +2342,7 @@
                             '<span class="v-card-year">' + w.annata + '</span>' +
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
-                        '<div class="v-bottle-stage">' +
-                            (hasRealPhoto ? '' : '<div class="v-bottle-circle" style="background:' + circleColor + ';"></div>') +
+                        '<div class="v-bottle-stage" style="background:' + getTypeCardBg(w.tipologia) + ';">' +
                             '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
                         '<div class="v-card-meta">' +
