@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v4.5 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v4.6 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -401,7 +401,7 @@
             height: 174px;
             object-fit: contain;
             border-radius: 10px;
-            filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.16));
+            filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.92)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.16));
         }
 
         .v-card-meta {
@@ -636,7 +636,7 @@
             object-fit: contain;
             display: block;
             border-radius: 8px;
-            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15));
+            filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.92)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15));
         }
 
         .overlay-badge {
@@ -1306,7 +1306,7 @@
         .detail-hero-box img {
             position: relative; z-index: 2;
             max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px;
-            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.18));
+            filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.92)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.18));
         }
         .detail-hero-hint {
             position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.58);
@@ -1866,7 +1866,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.5</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.6</div>
             </div>
         </div>
     </div>
@@ -2309,21 +2309,21 @@
                 let lightEdge = 0, totalEdge = 0;
                 for (let x = 0; x < w; x += 3) {
                     const iTop = x * 4, iBot = ((h - 1) * w + x) * 4;
-                    if (d[iTop] > 225 && d[iTop + 1] > 225 && d[iTop + 2] > 225) lightEdge++;
-                    if (d[iBot] > 225 && d[iBot + 1] > 225 && d[iBot + 2] > 225) lightEdge++;
+                    if (d[iTop] > 232 && d[iTop + 1] > 232 && d[iTop + 2] > 232) lightEdge++;
+                    if (d[iBot] > 232 && d[iBot + 1] > 232 && d[iBot + 2] > 232) lightEdge++;
                     totalEdge += 2;
                 }
                 for (let y = 0; y < h; y += 3) {
                     const iL = (y * w) * 4, iR = (y * w + (w - 1)) * 4;
-                    if (d[iL] > 225 && d[iL + 1] > 225 && d[iL + 2] > 225) lightEdge++;
-                    if (d[iR] > 225 && d[iR + 1] > 225 && d[iR + 2] > 225) lightEdge++;
+                    if (d[iL] > 232 && d[iL + 1] > 232 && d[iL + 2] > 232) lightEdge++;
+                    if (d[iR] > 232 && d[iR + 1] > 232 && d[iR + 2] > 232) lightEdge++;
                     totalEdge += 2;
                 }
                 if (totalEdge === 0 || (lightEdge / totalEdge) < 0.55) {
                     return { removed: false, canvas: canvas };
                 }
 
-                // BFS flood-fill ONLY from exterior edges so interior white wine labels stay 100% opaque!
+                // Stricter pure-white threshold for exterior BFS so white labels/highlights are less likely to be eaten
                 const visited = new Uint8Array(w * h);
                 const q = new Int32Array(w * h);
                 let head = 0, tail = 0;
@@ -2334,7 +2334,7 @@
                     const i = idx * 4;
                     const r = d[i], g = d[i + 1], b = d[i + 2];
                     const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-                    if (r > 222 && g > 222 && b > 222 && (maxC - minC) < 28) {
+                    if (r > 238 && g > 238 && b > 238 && (maxC - minC) < 16) {
                         visited[idx] = 1;
                         q[tail++] = idx;
                     }
@@ -2353,8 +2353,62 @@
                     if (cy < h - 1) tryPush(cx, cy + 1);
                 }
 
+                // Bottle Silhouette Protection:
+                // 1) Measure row-by-row opaque bounds
+                const rowLeft = new Int32Array(h);
+                const rowRight = new Int32Array(h);
+                let minY = h, maxY = 0;
+                for (let y = 0; y < h; y++) {
+                    let l = -1, r = -1;
+                    for (let x = 0; x < w; x++) {
+                        if (d[(y * w + x) * 4 + 3] > 20) {
+                            if (l === -1) l = x;
+                            r = x;
+                        }
+                    }
+                    rowLeft[y] = l;
+                    rowRight[y] = r;
+                    if (l !== -1) {
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+
+                const bottleH = maxY - minY + 1;
+                if (bottleH > 20) {
+                    // 2) Find solid bottle body left/right edges (from rows in lower 60% of bottle)
+                    const bodyStart = minY + Math.floor(bottleH * 0.42);
+                    const bodyEnd = minY + Math.floor(bottleH * 0.94);
+                    const lefts = [], rights = [];
+                    for (let y = bodyStart; y <= bodyEnd; y++) {
+                        if (rowLeft[y] !== -1) { lefts.push(rowLeft[y]); rights.push(rowRight[y]); }
+                    }
+                    if (lefts.length > 5) {
+                        lefts.sort(function (a, b) { return a - b; });
+                        rights.sort(function (a, b) { return a - b; });
+                        // 15th percentile for left edge, 85th percentile for right edge = true bottle body silhouette
+                        const bodyL = lefts[Math.floor(lefts.length * 0.15)];
+                        const bodyR = rights[Math.floor(rights.length * 0.85)];
+
+                        // 3) Restore opacity inside bottle body so white labels touching the edge are NEVER eaten!
+                        for (let y = minY; y <= maxY; y++) {
+                            let l = rowLeft[y], r = rowRight[y];
+                            if (y >= bodyStart && y <= bodyEnd) {
+                                if (l === -1 || l > bodyL + 2) l = bodyL;
+                                if (r === -1 || r < bodyR - 2) r = bodyR;
+                            }
+                            if (l !== -1 && r !== -1 && r > l) {
+                                for (let x = l; x <= r; x++) {
+                                    d[(y * w + x) * 4 + 3] = 255;
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Crop tightly to non-transparent bottle bounds
-                let minX = w, minY = h, maxX = 0, maxY = 0;
+                let minX = w, maxX = 0;
+                minY = h; maxY = 0;
                 for (let y = 0; y < h; y++) {
                     for (let x = 0; x < w; x++) {
                         if (d[(y * w + x) * 4 + 3] > 20) {
