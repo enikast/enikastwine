@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v5.2 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v5.4 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -411,16 +411,14 @@
         .v-bottle-media img {
             position: relative;
             z-index: 2;
-            max-width: 96%;
-            max-height: 188px;
-            width: auto;
-            height: 186px;
+            width: 108px;
+            height: 184px;
             object-fit: contain;
-            filter:
-                drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.96))
-                drop-shadow(0 0 6px rgba(255, 255, 255, 0.55))
-                drop-shadow(0 12px 14px rgba(0, 0, 0, 0.30))
-                drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+            background: #FFFFFF;
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.18);
         }
 
         .v-card-meta {
@@ -490,6 +488,14 @@
 
         .v-card-foot strong { color: #FFFFFF; font-weight: 700; }
         .v-wine-card .phase-pill { background: #3A3F47; border-color: #5A6270; color: #FFFFFF; }
+
+        .val-up { color: #34D399 !important; font-weight: 800; }
+        .val-down { color: #F87171 !important; font-weight: 800; }
+        .val-flat { color: #FFFFFF; font-weight: 700; }
+        .h-wine-card .val-up { color: #059669 !important; }
+        .h-wine-card .val-down { color: #DC2626 !important; }
+        .h-wine-card .val-flat { color: var(--text-primary); }
+
 
         /* =====================================================================
            SEGMENTED CONTROL (I MIEI VINI & STATISTICHE)
@@ -651,17 +657,15 @@
         .h-thumb-box img {
             position: relative;
             z-index: 2;
-            max-width: 96%;
-            max-height: 144px;
-            width: auto;
+            width: 82px;
             height: 142px;
             object-fit: contain;
             display: block;
-            filter:
-                drop-shadow(0 0 2px rgba(255, 255, 255, 0.96))
-                drop-shadow(0 0 5px rgba(255, 255, 255, 0.50))
-                drop-shadow(0 10px 12px rgba(0, 0, 0, 0.28))
-                drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
+            background: #FFFFFF;
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
         }
 
         .overlay-badge {
@@ -1331,12 +1335,12 @@
         .detail-hero-box.zoomable { cursor: zoom-in; }
         .detail-hero-box img {
             position: relative; z-index: 2;
-            max-width: 90%; max-height: 266px; object-fit: contain;
-            filter:
-                drop-shadow(0 0 3px rgba(255, 255, 255, 0.96))
-                drop-shadow(0 0 8px rgba(255, 255, 255, 0.55))
-                drop-shadow(0 16px 20px rgba(0, 0, 0, 0.32))
-                drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+            max-width: 84%; max-height: 262px; object-fit: contain;
+            background: #FFFFFF;
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
         }
         .detail-hero-hint {
             position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.58);
@@ -2171,17 +2175,9 @@
             function getWinePhoto(wine) {
                 if (!wine) return '';
                 const key = String(wine.id);
-                const cut = cutoutCache[key];
-                if (cut && cut !== 'pending' && isValidDataUrl(cut)) return cut;
                 const cached = photoCache[key];
-                if (isValidDataUrl(cached)) {
-                    if (cached.startsWith('data:image/jpeg')) scheduleExistingPhotoCutout(key, cached);
-                    return cached;
-                }
-                if (isValidDataUrl(wine.thumb)) {
-                    if (wine.thumb.startsWith('data:image/jpeg')) scheduleExistingPhotoCutout(key, wine.thumb);
-                    return wine.thumb;
-                }
+                if (isValidDataUrl(cached)) return cached;
+                if (isValidDataUrl(wine.thumb)) return wine.thumb;
                 return '';
             }
 
@@ -2272,8 +2268,23 @@
                     abbinamenti: String(w.abbinamenti || w.pairings || '').trim(),
                     note: String(w.note || w.notes || '').trim(),
                     techSheet: (w.techSheet && typeof w.techSheet === 'object') ? w.techSheet : null,
+                    valore_precedente: (w.valore_precedente != null && w.valore_precedente !== '' && !isNaN(Number(w.valore_precedente))) ? Number(w.valore_precedente) : null,
                     thumb: isValidDataUrl(w.thumb) ? w.thumb : ''
                 };
+            }
+
+            function getValueTrend(w) {
+                const qty = Math.max(1, Number(w.quantita || 0));
+                const base = Number(w.prezzo || 0) * qty;
+                const prevRaw = w.valore_precedente != null ? w.valore_precedente : w.prevValue;
+                if (prevRaw == null || prevRaw === '' || isNaN(Number(prevRaw))) {
+                    return { current: base, prev: null, delta: 0, cls: 'val-flat', arrow: '' };
+                }
+                const prev = Number(prevRaw);
+                const diff = base - prev;
+                if (diff > 0.009) return { current: base, prev: prev, delta: diff, cls: 'val-up', arrow: ' ▲' };
+                if (diff < -0.009) return { current: base, prev: prev, delta: diff, cls: 'val-down', arrow: ' ▼' };
+                return { current: base, prev: prev, delta: 0, cls: 'val-flat', arrow: '' };
             }
 
             function getActiveCellarWines() {
@@ -2556,10 +2567,6 @@
                 tctx.clearRect(0, 0, w, h);
                 tctx.drawImage(source, 0, 0, w, h);
 
-                try {
-                    const res = removeExteriorWhiteBg(tmp);
-                    if (res.removed) return res.canvas.toDataURL('image/png');
-                } catch (e) {}
                 tctx.globalCompositeOperation = 'destination-over';
                 tctx.fillStyle = '#FFFFFF';
                 tctx.fillRect(0, 0, w, h);
@@ -2776,7 +2783,7 @@
                     '</div>' +
                     '<div class="v-card-foot">' +
                         'Prezzo d\'acquisto: <strong>€' + Math.round(w.prezzo) + '</strong><br>' +
-                        'Valore: <strong>€' + totalVal + '</strong>' +
+                        'Valore: <strong class="' + getValueTrend(w).cls + '">€' + Math.round(getValueTrend(w).current) + getValueTrend(w).arrow + '</strong>' +
                     '</div>' +
                 '</div>';
             }
@@ -2903,7 +2910,7 @@
                             '</div>' +
                         '</div>' +
                         '<div class="h-wine-footer">' +
-                            '<div class="h-price-line">Prezzo: <strong>€' + Math.round(w.prezzo) + '</strong> · Valore: <strong>€' + totalVal + '</strong></div>' +
+                            '<div class="h-price-line">Prezzo: <strong>€' + Math.round(w.prezzo) + '</strong> · Valore: <strong class="' + getValueTrend(w).cls + '">€' + Math.round(getValueTrend(w).current) + getValueTrend(w).arrow + '</strong></div>' +
                             '<div class="qty-stepper">' +
                                 '<button type="button" data-action="qty-dec" data-id="' + escapeHtml(w.id) + '">−</button>' +
                                 '<span>' + w.quantita + '</span>' +
@@ -3416,7 +3423,12 @@
                 bodyEl.querySelectorAll('.inline-field').forEach(function (el) {
                     el.addEventListener('input', function () {
                         const f = el.getAttribute('data-field');
+                        const prevTotal = Number(w.prezzo || 0) * Math.max(1, Number(w.quantita || 0));
                         w[f] = (f === 'prezzo' || f === 'quantita') ? (Number(el.value) || 0) : el.value;
+                        const nextTotal = Number(w.prezzo || 0) * Math.max(1, Number(w.quantita || 0));
+                        if ((f === 'prezzo' || f === 'quantita') && Math.abs(nextTotal - prevTotal) > 0.009) {
+                            w.valore_precedente = prevTotal;
+                        }
                         w.updatedAt = Date.now();
                         saveWines(); renderAll();
                         const b = document.getElementById('detail-inline-saved');
@@ -3622,7 +3634,17 @@
 
                 if (isEdit) {
                     const idx = wines.findIndex(function (x) { return String(x.id) === wineId; });
-                    if (idx >= 0) wines[idx] = wine; else wines.unshift(wine);
+                    if (idx >= 0) {
+                        const prevW = wines[idx];
+                        const oldTotal = Number(prevW.prezzo || 0) * Math.max(1, Number(prevW.quantita || 0));
+                        const newTotal = Number(wine.prezzo || 0) * Math.max(1, Number(wine.quantita || 0));
+                        if (Math.abs(newTotal - oldTotal) > 0.009) {
+                            wine.valore_precedente = oldTotal;
+                        } else {
+                            wine.valore_precedente = prevW.valore_precedente;
+                        }
+                        wines[idx] = wine;
+                    } else wines.unshift(wine);
                     showToast('Vino aggiornato ✓', 'success');
                 } else {
                     wines.unshift(wine);
