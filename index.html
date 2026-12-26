@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v4.2 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v4.4 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -363,7 +363,7 @@
         }
 
         .v-bottle-stage {
-            height: 178px;
+            height: 184px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -371,39 +371,37 @@
             margin: 2px 0 10px;
             background: #FFFFFF;
             border-radius: 14px;
-            overflow: hidden;
         }
 
         .v-bottle-circle {
-            width: 116px;
-            height: 116px;
+            width: 136px;
+            height: 136px;
             border-radius: 999px;
             position: absolute;
-            top: 50%;
+            top: 52%;
             left: 50%;
             transform: translate(-50%, -50%);
-            opacity: 0.22;
+            z-index: 1;
         }
 
         .v-bottle-media {
             position: relative;
             z-index: 2;
             width: 100%;
-            height: 172px;
+            height: 178px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .v-bottle-media img {
-            max-width: 100%;
-            max-height: 172px;
+            max-width: 96%;
+            max-height: 178px;
             width: auto;
-            height: 170px;
+            height: 174px;
             object-fit: contain;
-            border-radius: 8px;
-            mix-blend-mode: multiply;
-            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.10));
+            border-radius: 10px;
+            filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.16));
         }
 
         .v-card-meta {
@@ -613,21 +611,32 @@
             justify-content: center;
             overflow: hidden;
             padding: 4px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
         }
 
-        .h-thumb-box.has-photo {
-            border: 1px solid rgba(0, 0, 0, 0.06);
+        .h-thumb-circle {
+            width: 94px;
+            height: 94px;
+            border-radius: 999px;
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
         }
 
         .h-thumb-box img {
+            position: relative;
+            z-index: 2;
             max-width: 100%;
             max-height: 100%;
             width: auto;
-            height: 152px;
+            height: 150px;
             object-fit: contain;
             display: block;
-            mix-blend-mode: multiply;
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.10));
+            border-radius: 8px;
+            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15));
         }
 
         .overlay-badge {
@@ -1285,15 +1294,19 @@
             width: 100%; height: 290px; border-radius: 18px; display: flex;
             align-items: center; justify-content: center; position: relative;
             overflow: hidden; margin-bottom: 12px; padding: 14px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
         }
-        .detail-hero-box.has-photo {
-            border: 1px solid rgba(0, 0, 0, 0.06);
+        .detail-hero-circle {
+            width: 210px; height: 210px; border-radius: 999px;
+            position: absolute; top: 52%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 1;
         }
         .detail-hero-box.zoomable { cursor: zoom-in; }
         .detail-hero-box img {
+            position: relative; z-index: 2;
             max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px;
-            mix-blend-mode: multiply;
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.14));
+            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.18));
         }
         .detail-hero-hint {
             position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.58);
@@ -1348,6 +1361,117 @@
         }
         .toast.success { background: #065F46; }
         .toast.error { background: #991B1B; }
+
+        /* =====================================================================
+           VIVINO-STYLE SOMMELIER AI FAB, CHAT & TECH SHEET (v4.4)
+           ===================================================================== */
+        .sommelier-fab {
+            position: fixed;
+            right: 16px;
+            bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+            z-index: 44;
+            background: linear-gradient(135deg, #722F37 0%, #9E2A2B 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 16px;
+            font-size: 13.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(114, 47, 55, 0.38);
+            transition: transform 0.15s ease;
+        }
+        .sommelier-fab:active { transform: scale(0.95); }
+
+        .sommelier-chips {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .sommelier-chips::-webkit-scrollbar { display: none; }
+        .sommelier-chip {
+            background: var(--caramel-soft);
+            border: 1px solid var(--caramel-border);
+            color: var(--caramel-dark);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .chat-log {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 180px;
+            max-height: 44vh;
+            overflow-y: auto;
+            padding: 4px 2px 10px;
+            margin-bottom: 10px;
+        }
+        .chat-bubble {
+            padding: 11px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.45;
+            max-width: 90%;
+            white-space: pre-line;
+        }
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: var(--caramel);
+            color: #FFFFFF;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-bubble.ai {
+            align-self: flex-start;
+            background: var(--bg-soft);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border);
+        }
+        .chat-bubble.ai-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .tech-item {
+            background: var(--bg-soft-2);
+            border-radius: 12px;
+            padding: 10px;
+        }
+        .tech-item.full { grid-column: 1 / -1; }
+        .tech-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--caramel-dark);
+            margin-bottom: 3px;
+        }
+        .tech-val {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
     </style>
 </head>
 <body>
@@ -1742,7 +1866,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.2</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.4</div>
             </div>
         </div>
     </div>
@@ -1804,6 +1928,45 @@
     <div id="lightbox-modal" class="lightbox-backdrop hidden" data-close-modal="lightbox">
         <button type="button" class="lightbox-close" data-close-modal="lightbox">✕</button>
         <img id="lightbox-img" alt="Bottiglia ingrandita">
+    </div>
+
+    <!-- FLOATING VIVINO-STYLE SOMMELIER AI BUTTON -->
+    <button type="button" class="sommelier-fab" data-action="open-sommelier" title="Sommelier Virtuale AI">
+        <span>✨</span>
+        <span>Sommelier AI</span>
+    </button>
+
+    <!-- ===================================================================
+         MODALE SOMMELIER VIRTUALE AI (VIVINO-STYLE)
+         =================================================================== -->
+    <div id="sommelier-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2>✨ Sommelier Virtuale AI</h2>
+                    <div id="sommelier-context-label" style="font-size:12px; color:var(--text-secondary); font-weight:600;">Consulenza sulla tua cantina</div>
+                </div>
+                <button type="button" class="icon-close-btn" data-close-modal="sommelier">✕</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column;">
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label class="form-label" for="sommelier-model-select" style="font-size:12px;">Modello Gemini AI</label>
+                    <select id="sommelier-model-select" class="form-select" style="padding:8px 10px; font-size:13.5px;">
+                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Consigliato - Veloce)</option>
+                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Bilanciato)</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
+                    </select>
+                </div>
+
+                <div class="sommelier-chips" id="sommelier-chips"></div>
+                <div class="chat-log" id="sommelier-chat-log"></div>
+
+                <div style="display:flex; gap:8px; margin-top:auto;">
+                    <input type="text" id="sommelier-input" class="form-input" style="flex:1; font-size:14.5px;" placeholder="Chiedi al sommelier (abbinamenti, servizio, cantina...)">
+                    <button type="button" id="sommelier-send-btn" class="btn-primary" style="padding:10px 16px;">Invia</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- TOAST -->
@@ -1906,18 +2069,27 @@
 
             function getWinePhoto(wine) {
                 if (!wine) return '';
-                const cached = photoCache[String(wine.id)];
-                if (isValidDataUrl(cached)) return cached;
-                if (isValidDataUrl(wine.thumb)) return wine.thumb;
+                const key = String(wine.id);
+                const cut = cutoutCache[key];
+                if (cut && cut !== 'pending' && isValidDataUrl(cut)) return cut;
+                const cached = photoCache[key];
+                if (isValidDataUrl(cached)) {
+                    if (cached.startsWith('data:image/jpeg')) scheduleExistingPhotoCutout(key, cached);
+                    return cached;
+                }
+                if (isValidDataUrl(wine.thumb)) {
+                    if (wine.thumb.startsWith('data:image/jpeg')) scheduleExistingPhotoCutout(key, wine.thumb);
+                    return wine.thumb;
+                }
                 return '';
             }
 
             function getTypeCircleColor(type) {
-                if (type === 'Rosso') return '#9E2A2B';
-                if (type === 'Bianco') return '#E8D5A3';
-                if (type === 'Bollicine') return '#D9C373';
-                if (type === 'Rosato') return '#E5A2AE';
-                return '#6B7280';
+                if (type === 'Rosso') return '#9B3538';
+                if (type === 'Bianco') return '#DFD07B';
+                if (type === 'Bollicine') return '#E4D484';
+                if (type === 'Rosato') return '#E5B8BC';
+                return '#9CA3AF';
             }
 
             function getTypeCardBg(type) {
@@ -1990,6 +2162,7 @@
                     bollicine: clamp(w.bollicine != null ? w.bollicine : p.bubbles, 0, 100, tipologia === 'Bollicine' ? 85 : 0),
                     abbinamenti: String(w.abbinamenti || w.pairings || '').trim(),
                     note: String(w.note || w.notes || '').trim(),
+                    techSheet: (w.techSheet && typeof w.techSheet === 'object') ? w.techSheet : null,
                     thumb: isValidDataUrl(w.thumb) ? w.thumb : ''
                 };
             }
@@ -2034,10 +2207,10 @@
             function setSelectedModel(model) {
                 const valid = VALID_MODELS.indexOf(model) !== -1 ? model : DEFAULT_MODEL;
                 try { localStorage.setItem(KEY_MODEL, valid); } catch (e) {}
-                const s1 = document.getElementById('settings-model');
-                const s2 = document.getElementById('form-model-select');
-                if (s1) s1.value = valid;
-                if (s2) s2.value = valid;
+                ['settings-model', 'form-model-select', 'sommelier-model-select', 'detail-tech-model', 'food-gemini-model'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = valid;
+                });
             }
 
             function openMediaDB() {
@@ -2124,6 +2297,89 @@
                 });
             }
 
+            const cutoutCache = Object.create(null);
+
+            function removeExteriorWhiteBg(canvas) {
+                const w = canvas.width, h = canvas.height;
+                const ctx = canvas.getContext('2d');
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const d = imgData.data;
+
+                // Check if borders are predominantly light/white studio background
+                let lightEdge = 0, totalEdge = 0;
+                for (let x = 0; x < w; x += 3) {
+                    const iTop = x * 4, iBot = ((h - 1) * w + x) * 4;
+                    if (d[iTop] > 225 && d[iTop + 1] > 225 && d[iTop + 2] > 225) lightEdge++;
+                    if (d[iBot] > 225 && d[iBot + 1] > 225 && d[iBot + 2] > 225) lightEdge++;
+                    totalEdge += 2;
+                }
+                for (let y = 0; y < h; y += 3) {
+                    const iL = (y * w) * 4, iR = (y * w + (w - 1)) * 4;
+                    if (d[iL] > 225 && d[iL + 1] > 225 && d[iL + 2] > 225) lightEdge++;
+                    if (d[iR] > 225 && d[iR + 1] > 225 && d[iR + 2] > 225) lightEdge++;
+                    totalEdge += 2;
+                }
+                if (totalEdge === 0 || (lightEdge / totalEdge) < 0.55) {
+                    return { removed: false, canvas: canvas };
+                }
+
+                // BFS flood-fill ONLY from exterior edges so interior white wine labels stay 100% opaque!
+                const visited = new Uint8Array(w * h);
+                const q = new Int32Array(w * h);
+                let head = 0, tail = 0;
+
+                function tryPush(px, py) {
+                    const idx = py * w + px;
+                    if (visited[idx]) return;
+                    const i = idx * 4;
+                    const r = d[i], g = d[i + 1], b = d[i + 2];
+                    const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+                    if (r > 222 && g > 222 && b > 222 && (maxC - minC) < 28) {
+                        visited[idx] = 1;
+                        q[tail++] = idx;
+                    }
+                }
+
+                for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
+                for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
+
+                while (head < tail) {
+                    const curr = q[head++];
+                    d[curr * 4 + 3] = 0;
+                    const cx = curr % w, cy = (curr - cx) / w;
+                    if (cx > 0) tryPush(cx - 1, cy);
+                    if (cx < w - 1) tryPush(cx + 1, cy);
+                    if (cy > 0) tryPush(cx, cy - 1);
+                    if (cy < h - 1) tryPush(cx, cy + 1);
+                }
+
+                // Crop tightly to non-transparent bottle bounds
+                let minX = w, minY = h, maxX = 0, maxY = 0;
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        if (d[(y * w + x) * 4 + 3] > 20) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+
+                ctx.putImageData(imgData, 0, 0);
+                const cropW = maxX - minX + 1, cropH = maxY - minY + 1;
+                if (cropW > 16 && cropH > 16) {
+                    const pad = 4;
+                    const sx = Math.max(0, minX - pad), sy = Math.max(0, minY - pad);
+                    const sw = Math.min(w - sx, cropW + pad * 2), sh = Math.min(h - sy, cropH + pad * 2);
+                    const out = document.createElement('canvas');
+                    out.width = sw; out.height = sh;
+                    out.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+                    return { removed: true, canvas: out };
+                }
+                return { removed: true, canvas: canvas };
+            }
+
             function drawToJpeg(source, srcW, srcH, maxDim, quality) {
                 let w = srcW || 0, h = srcH || 0;
                 if (w < 1 || h < 1) throw new Error('Invalid dimensions');
@@ -2134,43 +2390,42 @@
                 const tmp = document.createElement('canvas');
                 tmp.width = w; tmp.height = h;
                 const tctx = tmp.getContext('2d');
-                tctx.fillStyle = '#FFFFFF';
-                tctx.fillRect(0, 0, w, h);
+                tctx.clearRect(0, 0, w, h);
                 tctx.drawImage(source, 0, 0, w, h);
 
-                // Auto-trim white studio margins so bottle fills the card nicely
                 try {
-                    const imgData = tctx.getImageData(0, 0, w, h).data;
-                    let minX = w, minY = h, maxX = 0, maxY = 0;
-                    for (let y = 0; y < h; y += 2) {
-                        for (let x = 0; x < w; x += 2) {
-                            const i = (y * w + x) * 4;
-                            if (imgData[i] < 242 || imgData[i + 1] < 242 || imgData[i + 2] < 242) {
-                                if (x < minX) minX = x;
-                                if (x > maxX) maxX = x;
-                                if (y < minY) minY = y;
-                                if (y > maxY) maxY = y;
-                            }
-                        }
-                    }
-                    const cropW = maxX - minX + 1;
-                    const cropH = maxY - minY + 1;
-                    if (cropW > 20 && cropH > 20 && (cropW < w * 0.92 || cropH < h * 0.92)) {
-                        const pad = Math.round(Math.max(cropW, cropH) * 0.03);
-                        const sx = Math.max(0, minX - pad);
-                        const sy = Math.max(0, minY - pad);
-                        const sw = Math.min(w - sx, cropW + pad * 2);
-                        const sh = Math.min(h - sy, cropH + pad * 2);
-                        const out = document.createElement('canvas');
-                        out.width = sw; out.height = sh;
-                        const octx = out.getContext('2d');
-                        octx.fillStyle = '#FFFFFF';
-                        octx.fillRect(0, 0, sw, sh);
-                        octx.drawImage(tmp, sx, sy, sw, sh, 0, 0, sw, sh);
-                        return out.toDataURL('image/jpeg', quality);
-                    }
+                    const res = removeExteriorWhiteBg(tmp);
+                    if (res.removed) return res.canvas.toDataURL('image/png');
                 } catch (e) {}
                 return tmp.toDataURL('image/jpeg', quality);
+            }
+
+            function scheduleExistingPhotoCutout(wineId, dataUrl) {
+                const key = String(wineId);
+                if (!dataUrl || !dataUrl.startsWith('data:image/jpeg') || cutoutCache[key]) return;
+                cutoutCache[key] = 'pending';
+                const img = new Image();
+                img.onload = function () {
+                    try {
+                        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+                        if (w > 10 && h > 10) {
+                            const c = document.createElement('canvas');
+                            const scale = Math.min(1, 360 / Math.max(w, h));
+                            c.width = Math.max(1, Math.round(w * scale));
+                            c.height = Math.max(1, Math.round(h * scale));
+                            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                            const res = removeExteriorWhiteBg(c);
+                            if (res.removed) {
+                                cutoutCache[key] = res.canvas.toDataURL('image/png');
+                                renderAll();
+                                return;
+                            }
+                        }
+                    } catch (e) {}
+                    cutoutCache[key] = dataUrl;
+                };
+                img.onerror = function () { cutoutCache[key] = dataUrl; };
+                img.src = dataUrl;
             }
 
             function decodeViaFileReader(file) {
@@ -2342,7 +2597,8 @@
                             '<span class="v-card-year">' + w.annata + '</span>' +
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
-                        '<div class="v-bottle-stage" style="background:' + getTypeCardBg(w.tipologia) + ';">' +
+                        '<div class="v-bottle-stage">' +
+                            '<div class="v-bottle-circle" style="background:' + circleColor + ';"></div>' +
                             '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
                         '<div class="v-card-meta">' +
@@ -2459,7 +2715,8 @@
                     const hasRealPhoto = isValidDataUrl(photoSrc);
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box' + (hasRealPhoto ? ' has-photo' : '') + '" style="background:' + cardBg + ';">' +
+                            '<div class="h-thumb-box">' +
+                                '<div class="h-thumb-circle" style="background:' + getTypeCircleColor(w.tipologia) + ';"></div>' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 '<span class="overlay-badge right">x' + w.quantita + '</span>' +
                                 thumbInner +
@@ -2739,8 +2996,12 @@
                 }).filter(function (x) { return x.score > 0; }).sort(function (a, b) { return b.score - a.score; });
 
                 document.getElementById('picker-title').textContent = 'Abbinamenti: ' + dishTitle;
+                const curModel = getSelectedModel();
                 let html = '<div class="gemini-box" style="margin-bottom:14px;">' +
-                    '<div style="font-size:13.5px; font-weight:700; margin-bottom:8px;">Sommelier AI sulla tua cantina</div>' +
+                    '<div style="font-size:13.5px; font-weight:700; margin-bottom:6px;">Sommelier AI sulla tua cantina</div>' +
+                    '<select id="food-gemini-model" class="form-select" style="margin-bottom:8px; padding:8px 10px; font-size:13.5px;">' +
+                        VALID_MODELS.map(function (m) { return '<option value="' + m + '"' + (m === curModel ? ' selected' : '') + '>' + escapeHtml(MODEL_LABELS[m]) + '</option>'; }).join('') +
+                    '</select>' +
                     '<button type="button" id="food-gemini-btn" class="btn-primary" style="width:100%;">✨ Chiedi a Gemini la bottiglia migliore</button>' +
                     '<div id="food-gemini-out" class="gemini-feedback info hidden" style="margin-top:10px; white-space:pre-line;"></div>' +
                 '</div>';
@@ -2780,7 +3041,9 @@
                             return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', ' + w.vitigni + ', fase: ' + getMaturationState(w).label + ')';
                         }).join('\n');
                         const prompt = 'Sei un sommelier italiano. L\'utente vuole abbinare questo piatto: "' + dishTitle + '". Ecco le bottiglie disponibili nella sua cantina:\n' + listTxt + '\nScegli la MIGLIORE bottiglia della sua cantina (e una seconda alternativa se utile), spiega brevemente perché si abbina bene e indica la temperatura di servizio. Risposta breve, chiara e diretta in italiano.';
-                        const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: true });
+                        const chosenModel = (document.getElementById('food-gemini-model') && document.getElementById('food-gemini-model').value) || getSelectedModel();
+                        setSelectedModel(chosenModel);
+                        const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
                         out.className = 'gemini-feedback success';
                         out.textContent = res.data;
                         out.classList.remove('hidden');
@@ -2845,7 +3108,8 @@
                 const showBubbles = w.tipologia === 'Bollicine' || w.bollicine > 0;
 
                 let html =
-                    '<div class="detail-hero-box' + (hasPhoto ? ' has-photo zoomable' : '') + '" style="background:' + heroBg + ';"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
+                    '<div class="detail-hero-box' + (hasPhoto ? ' zoomable' : '') + '"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
+                        '<div class="detail-hero-circle" style="background:' + getTypeCircleColor(w.tipologia) + ';"></div>' +
                         '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
                         '<span class="overlay-badge right" style="font-size:15px;">x' + w.quantita + '</span>' +
                         (hasPhoto ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '"><span class="detail-hero-hint">🔍 Tocca per ingrandire</span>' : buildBottleSilhouetteSvg(w.tipologia, 210)) +
@@ -2880,6 +3144,30 @@
                         buildVivinoBar('Secco', 'Dolce', w.secchezza) +
                         buildVivinoBar('Morbido', 'Acidità alta', w.acidita) +
                         (showBubbles ? buildVivinoBar('Fermo', 'Bollicine vivaci', w.bollicine) : '') +
+                    '</div>' +
+                    '<div class="stat-card" style="box-shadow:none; padding:14px; border-color:var(--caramel-border); background:var(--caramel-soft);">' +
+                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">' +
+                            '<strong style="font-size:15px;">📋 Scheda Tecnica &amp; Affinamento AI</strong>' +
+                            '<button type="button" class="btn-secondary" style="padding:6px 10px; font-size:12px;" data-action="open-sommelier-wine" data-id="' + escapeHtml(w.id) + '">✨ Chiedi al Sommelier</button>' +
+                        '</div>' +
+                        '<div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">' +
+                            '<select id="detail-tech-model" class="form-select" style="flex:1; min-width:150px; padding:8px 10px; font-size:13px;">' +
+                                VALID_MODELS.map(function (m) { return '<option value="' + m + '"' + (m === getSelectedModel() ? ' selected' : '') + '>' + escapeHtml(MODEL_LABELS[m]) + '</option>'; }).join('') +
+                            '</select>' +
+                            '<button type="button" id="detail-tech-btn" class="btn-primary" style="padding:8px 14px; font-size:13px;">' + (w.techSheet ? '🔄 Aggiorna scheda' : '✨ Genera scheda') + '</button>' +
+                        '</div>' +
+                        '<div id="detail-tech-feedback" class="gemini-feedback hidden"></div>' +
+                        (w.techSheet
+                            ? '<div class="tech-grid">' +
+                                '<div class="tech-item full"><div class="tech-label">Affinamento</div><div class="tech-val">' + escapeHtml(w.techSheet.affinamento || '—') + '</div></div>' +
+                                '<div class="tech-item"><div class="tech-label">Temperatura</div><div class="tech-val">' + escapeHtml(w.techSheet.temperatura || '—') + '</div></div>' +
+                                '<div class="tech-item"><div class="tech-label">Gradazione</div><div class="tech-val">' + escapeHtml(w.techSheet.gradazione || '—') + '</div></div>' +
+                                '<div class="tech-item"><div class="tech-label">Decantazione</div><div class="tech-val">' + escapeHtml(w.techSheet.decantazione || '—') + '</div></div>' +
+                                '<div class="tech-item"><div class="tech-label">Calice</div><div class="tech-val">' + escapeHtml(w.techSheet.calice || '—') + '</div></div>' +
+                                '<div class="tech-item full"><div class="tech-label">Terroir &amp; Vinificazione</div><div class="tech-val">' + escapeHtml(w.techSheet.vinificazione || '—') + '</div></div>' +
+                                '<div class="tech-item full"><div class="tech-label">Caratteristiche Organolettiche</div><div class="tech-val">' + escapeHtml(w.techSheet.caratteristiche || '—') + '</div></div>' +
+                              '</div>'
+                            : '<div style="font-size:13px; color:var(--text-secondary);">Premi "Genera scheda" per ottenere affinamento, vinificazione, temperatura di servizio, decantazione, calice e caratteristiche complete con Gemini.</div>') +
                     '</div>';
 
                 if (!inlineEditMode) {
@@ -2922,6 +3210,41 @@
                     await idbDeletePhoto(w.id);
                     saveWines(); renderDetailBody(w); renderAll();
                     showToast('Foto rimossa.');
+                });
+
+                safeOn('detail-tech-model', 'change', function (e) { setSelectedModel(e.target.value); });
+                safeOn('detail-tech-btn', 'click', async function () {
+                    const btn = document.getElementById('detail-tech-btn');
+                    const fb = document.getElementById('detail-tech-feedback');
+                    const chosenModel = (document.getElementById('detail-tech-model') && document.getElementById('detail-tech-model').value) || getSelectedModel();
+                    setSelectedModel(chosenModel);
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner"></span> Analisi...';
+                    fb.classList.add('hidden');
+                    try {
+                        const prompt = 'Sei un sommelier AIS esperto. Compila la scheda tecnica completa in italiano per il vino: "' + w.nome + '" (produttore: "' + (w.produttore || '') + '", annata: ' + w.annata + ', tipologia: ' + w.tipologia + ', regione: "' + (w.regione || '') + '", vitigni: "' + (w.vitigni || '') + '"). Rispondi ESCLUSIVAMENTE con JSON valido: {"affinamento":"dettaglio botti/acciaio, mesi e affinamento in bottiglia","temperatura":"es. 16-18 °C","gradazione":"es. 14% vol","decantazione":"es. 1 ora prima","calice":"es. Ballon ampio / Tulipano","vinificazione":"terroir, suolo e fermentazione","caratteristiche":"colore, profumi al naso e gusto al palato"}.';
+                        const res = await fetchGeminiWithFallback({
+                            model: chosenModel,
+                            prompt: prompt,
+                            onFallback: function (f, n) {
+                                fb.className = 'gemini-feedback info';
+                                fb.textContent = '⏳ Provo automaticamente ' + (MODEL_LABELS[n] || n) + '...';
+                                fb.classList.remove('hidden');
+                            }
+                        });
+                        w.techSheet = res.data || {};
+                        w.updatedAt = Date.now();
+                        saveWines();
+                        renderDetailBody(w);
+                        showToast('Scheda tecnica generata con ' + (MODEL_LABELS[res.usedModel] || res.usedModel) + ' ✓', 'success');
+                    } catch (err) {
+                        fb.className = 'gemini-feedback error';
+                        fb.textContent = err.message === 'NO_API_KEY' ? 'Inserisci prima la chiave API Gemini nelle Impostazioni (tasto EN in alto a destra).' : 'Errore Gemini: ' + err.message;
+                        fb.classList.remove('hidden');
+                    } finally {
+                        const b = document.getElementById('detail-tech-btn');
+                        if (b) { b.disabled = false; b.textContent = w.techSheet ? '🔄 Aggiorna scheda' : '✨ Genera scheda'; }
+                    }
                 });
 
                 bodyEl.querySelectorAll('.inline-field').forEach(function (el) {
@@ -3220,6 +3543,107 @@
                 document.getElementById('picker-modal').classList.remove('hidden');
             }
 
+
+            /* =================================================================
+               VIRTUAL SOMMELIER AI (VIVINO-STYLE)
+               ================================================================= */
+            let sommelierWineContext = null;
+
+            function appendSommelierBubble(role, text, metaText) {
+                const log = document.getElementById('sommelier-chat-log');
+                if (!log) return;
+                const div = document.createElement('div');
+                div.className = 'chat-bubble ' + role;
+                div.textContent = text;
+                if (metaText) {
+                    const m = document.createElement('div');
+                    m.className = 'chat-bubble ai-meta';
+                    m.textContent = metaText;
+                    div.appendChild(m);
+                }
+                log.appendChild(div);
+                log.scrollTop = log.scrollHeight;
+            }
+
+            function openSommelierModal(wineId) {
+                sommelierWineContext = wineId ? wines.find(function (x) { return String(x.id) === String(wineId); }) : null;
+                setSelectedModel(getSelectedModel());
+                const ctxLabel = document.getElementById('sommelier-context-label');
+                const chipsEl = document.getElementById('sommelier-chips');
+                const logEl = document.getElementById('sommelier-chat-log');
+                logEl.innerHTML = '';
+
+                if (sommelierWineContext) {
+                    const w = sommelierWineContext;
+                    ctxLabel.textContent = 'Focus su: ' + w.nome + ' (' + w.annata + ')';
+                    const chips = [
+                        'Come lo servo e decanto?',
+                        'Migliori abbinamenti',
+                        'Quando è al suo apice?',
+                        'Raccontami affinamento e produttore'
+                    ];
+                    chipsEl.innerHTML = chips.map(function (c) {
+                        return '<button type="button" class="sommelier-chip" data-action="sommelier-chip" data-q="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+                    }).join('');
+                    appendSommelierBubble('ai', 'Ciao! Sono il tuo Sommelier virtuale. Chiedimi qualsiasi cosa su ' + w.nome + ' (' + w.annata + '): servizio, affinamento, abbinamenti o evoluzione.');
+                } else {
+                    ctxLabel.textContent = 'Consulenza sulla tua cantina (' + getActiveCellarWines().length + ' etichette)';
+                    const chips = [
+                        'Cosa mi consigli di aprire stasera?',
+                        'Quali bottiglie devo bere prima?',
+                        'Consigliami un vino per la pizza',
+                        'Analizza l'equilibrio della mia cantina'
+                    ];
+                    chipsEl.innerHTML = chips.map(function (c) {
+                        return '<button type="button" class="sommelier-chip" data-action="sommelier-chip" data-q="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+                    }).join('');
+                    appendSommelierBubble('ai', 'Ciao! Sono il tuo Sommelier virtuale. Conosco tutte le bottiglie della tua cantina e il tuo profilo di gusto: cosa vorresti bere o scoprire oggi?');
+                }
+
+                document.getElementById('sommelier-input').value = '';
+                document.getElementById('sommelier-modal').classList.remove('hidden');
+            }
+
+            async function sendSommelierQuestion(customText) {
+                const inp = document.getElementById('sommelier-input');
+                const q = (customText != null ? customText : inp.value).trim();
+                if (!q) return;
+                if (customText == null) inp.value = '';
+
+                appendSommelierBubble('user', q);
+                const btn = document.getElementById('sommelier-send-btn');
+                const chosenModel = (document.getElementById('sommelier-model-select') && document.getElementById('sommelier-model-select').value) || getSelectedModel();
+                setSelectedModel(chosenModel);
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span>';
+
+                try {
+                    let contextStr = '';
+                    if (sommelierWineContext) {
+                        const w = sommelierWineContext;
+                        contextStr = 'VINO IN ESAME: ' + w.nome + ' ' + w.annata + ' (produttore: ' + w.produttore + ', tipologia: ' + w.tipologia + ', regione: ' + w.regione + ', vitigni: ' + w.vitigni + ', finestra: ' + w.anno_inizio + '-' + w.anno_apice + '-' + w.anno_fine + ', note: ' + w.note + ').';
+                    } else {
+                        const cellar = getActiveCellarWines();
+                        const listTxt = cellar.slice(0, 40).map(function (w) {
+                            return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', x' + w.quantita + ', fase: ' + getMaturationState(w).label + ', entro ' + w.anno_fine + ')';
+                        }).join('\n');
+                        contextStr = 'CANTINA DELL'UTENTE (' + cellar.length + ' etichette):\n' + (listTxt || '(Cantina vuota)') + '\nPROFILO GUSTO UTENTE (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.';
+                    }
+
+                    const prompt = 'Sei un Sommelier AIS italiano cordiale, concreto ed esperto. ' + contextStr + '\n\nDOMANDA DELL'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
+                    const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
+                    appendSommelierBubble('ai', res.data, 'Risposta generata con ' + (MODEL_LABELS[res.usedModel] || res.usedModel));
+                } catch (err) {
+                    const msg = err.message === 'NO_API_KEY'
+                        ? 'Chiave API Gemini mancante: inseriscila dal tasto EN in alto a destra.'
+                        : 'Errore Gemini: ' + err.message;
+                    appendSommelierBubble('ai', msg);
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Invia';
+                }
+            }
+
             /* =================================================================
                NAVIGATION, SETTINGS, SAMPLES & RENDER ALL
                ================================================================= */
@@ -3324,6 +3748,7 @@
                         else if (which === 'taste') document.getElementById('taste-modal').classList.add('hidden');
                         else if (which === 'picker') document.getElementById('picker-modal').classList.add('hidden');
                         else if (which === 'confirm') closeConfirmModal();
+                        else if (which === 'sommelier') document.getElementById('sommelier-modal').classList.add('hidden');
                         else if (which === 'lightbox') document.getElementById('lightbox-modal').classList.add('hidden');
                         return;
                     }
@@ -3345,6 +3770,9 @@
                             return;
                         }
                         if (action === 'open-add') { openFormModal(null); return; }
+                        if (action === 'open-sommelier') { openSommelierModal(null); return; }
+                        if (action === 'open-sommelier-wine') { closeDetailModal(); openSommelierModal(id); return; }
+                        if (action === 'sommelier-chip') { sendSommelierQuestion(actionEl.getAttribute('data-q')); return; }
                         if (action === 'open-settings') { syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
@@ -3435,6 +3863,10 @@
                     }
                 } catch (err) { console.error('Click delegation error:', err); }
             });
+
+            safeOn('sommelier-send-btn', 'click', function () { sendSommelierQuestion(null); });
+            safeOn('sommelier-model-select', 'change', function (e) { setSelectedModel(e.target.value); });
+            safeOn('sommelier-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendSommelierQuestion(null); } });
 
             safeOn('toggle-filters-btn', 'click', function () {
                 const row = document.getElementById('filter-row');
