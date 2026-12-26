@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v5.6 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v5.7 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -412,8 +412,12 @@
         .v-bottle-media svg {
             position: relative;
             z-index: 2;
-            width: 108px;
-            height: 184px;
+            width: 108px !important;
+            height: 184px !important;
+            min-width: 108px;
+            min-height: 184px;
+            max-width: 108px !important;
+            max-height: 184px !important;
             object-fit: contain;
             background: #FFFFFF;
             padding: 4px;
@@ -421,6 +425,7 @@
             border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.18);
             flex-shrink: 0;
+            transform: none !important;
         }
 
         .v-card-meta {
@@ -660,8 +665,12 @@
         .h-thumb-box svg {
             position: relative;
             z-index: 2;
-            width: 82px;
-            height: 142px;
+            width: 82px !important;
+            height: 142px !important;
+            min-width: 82px;
+            min-height: 142px;
+            max-width: 82px !important;
+            max-height: 142px !important;
             object-fit: contain;
             display: block;
             background: #FFFFFF;
@@ -670,6 +679,7 @@
             border: 1px solid rgba(0, 0, 0, 0.06);
             box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
             flex-shrink: 0;
+            transform: none !important;
         }
 
         .overlay-badge {
@@ -2158,6 +2168,7 @@
             let inlineEditMode = false;
             let toastTimer = null;
             let confirmCallback = null;
+            const qtyUnlockMap = Object.create(null);
 
             /* =================================================================
                UTILITIES
@@ -2770,8 +2781,8 @@
                 const mat = getMaturationState(w);
                 const totalVal = Math.round(w.prezzo * Math.max(1, w.quantita));
                 const mediaHtml = isValidDataUrl(photoSrc)
-                    ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '">'
-                    : buildBottleSilhouetteSvg(w.tipologia, 124);
+                    ? '<img src="' + photoSrc + '" width="108" height="184" alt="' + escapeHtml(w.nome) + '">'
+                    : buildBottleSilhouetteSvg(w.tipologia, 184);
 
                 const hasRealPhoto = isValidDataUrl(photoSrc);
                 return '<div class="v-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
@@ -2892,8 +2903,8 @@
                     const totalVal = Math.round(w.prezzo * Math.max(1, w.quantita));
 
                     const thumbInner = isValidDataUrl(photoSrc)
-                        ? '<img src="' + photoSrc + '" alt="">'
-                        : buildBottleSilhouetteSvg(w.tipologia, 128);
+                        ? '<img src="' + photoSrc + '" width="82" height="142" alt="">'
+                        : buildBottleSilhouetteSvg(w.tipologia, 142);
 
                     const hasRealPhoto = isValidDataUrl(photoSrc);
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
@@ -3835,7 +3846,11 @@
                         contextStr = 'CANTINA DELL\'UTENTE (' + cellar.length + ' etichette):\n' + (listTxt || '(Cantina vuota)') + '\nPROFILO GUSTO UTENTE (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.';
                     }
 
-                    const prompt = 'Sei un Sommelier AIS italiano cordiale, concreto ed esperto. ' + contextStr + '\n\nDOMANDA DELL\'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
+                    const isContinuing = document.querySelectorAll('#sommelier-chat-log .chat-bubble').length > 1;
+                    const styleRule = isContinuing
+                        ? 'La conversazione è già avviata: NON usare saluti, convenevoli o frasi tipo "è un piacere conversare con te", vai dritto alla risposta.'
+                        : 'Sii concreto e diretto, evita convenevoli superflui o frasi tipo "è un piacere conversare con te".';
+                    const prompt = 'Sei un Sommelier AIS italiano concreto ed esperto. ' + styleRule + ' ' + contextStr + '\n\nDOMANDA DELL\'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
                     const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
                     appendSommelierBubble('ai', res.data, 'Risposta generata con ' + (MODEL_LABELS[res.usedModel] || res.usedModel));
                 } catch (err) {
@@ -3966,11 +3981,38 @@
                         if (action === 'qty-dec' || action === 'qty-inc') {
                             e.stopPropagation();
                             const w = wines.find(function (x) { return String(x.id) === String(id); });
-                            if (w) {
-                                if (action === 'qty-inc') { w.quantita += 1; if (w.status === 'history') w.status = 'cellar'; }
-                                else { w.quantita = Math.max(0, w.quantita - 1); if (w.quantita === 0 && w.status === 'cellar') w.status = 'history'; }
+                            if (!w) return;
+                            const isInc = action === 'qty-inc';
+                            const lockKey = String(w.id) + ':' + action;
+                            const nowTs = Date.now();
+                            const unlockedUntil = qtyUnlockMap[lockKey] || 0;
+
+                            function applyQtyChange() {
+                                if (isInc) {
+                                    w.quantita += 1;
+                                    if (w.status === 'history') w.status = 'cellar';
+                                } else {
+                                    w.quantita = Math.max(0, w.quantita - 1);
+                                    if (w.quantita === 0 && w.status === 'cellar') w.status = 'history';
+                                }
                                 w.updatedAt = Date.now();
-                                saveWines(); renderAll();
+                                qtyUnlockMap[lockKey] = Date.now() + 10000;
+                                saveWines();
+                                renderAll();
+                            }
+
+                            if (nowTs < unlockedUntil) {
+                                applyQtyChange();
+                            } else {
+                                const msg = isInc
+                                    ? 'Confermi di aggiungere 1 bottiglia di "' + w.nome + '" (attuale: ' + w.quantita + ')? L\'opzione resterà sbloccata per 10 secondi.'
+                                    : 'Confermi di rimuovere 1 bottiglia di "' + w.nome + '" (attuale: ' + w.quantita + ')? L\'opzione resterà sbloccata per 10 secondi.';
+                                openConfirmModal(
+                                    isInc ? 'Conferma aggiunta giacenza' : 'Conferma rimozione giacenza',
+                                    msg,
+                                    isInc ? 'Aggiungi 1' : 'Rimuovi 1',
+                                    applyQtyChange
+                                );
                             }
                             return;
                         }
@@ -4266,7 +4308,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js?v=5.6');
+            navigator.serviceWorker.register('sw.js?v=5.7');
         }
     </script>
 </body>
