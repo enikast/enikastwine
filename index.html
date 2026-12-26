@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v4.4 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v4.5 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -1866,7 +1866,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.4</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.5</div>
             </div>
         </div>
     </div>
@@ -3592,7 +3592,7 @@
                         'Cosa mi consigli di aprire stasera?',
                         'Quali bottiglie devo bere prima?',
                         'Consigliami un vino per la pizza',
-                        'Analizza l'equilibrio della mia cantina'
+                        "Analizza l'equilibrio della mia cantina"
                     ];
                     chipsEl.innerHTML = chips.map(function (c) {
                         return '<button type="button" class="sommelier-chip" data-action="sommelier-chip" data-q="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
@@ -3627,10 +3627,10 @@
                         const listTxt = cellar.slice(0, 40).map(function (w) {
                             return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', x' + w.quantita + ', fase: ' + getMaturationState(w).label + ', entro ' + w.anno_fine + ')';
                         }).join('\n');
-                        contextStr = 'CANTINA DELL'UTENTE (' + cellar.length + ' etichette):\n' + (listTxt || '(Cantina vuota)') + '\nPROFILO GUSTO UTENTE (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.';
+                        contextStr = 'CANTINA DELL\'UTENTE (' + cellar.length + ' etichette):\n' + (listTxt || '(Cantina vuota)') + '\nPROFILO GUSTO UTENTE (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.';
                     }
 
-                    const prompt = 'Sei un Sommelier AIS italiano cordiale, concreto ed esperto. ' + contextStr + '\n\nDOMANDA DELL'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
+                    const prompt = 'Sei un Sommelier AIS italiano cordiale, concreto ed esperto. ' + contextStr + '\n\nDOMANDA DELL\'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
                     const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
                     appendSommelierBubble('ai', res.data, 'Risposta generata con ' + (MODEL_LABELS[res.usedModel] || res.usedModel));
                 } catch (err) {
