@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v4.7 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v4.8 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -363,22 +363,22 @@
         }
 
         .v-bottle-stage {
-            height: 184px;
+            height: 196px;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
-            margin: 2px 0 10px;
+            margin: 6px 0 10px;
             background: #FFFFFF;
             border-radius: 14px;
         }
 
         .v-bottle-circle {
-            width: 136px;
-            height: 136px;
+            width: 148px;
+            height: 148px;
             border-radius: 999px;
             position: absolute;
-            top: 52%;
+            top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
@@ -388,18 +388,18 @@
             position: relative;
             z-index: 2;
             width: 100%;
-            height: 178px;
+            height: 190px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .v-bottle-media img {
-            width: 88px;
-            height: 162px;
+            width: 108px;
+            height: 186px;
             object-fit: contain;
             background: #FFFFFF;
-            padding: 6px;
+            padding: 3px;
             border-radius: 12px;
             border: 1px solid rgba(0, 0, 0, 0.06);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
@@ -602,26 +602,26 @@
         }
 
         .h-thumb-box {
-            width: 114px;
-            height: 160px;
+            width: 122px;
+            height: 176px;
             border-radius: 14px;
             position: relative;
             flex-shrink: 0;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
             overflow: hidden;
-            padding: 4px;
+            padding: 28px 4px 6px;
             background: #FFFFFF;
             border: 1px solid var(--border);
         }
 
         .h-thumb-circle {
-            width: 94px;
-            height: 94px;
+            width: 100px;
+            height: 100px;
             border-radius: 999px;
             position: absolute;
-            top: 52%;
+            top: 57%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
@@ -630,12 +630,12 @@
         .h-thumb-box img {
             position: relative;
             z-index: 2;
-            width: 72px;
-            height: 140px;
+            width: 82px;
+            height: 142px;
             object-fit: contain;
             display: block;
             background: #FFFFFF;
-            padding: 5px;
+            padding: 3px;
             border-radius: 10px;
             border: 1px solid rgba(0, 0, 0, 0.06);
             box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
@@ -643,18 +643,18 @@
 
         .overlay-badge {
             position: absolute;
-            top: 7px;
+            top: 6px;
             padding: 2px 7px;
             border-radius: 7px;
-            background: rgba(0, 0, 0, 0.52);
+            background: rgba(20, 20, 22, 0.78);
             color: #FFFFFF;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
-            z-index: 2;
+            z-index: 5;
             backdrop-filter: blur(2px);
         }
-        .overlay-badge.left { left: 7px; }
-        .overlay-badge.right { right: 7px; }
+        .overlay-badge.left { left: 6px; }
+        .overlay-badge.right { right: 6px; }
 
         .h-wine-body {
             flex: 1;
@@ -1293,23 +1293,23 @@
         .gemini-feedback.info { background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border); }
 
         .detail-hero-box {
-            width: 100%; height: 290px; border-radius: 18px; display: flex;
+            width: 100%; height: 306px; border-radius: 18px; display: flex;
             align-items: center; justify-content: center; position: relative;
-            overflow: hidden; margin-bottom: 12px; padding: 14px;
+            overflow: hidden; margin-bottom: 12px; padding: 34px 14px 14px;
             background: #FFFFFF;
             border: 1px solid var(--border);
         }
         .detail-hero-circle {
-            width: 210px; height: 210px; border-radius: 999px;
-            position: absolute; top: 52%; left: 50%;
+            width: 216px; height: 216px; border-radius: 999px;
+            position: absolute; top: 54%; left: 50%;
             transform: translate(-50%, -50%); z-index: 1;
         }
         .detail-hero-box.zoomable { cursor: zoom-in; }
         .detail-hero-box img {
             position: relative; z-index: 2;
-            max-width: 82%; max-height: 256px; object-fit: contain;
+            max-width: 84%; max-height: 262px; object-fit: contain;
             background: #FFFFFF;
-            padding: 10px;
+            padding: 6px;
             border-radius: 14px;
             border: 1px solid rgba(0, 0, 0, 0.06);
             box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
@@ -1872,7 +1872,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.7</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.8</div>
             </div>
         </div>
     </div>
