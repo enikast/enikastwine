@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v5.5 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v5.6 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -388,7 +388,7 @@
         .v-bottle-media {
             position: relative;
             z-index: 2;
-            width: 100%;
+            width: 116px;
             height: 192px;
             display: flex;
             align-items: center;
@@ -408,7 +408,8 @@
             pointer-events: none;
         }
 
-        .v-bottle-media img {
+        .v-bottle-media img,
+        .v-bottle-media svg {
             position: relative;
             z-index: 2;
             width: 108px;
@@ -419,6 +420,7 @@
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
         }
 
         .v-card-meta {
@@ -654,7 +656,8 @@
             box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.24), inset 0 -3px 8px rgba(255, 255, 255, 0.22);
         }
 
-        .h-thumb-box img {
+        .h-thumb-box img,
+        .h-thumb-box svg {
             position: relative;
             z-index: 2;
             width: 82px;
@@ -666,6 +669,7 @@
             border-radius: 10px;
             border: 1px solid rgba(0, 0, 0, 0.06);
             box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
         }
 
         .overlay-badge {
@@ -2276,7 +2280,7 @@
                     techSheet: (w.techSheet && typeof w.techSheet === 'object') ? w.techSheet : null,
                     valore_attuale: (w.valore_attuale != null && w.valore_attuale !== '' && !isNaN(Number(w.valore_attuale))) ? Number(w.valore_attuale) : null,
                     valore_precedente: (w.valore_precedente != null && w.valore_precedente !== '' && !isNaN(Number(w.valore_precedente))) ? Number(w.valore_precedente) : null,
-                    thumb: isValidDataUrl(w.thumb) ? w.thumb : ''
+                    thumb: (typeof w.thumb === 'string' && w.thumb.startsWith('data:image/') && w.thumb.length > 200) ? w.thumb : ''
                 };
             }
 
@@ -2743,9 +2747,10 @@
                ================================================================= */
             function buildBottleSilhouetteSvg(type, heightPx) {
                 const h = heightPx || 118;
+                const w = h >= 180 ? 108 : (h >= 120 ? 82 : 60);
                 const bodyColor = type === 'Rosso' ? '#2A0E12' : (type === 'Bianco' ? '#586238' : (type === 'Bollicine' ? '#2E3B25' : '#C96879'));
                 const capColor = type === 'Bollicine' ? '#D4AF37' : (type === 'Rosso' ? '#7A1C24' : '#B59B5D');
-                return '<svg height="' + h + '" viewBox="0 0 60 150" style="filter:drop-shadow(0 5px 8px rgba(0,0,0,0.22)); display:block;">' +
+                return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 60 150" style="filter:drop-shadow(0 5px 8px rgba(0,0,0,0.22)); display:block;">' +
                     '<rect x="23" y="4" width="14" height="24" rx="2" fill="' + capColor + '"/>' +
                     '<path d="M23 26 L37 26 L38 42 C46 48 48 56 48 66 L48 138 C48 143 44 146 39 146 L21 146 C16 146 12 143 12 138 L12 66 C12 56 14 48 22 42 Z" fill="' + bodyColor + '"/>' +
                     '<rect x="16" y="72" width="28" height="40" rx="2" fill="#F9F6F0"/>' +
@@ -3660,7 +3665,10 @@
                     showToast('Bottiglia salvata ✓', 'success');
                 }
 
-                saveWines(); closeFormModal(); renderAll();
+                saveWines();
+                closeFormModal();
+                renderAll();
+                requestAnimationFrame(renderAll);
             }
 
             function drinkOneBottle(id) {
@@ -4258,7 +4266,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js');
+            navigator.serviceWorker.register('sw.js?v=5.6');
         }
     </script>
 </body>
