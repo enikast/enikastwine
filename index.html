@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v5.7 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v5.8 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -457,7 +457,7 @@
 
         .v-card-region {
             font-size: 12px;
-            color: #D1D5DB;
+            color: #FFFFFF;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -489,7 +489,7 @@
             border-radius: 12px;
             padding: 8px 10px;
             font-size: 11.5px;
-            color: #D1D5DB;
+            color: #FFFFFF;
             line-height: 1.45;
         }
 
@@ -499,9 +499,9 @@
         .val-up { color: #34D399 !important; font-weight: 800; }
         .val-down { color: #F87171 !important; font-weight: 800; }
         .val-flat { color: #FFFFFF; font-weight: 700; }
-        .h-wine-card .val-up { color: #059669 !important; }
-        .h-wine-card .val-down { color: #DC2626 !important; }
-        .h-wine-card .val-flat { color: var(--text-primary); }
+        .h-wine-card .val-up { color: #34D399 !important; }
+        .h-wine-card .val-down { color: #F87171 !important; }
+        .h-wine-card .val-flat { color: #FFFFFF; }
 
 
         /* =====================================================================
@@ -617,14 +617,14 @@
         }
 
         .h-wine-card {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
+            background: #2A2E35;
+            border: 1px solid #3E444E;
             border-radius: 20px;
             padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 11px;
-            box-shadow: var(--shadow-sm);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
             cursor: pointer;
         }
 
@@ -645,8 +645,8 @@
             justify-content: center;
             overflow: hidden;
             padding: 28px 4px 6px;
-            background: #FFFFFF;
-            border: 1px solid var(--border);
+            background: #2A2E35;
+            border: 1px solid #3E444E;
         }
 
         .h-thumb-circle {
@@ -709,7 +709,7 @@
         .h-wine-prod {
             font-size: 14px;
             font-weight: 500;
-            color: var(--text-secondary);
+            color: #D1D5DB;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -718,7 +718,7 @@
         .h-wine-name {
             font-size: 18.5px;
             font-weight: 800;
-            color: var(--text-primary);
+            color: #FFFFFF;
             line-height: 1.2;
             letter-spacing: -0.02em;
             margin: 2px 0 6px;
@@ -731,11 +731,27 @@
         .h-wine-region {
             font-size: 14px;
             font-weight: 500;
-            color: var(--text-secondary);
+            color: #FFFFFF;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             margin-bottom: 8px;
+        }
+
+        .h-wine-card .phase-pill {
+            background: #3A3F47;
+            border-color: #5A6270;
+            color: #FFFFFF;
+        }
+
+        .h-wine-card .phase-pill.warn {
+            background: #5B4815;
+            border-color: #D97706;
+            color: #FEF08A;
+        }
+
+        .h-wine-bottom-meta > span {
+            color: #D1D5DB !important;
         }
 
         .h-wine-bottom-meta {
@@ -747,7 +763,8 @@
         }
 
         .h-wine-footer {
-            background: var(--bg-soft);
+            background: #3A3F47;
+            border: 1px solid #4B525C;
             border-radius: 13px;
             padding: 9px 12px;
             display: flex;
@@ -758,17 +775,17 @@
 
         .h-price-line {
             font-size: 13.5px;
-            color: var(--text-secondary);
+            color: #FFFFFF;
             font-weight: 500;
         }
-        .h-price-line strong { color: var(--text-primary); font-weight: 700; }
+        .h-price-line strong { color: #FFFFFF; font-weight: 700; }
 
         .qty-stepper {
             display: inline-flex;
             align-items: center;
             gap: 3px;
-            background: #FFFFFF;
-            border: 1px solid var(--border-strong);
+            background: #2A2E35;
+            border: 1px solid #5A6270;
             border-radius: 10px;
             padding: 2px;
         }
@@ -777,7 +794,8 @@
             width: 30px;
             height: 30px;
             border: none;
-            background: var(--bg-soft);
+            background: #3A3F47;
+            color: #FFFFFF;
             border-radius: 7px;
             font-size: 17px;
             font-weight: 700;
@@ -792,6 +810,7 @@
             text-align: center;
             font-size: 14px;
             font-weight: 800;
+            color: #FFFFFF;
         }
 
         /* =====================================================================
@@ -1991,7 +2010,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v5.1</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v5.8</div>
             </div>
         </div>
     </div>
@@ -4308,7 +4327,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js?v=5.7');
+            navigator.serviceWorker.register('sw.js?v=5.8');
         }
     </script>
 </body>
