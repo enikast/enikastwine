@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =====================================================================
-           DESIGN TOKENS & RESET (EnikastWine v4.0 — Oeni Inspired Edition)
+           DESIGN TOKENS & RESET (EnikastWine v4.1 — Oeni Inspired Edition)
            ===================================================================== */
         :root {
             --bg-page: #F8F8F9;
@@ -363,41 +363,47 @@
         }
 
         .v-bottle-stage {
-            height: 144px;
+            height: 178px;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
-            margin: 4px 0 10px;
+            margin: 2px 0 10px;
+            background: #FFFFFF;
+            border-radius: 14px;
+            overflow: hidden;
         }
 
         .v-bottle-circle {
-            width: 118px;
-            height: 118px;
+            width: 116px;
+            height: 116px;
             border-radius: 999px;
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
+            opacity: 0.22;
         }
 
         .v-bottle-media {
             position: relative;
             z-index: 2;
-            width: 92px;
-            height: 138px;
+            width: 100%;
+            height: 172px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .v-bottle-media img {
-            width: 86px;
-            height: 130px;
-            object-fit: cover;
-            border-radius: 12px;
-            border: 2.5px solid #FFFFFF;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+            max-width: 100%;
+            max-height: 172px;
+            width: auto;
+            height: 170px;
+            object-fit: contain;
+            border-radius: 8px;
+            mix-blend-mode: multiply;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.10));
         }
 
         .v-card-meta {
@@ -597,8 +603,8 @@
         }
 
         .h-thumb-box {
-            width: 112px;
-            height: 148px;
+            width: 114px;
+            height: 160px;
             border-radius: 14px;
             position: relative;
             flex-shrink: 0;
@@ -606,13 +612,23 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            padding: 4px;
+        }
+
+        .h-thumb-box.has-photo {
+            background: #F8F8F9 !important;
+            border: 1px solid var(--border);
         }
 
         .h-thumb-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: 152px;
+            object-fit: contain;
             display: block;
+            mix-blend-mode: multiply;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.10));
         }
 
         .overlay-badge {
@@ -1267,14 +1283,19 @@
         .gemini-feedback.info { background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border); }
 
         .detail-hero-box {
-            width: 100%; height: 250px; border-radius: 18px; display: flex;
+            width: 100%; height: 290px; border-radius: 18px; display: flex;
             align-items: center; justify-content: center; position: relative;
             overflow: hidden; margin-bottom: 12px; padding: 14px;
         }
+        .detail-hero-box.has-photo {
+            background: #F7F7F8 !important;
+            border: 1px solid var(--border);
+        }
         .detail-hero-box.zoomable { cursor: zoom-in; }
         .detail-hero-box img {
-            max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px;
-            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.22));
+            max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px;
+            mix-blend-mode: multiply;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.14));
         }
         .detail-hero-hint {
             position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.58);
@@ -1534,6 +1555,7 @@
                                     <span>🖼️ Galleria</span>
                                     <input type="file" id="form-gallery-input" accept="image/*">
                                 </div>
+                                <button type="button" class="btn-secondary" style="padding:10px 12px;" data-action="search-clean-photo-form">🔍 Foto pulita</button>
                             </div>
                         </div>
                     </div>
@@ -1722,7 +1744,7 @@
                         <button type="button" id="clear-cellar-btn" class="btn-danger" style="width:100%;">🗑️ Svuota tutta la cantina</button>
                     </div>
                 </div>
-                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.0</div>
+                <div style="text-align:center; font-size:12px; color:var(--text-secondary); margin-top:14px; font-weight:700;">EnikastWine v4.1</div>
             </div>
         </div>
     </div>
@@ -1878,7 +1900,10 @@
             function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
             function isValidDataUrl(str) {
-                return typeof str === 'string' && str.startsWith('data:image/') && str.length > 200;
+                if (typeof str !== 'string') return false;
+                if (str.startsWith('data:image/') && str.length > 200) return true;
+                if (/^https?:\/\/.+\.(png|jpg|jpeg|webp)(\?.*)?$/i.test(str)) return true;
+                return false;
             }
 
             function getWinePhoto(wine) {
@@ -2108,13 +2133,46 @@
                     if (w >= h) { h = Math.max(1, Math.round(h * (maxDim / w))); w = maxDim; }
                     else { w = Math.max(1, Math.round(w * (maxDim / h))); h = maxDim; }
                 }
-                const canvas = document.createElement('canvas');
-                canvas.width = w; canvas.height = h;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, w, h);
-                ctx.drawImage(source, 0, 0, w, h);
-                return canvas.toDataURL('image/jpeg', quality);
+                const tmp = document.createElement('canvas');
+                tmp.width = w; tmp.height = h;
+                const tctx = tmp.getContext('2d');
+                tctx.fillStyle = '#FFFFFF';
+                tctx.fillRect(0, 0, w, h);
+                tctx.drawImage(source, 0, 0, w, h);
+
+                // Auto-trim white studio margins so bottle fills the card nicely
+                try {
+                    const imgData = tctx.getImageData(0, 0, w, h).data;
+                    let minX = w, minY = h, maxX = 0, maxY = 0;
+                    for (let y = 0; y < h; y += 2) {
+                        for (let x = 0; x < w; x += 2) {
+                            const i = (y * w + x) * 4;
+                            if (imgData[i] < 242 || imgData[i + 1] < 242 || imgData[i + 2] < 242) {
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                    }
+                    const cropW = maxX - minX + 1;
+                    const cropH = maxY - minY + 1;
+                    if (cropW > 20 && cropH > 20 && (cropW < w * 0.92 || cropH < h * 0.92)) {
+                        const pad = Math.round(Math.max(cropW, cropH) * 0.03);
+                        const sx = Math.max(0, minX - pad);
+                        const sy = Math.max(0, minY - pad);
+                        const sw = Math.min(w - sx, cropW + pad * 2);
+                        const sh = Math.min(h - sy, cropH + pad * 2);
+                        const out = document.createElement('canvas');
+                        out.width = sw; out.height = sh;
+                        const octx = out.getContext('2d');
+                        octx.fillStyle = '#FFFFFF';
+                        octx.fillRect(0, 0, sw, sh);
+                        octx.drawImage(tmp, sx, sy, sw, sh, 0, 0, sw, sh);
+                        return out.toDataURL('image/jpeg', quality);
+                    }
+                } catch (e) {}
+                return tmp.toDataURL('image/jpeg', quality);
             }
 
             function decodeViaFileReader(file) {
@@ -2279,6 +2337,7 @@
                     ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '">'
                     : buildBottleSilhouetteSvg(w.tipologia, 124);
 
+                const hasRealPhoto = isValidDataUrl(photoSrc);
                 return '<div class="v-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                     '<div>' +
                         '<div class="v-card-top">' +
@@ -2286,7 +2345,7 @@
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
                         '<div class="v-bottle-stage">' +
-                            '<div class="v-bottle-circle" style="background:' + circleColor + ';"></div>' +
+                            (hasRealPhoto ? '' : '<div class="v-bottle-circle" style="background:' + circleColor + ';"></div>') +
                             '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
                         '<div class="v-card-meta">' +
@@ -2400,9 +2459,10 @@
                         ? '<img src="' + photoSrc + '" alt="">'
                         : buildBottleSilhouetteSvg(w.tipologia, 128);
 
+                    const hasRealPhoto = isValidDataUrl(photoSrc);
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box" style="background:' + cardBg + ';">' +
+                            '<div class="h-thumb-box' + (hasRealPhoto ? ' has-photo' : '') + '" style="background:' + cardBg + ';">' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 '<span class="overlay-badge right">x' + w.quantita + '</span>' +
                                 thumbInner +
@@ -2788,15 +2848,16 @@
                 const showBubbles = w.tipologia === 'Bollicine' || w.bollicine > 0;
 
                 let html =
-                    '<div class="detail-hero-box' + (hasPhoto ? ' zoomable' : '') + '" style="background:' + heroBg + ';"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
+                    '<div class="detail-hero-box' + (hasPhoto ? ' has-photo zoomable' : '') + '" style="background:' + heroBg + ';"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
                         '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
                         '<span class="overlay-badge right" style="font-size:15px;">x' + w.quantita + '</span>' +
-                        (hasPhoto ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '"><span class="detail-hero-hint">🔍 Tocca per ingrandire</span>' : buildBottleSilhouetteSvg(w.tipologia, 185)) +
+                        (hasPhoto ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '"><span class="detail-hero-hint">🔍 Tocca per ingrandire</span>' : buildBottleSilhouetteSvg(w.tipologia, 210)) +
                     '</div>' +
                     '<div class="detail-photo-actions">' +
-                        '<div class="file-btn-wrap"><span>📷 Scatta foto</span><input type="file" id="detail-camera-input" accept="image/*" capture="environment"></div>' +
+                        '<div class="file-btn-wrap"><span>📷 Scatta</span><input type="file" id="detail-camera-input" accept="image/*" capture="environment"></div>' +
                         '<div class="file-btn-wrap"><span>🖼️ Galleria</span><input type="file" id="detail-gallery-input" accept="image/*"></div>' +
-                        (hasPhoto ? '<button type="button" id="detail-remove-photo" class="btn-danger">Rimuovi</button>' : '') +
+                        '<button type="button" class="btn-secondary" data-action="search-clean-photo" data-id="' + escapeHtml(w.id) + '">🔍 Foto pulita</button>' +
+                        (hasPhoto ? '<button type="button" id="detail-remove-photo" class="btn-danger">✕</button>' : '') +
                     '</div>' +
                     '<div style="margin-bottom:14px;">' +
                         '<div style="font-size:23px; font-weight:800; line-height:1.2;">' + escapeHtml(w.nome) + '</div>' +
@@ -2990,7 +3051,7 @@
                         : 'Leggi l\'annata dall\'etichetta (o usa ' + CURRENT_YEAR + ' se assente).';
                     const prompt = 'Sei un sommelier esperto. Analizza ' + (!recalcOnly && isValidDataUrl(currentFormPhoto) ? 'questa etichetta di vino ' : '') +
                         (nome ? '(nome: "' + nome + '", produttore: "' + producer + '") ' : '') + vintageRule +
-                        ' Rispondi SOLO con JSON valido in italiano: {"name":"","producer":"","vintage":' + (hasUserVintage ? userVintage : CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
+                        ' Se conosci un URL diretto pubblico di una foto packshot pulita su sfondo bianco della bottiglia inseriscilo in "imageUrl" (altrimenti lascia stringa vuota ""). Rispondi SOLO con JSON valido in italiano: {"name":"","producer":"","vintage":' + (hasUserVintage ? userVintage : CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","imageUrl":"","profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
 
                     const res = await fetchGeminiWithFallback({
                         model: model, prompt: prompt, photoDataUrl: recalcOnly ? '' : currentFormPhoto,
@@ -3017,9 +3078,13 @@
                     if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                     if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
 
+                    if (d.imageUrl && isValidDataUrl(d.imageUrl)) {
+                        const okImg = await verifyImageLoads(d.imageUrl);
+                        if (okImg) updateFormPhotoPreview(d.imageUrl, d.imageUrl);
+                    }
                     syncFormSliders();
                     document.getElementById('form-recalc-btn').classList.remove('hidden');
-                    showGeminiFeedback('success', '✓ Dati ricavati con ' + escapeHtml(MODEL_LABELS[res.usedModel] || res.usedModel) + '! Controlla e premi "Salva Vino".');
+                    showGeminiFeedback('success', '✓ Dati ricavati con ' + escapeHtml(MODEL_LABELS[res.usedModel] || res.usedModel) + '! <button type="button" data-action="search-clean-photo-form" class="btn-secondary" style="margin-top:8px; width:100%;">🔍 Cerca foto bottiglia pulita su Google</button>');
                 } catch (err) {
                     if (err.message === 'NO_API_KEY') {
                         showGeminiFeedback('error', 'Chiave API Gemini mancante. <button type="button" data-action="goto-settings" class="btn-secondary" style="margin-top:8px; width:100%;">Apri Impostazioni</button>');
@@ -3343,6 +3408,22 @@
                         }
                         if (action === 'match-custom-food') {
                             if (foodSearchQuery.trim()) openFoodPairingModal(foodSearchQuery.trim(), [], [foodSearchQuery.trim()]);
+                            return;
+                        }
+                        if (action === 'search-clean-photo') {
+                            const w = wines.find(function (x) { return String(x.id) === String(id); });
+                            if (w) {
+                                const q = encodeURIComponent([w.produttore, w.nome, 'bottiglia vino sfondo bianco'].filter(Boolean).join(' '));
+                                window.open('https://www.google.com/search?tbm=isch&q=' + q, '_blank', 'noopener');
+                            }
+                            return;
+                        }
+                        if (action === 'search-clean-photo-form') {
+                            const n = document.getElementById('wine-name').value.trim();
+                            const p = document.getElementById('wine-producer').value.trim();
+                            if (!n && !p) { showToast('Inserisci prima il nome del vino o usa Gemini.', 'error'); return; }
+                            const q = encodeURIComponent([p, n, 'bottiglia vino sfondo bianco'].filter(Boolean).join(' '));
+                            window.open('https://www.google.com/search?tbm=isch&q=' + q, '_blank', 'noopener');
                             return;
                         }
                         if (action === 'open-lightbox') {
