@@ -2560,7 +2560,7 @@
                     </div>
                     <div class="profile-mode-row" id="profile-sommelier-modes">
                         <button type="button" class="profile-mode-chip active" data-profile-mode="acquisto">🛒 Consigli acquisto</button>
-                        <button type="button" class="profile-mode-chip" data-profile-mode="formale">🎩 Colloquio formale</button>
+                        <button type="button" class="profile-mode-chip" data-profile-mode="formale">🍷 Dialogo sommelier</button>
                         <button type="button" class="profile-mode-chip" data-profile-mode="info">ℹ️ Info cantina &amp; gusto</button>
                     </div>
                     <div class="sommelier-chips" id="profile-sommelier-chips"></div>
@@ -5972,14 +5972,14 @@
             function getProfileModeMeta(mode) {
                 if (mode === 'formale') {
                     return {
-                        label: 'Colloquio formale',
-                        placeholder: 'Poni un quesito formale su denominazioni, annate o servizio...',
+                        label: 'Dialogo sommelier',
+                        placeholder: 'Parla di vini, annate, territori o chiedi un consiglio...',
                         chips: [
-                            "Valutiamo l'architettura enologica della mia cantina",
-                            "Quali lacune territoriali rileva nel mio assortimento?",
-                            "Prospettive evolutive dei miei rossi da invecchiamento"
+                            "Come vedi l'equilibrio della mia cantina?",
+                            "Quali territori o stili mi mancano?",
+                            "Consigliami un rosso da invecchiamento in linea col mio gusto"
                         ],
-                        greeting: "Buongiorno. Possiamo condurre un esame formale della sua cantina e del suo profilo gustativo, con valutazioni tecniche su denominazioni, affinamenti e prospettive d'acquisto."
+                        greeting: "Ciao! Parliamo liberamente della tua cantina, di territori, annate o nuove bottiglie da scoprire. Se ti propongo un vino che ti ispira, ti chiederò se vuoi salvarlo nei Preferiti."
                     };
                 }
                 if (mode === 'info') {
@@ -6140,10 +6140,10 @@
                     : '[]';
 
                 const modeInstructions = profileSommelierMode === 'formale'
-                    ? 'Registro: formale, autorevole e rigoroso da Sommelier AIS/Master of Wine (usa il "Lei", lessico tecnico preciso, zero colloquialismi).'
+                    ? 'Registro: naturale, amichevole e competente da sommelier di fiducia (dai del "tu", tono spontaneo e piacevole, tecnicamente accurato ma mai rigido o pomposo).'
                     : (profileSommelierMode === 'info'
-                        ? 'Registro: chiaro, informativo e sintetico, con riferimenti precisi a cantina, preferiti e recensioni.'
-                        : "Registro: consulenziale e pratico, focalizzato su consigli d'acquisto concreti (produttori, denominazioni, fasce di prezzo e coerenza col gusto).");
+                        ? 'Registro: chiaro, naturale e sintetico, con riferimenti precisi a cantina, preferiti e recensioni.'
+                        : "Registro: naturale, consulenziale e pratico (dai del \"tu\"), focalizzato su consigli d'acquisto concreti (produttori, denominazioni, fasce di prezzo e coerenza col gusto).");
 
                 return 'Sei un Sommelier AIS esperto integrato in EnikastWine. ' + modeInstructions + '\n' +
                     'PROFILO GUSTO (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.\n' +
@@ -6156,8 +6156,8 @@
                     'DOMANDA ATTUALE: "' + userQuestion + '"\n\n' +
                     'ISTRUZIONI OPERATIVE:\n' +
                     '1. Rispondi ESCLUSIVAMENTE con JSON valido: {"reply":"testo risposta in italiano senza markdown complesso","recommendedWines":[...],"saveToFavorites":[...]}.\n' +
-                    '2. Quando consigli uno o più vini specifici da acquistare, inseriscili in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings).\n' +
-                    '3. SOLO se l\'utente nella DOMANDA ATTUALE chiede o conferma esplicitamente di salvare/aggiungere uno o più vini nei Preferiti (es. "salvali", "sì aggiungili", "salva il primo", "aggiungi ai preferiti"), inserisci quei vini completi in "saveToFavorites" e conferma in "reply" che li hai salvati nei Preferiti.\n' +
+                    '2. Ogni volta che elenchi o consigli uno o più vini specifici, inseriscili SEMPRE in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings) E concludi SEMPRE la tua "reply" chiedendo in modo naturale se vuole che li salvi (o ne salvi qualcuno) nella lista dei Preferiti.\n' +
+                    '3. Se l\'utente nella DOMANDA ATTUALE risponde in modo affermativo (es. "sì", "ok", "volontieri", "vai", "aggiungili", "salvali", "salva il primo", "aggiungi ai preferiti") riferendosi ai vini proposti nel turno precedente, inserisci quei vini completi in "saveToFavorites" e conferma in "reply" di averli aggiunti ai Preferiti.\n' +
                     '4. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
             }
 
@@ -6184,9 +6184,14 @@
                         lastProfileRecommendedWines = recWines;
                     }
 
+                    let finalToSave = toSave;
+                    if (finalToSave.length === 0 && lastProfileRecommendedWines.length > 0 && /^(s[iì]|ok|okay|vai|certo|volentieri|perfetto|procedi|aggiungil[oi]|salval[oi]|mettili|mettilo|s[iì],?\s)/i.test(q)) {
+                        finalToSave = lastProfileRecommendedWines.slice();
+                    }
+
                     const savedNames = [];
-                    if (toSave.length > 0) {
-                        toSave.forEach(function (item) {
+                    if (finalToSave.length > 0) {
+                        finalToSave.forEach(function (item) {
                             const r = saveRecommendedWineToFavorites(item);
                             if (r.added) savedNames.push(r.wine.nome);
                             else if (r.reason === 'duplicate' && r.wine) savedNames.push(r.wine.nome + ' (già presente)');
@@ -6197,7 +6202,7 @@
                     }
 
                     const meta = getProfileModeMeta(profileSommelierMode).label + ' · ' + (MODEL_LABELS[res.usedModel] || res.usedModel);
-                    const showButtons = toSave.length === 0 ? recWines : [];
+                    const showButtons = finalToSave.length === 0 ? recWines : [];
                     appendProfileSommelierBubble('ai', replyText, meta, showButtons, savedNames);
                     profileSommelierHistory.push({ role: 'ai', text: replyText, meta: meta });
                 } catch (err) {
@@ -6715,7 +6720,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.28', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.29', { scope: './' });
         }
     </script>
 </body>
