@@ -2900,11 +2900,11 @@
             }
 
             function getTypeThinBorderColor(type) {
-                if (type === 'Rosso') return 'rgba(220, 38, 38, 0.72)';
-                if (type === 'Bianco') return 'rgba(234, 179, 8, 0.78)';
-                if (type === 'Bollicine') return 'rgba(217, 119, 6, 0.72)';
-                if (type === 'Rosato') return 'rgba(244, 114, 182, 0.75)';
-                return 'rgba(255, 255, 255, 0.45)';
+                if (type === 'Rosso') return 'rgba(220, 38, 38, 0.86)';
+                if (type === 'Bianco') return 'rgba(234, 179, 8, 0.90)';
+                if (type === 'Bollicine') return 'rgba(217, 119, 6, 0.85)';
+                if (type === 'Rosato') return 'rgba(244, 114, 182, 0.88)';
+                return 'rgba(255, 255, 255, 0.55)';
             }
 
             function showToast(msg, type) {
@@ -3624,7 +3624,7 @@
                             '<span class="v-card-year">' + w.annata + '</span>' +
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
-                        '<div class="v-bottle-stage" style="background:#FFFFFF; border:1px solid ' + thinBorder + ';">' +
+                        '<div class="v-bottle-stage" style="background:#FFFFFF; border:3.75px solid ' + thinBorder + ';">' +
                             '<div class="v-bottle-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                             '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
@@ -3743,7 +3743,7 @@
                     const thinBorder = getTypeThinBorderColor(w.tipologia);
                     return '<div class="h-wine-card" style="border-color:' + thinBorder + ';" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box"' + ((w.status === 'history' || w.status === 'wishlist') ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; background:#FFFFFF; border:1px solid ' + thinBorder + ';"' : ' style="background:#FFFFFF; border:1px solid ' + thinBorder + ';"') + '>' +
+                            '<div class="h-thumb-box"' + ((w.status === 'history' || w.status === 'wishlist') ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; background:#FFFFFF; border:3.75px solid ' + thinBorder + ';"' : ' style="background:#FFFFFF; border:3.75px solid ' + thinBorder + ';"') + '>' +
                                 '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 (w.noStockBadge ? '' : '<span class="overlay-badge right">x' + w.quantita + '</span>') +
@@ -6251,7 +6251,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.8', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.9', { scope: './' });
         }
     </script>
 </body>
