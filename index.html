@@ -1718,6 +1718,78 @@
             box-shadow: 0 6px 16px rgba(139, 30, 46, 0.35);
         }
         .btn-reviews:active { transform: scale(0.98); }
+
+        /* =====================================================================
+           SCANSIONATI — ELEGANTE EMPTY CARD & SCHEDE
+           ===================================================================== */
+        .scanned-hero-empty {
+            margin-top: 10px;
+            border-radius: 24px;
+            background: linear-gradient(155deg, #1E2228 0%, #2B2228 58%, #3F1F27 100%);
+            border: 1px solid rgba(197, 136, 85, 0.35);
+            box-shadow: 0 14px 32px rgba(20, 20, 22, 0.16);
+            padding: 30px 22px 26px;
+            text-align: center;
+            color: #FFFFFF;
+            position: relative;
+            overflow: hidden;
+        }
+        .scanned-hero-empty::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -40px;
+            width: 170px;
+            height: 170px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(197, 136, 85, 0.22) 0%, rgba(197, 136, 85, 0) 70%);
+            pointer-events: none;
+        }
+        .scanned-hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #E6B07E;
+            background: rgba(197, 136, 85, 0.14);
+            border: 1px solid rgba(197, 136, 85, 0.32);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+        .scanned-hero-empty h3 {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+            margin: 6px 0 8px;
+        }
+        .scanned-hero-empty p {
+            font-size: 13.5px;
+            color: #D1D5DB;
+            max-width: 340px;
+            margin: 0 auto 20px;
+            line-height: 1.5;
+        }
+        .scanned-hero-cta {
+            background: linear-gradient(135deg, #D59864 0%, #B3723E 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 999px;
+            padding: 13px 22px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(179, 114, 62, 0.38);
+        }
+        .scanned-hero-cta:active { transform: scale(0.97); }
     </style>
 </head>
 <body>
@@ -1820,7 +1892,7 @@
                     <div class="page-header-sub">Cronologia Lente AI e punteggi</div>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="icon-square-btn" data-action="open-scanner" title="Scansiona etichetta">🔍</button>
+                    <button type="button" class="icon-square-btn" data-action="open-scanner" title="Scansiona etichetta"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button>
                 </div>
             </div>
             <div class="page-content" id="rack-content"></div>
@@ -1878,7 +1950,7 @@
                 <span>I miei vini</span>
             </button>
             <button type="button" class="nav-btn" data-tab="cantina3d">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><circle cx="8" cy="15.5" r="3"/><circle cx="16" cy="15.5" r="3"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M11 8v6M8 11h6" stroke-width="1.6"/></svg>
                 <span>Scansionati</span>
             </button>
             <button type="button" class="nav-btn" data-tab="statistiche">
@@ -3289,11 +3361,41 @@
                 if (!el) return;
                 if (scannedWines.length === 0) {
                     el.innerHTML =
-                        '<div class="empty-state" style="margin-top:12px;">' +
-                            '<div style="font-size:38px; margin-bottom:6px;">🔍</div>' +
-                            '<h3>Nessun vino scansionato</h3>' +
-                            '<p>Usa la Lente per fotografare un\'etichetta: qui verranno salvati tutti i vini scansionati con punteggio e scheda tecnica.</p>' +
-                            '<button type="button" class="btn-primary" data-action="open-scanner">📷 Scansiona la prima etichetta</button>' +
+                        '<div class="scanned-hero-empty">' +
+                            '<div class="scanned-hero-eyebrow">✨ Sommelier Lens AI</div>' +
+                            '<svg width="132" height="108" viewBox="0 0 132 108" fill="none" style="display:block; margin:0 auto 10px; filter:drop-shadow(0 8px 18px rgba(0,0,0,0.45));">' +
+                                '<defs>' +
+                                    '<linearGradient id="scGold" x1="0" y1="0" x2="1" y2="1">' +
+                                        '<stop offset="0%" stop-color="#F2C89B"/>' +
+                                        '<stop offset="100%" stop-color="#C58855"/>' +
+                                    '</linearGradient>' +
+                                    '<linearGradient id="scWine" x1="0" y1="0" x2="1" y2="0">' +
+                                        '<stop offset="0%" stop-color="#191114"/>' +
+                                        '<stop offset="50%" stop-color="#5B1E28"/>' +
+                                        '<stop offset="100%" stop-color="#1D1317"/>' +
+                                    '</linearGradient>' +
+                                '</defs>' +
+                                '<circle cx="66" cy="54" r="46" fill="rgba(197,136,85,0.08)" stroke="rgba(197,136,85,0.22)" stroke-width="1"/>' +
+                                '<path d="M26 34V22C26 19.8 27.8 18 30 18H42" stroke="url(#scGold)" stroke-width="2.4" stroke-linecap="round"/>' +
+                                '<path d="M106 34V22C106 19.8 104.2 18 102 18H90" stroke="url(#scGold)" stroke-width="2.4" stroke-linecap="round"/>' +
+                                '<path d="M26 74V86C26 88.2 27.8 90 30 90H42" stroke="url(#scGold)" stroke-width="2.4" stroke-linecap="round"/>' +
+                                '<path d="M106 74V86C106 88.2 104.2 90 102 90H90" stroke="url(#scGold)" stroke-width="2.4" stroke-linecap="round"/>' +
+                                '<rect x="53" y="14" width="10" height="14" rx="2" fill="#C58855"/>' +
+                                '<path d="M53 28H63L64.5 39C70 43 72 49 72 56V88C72 91 69.5 93 66.5 93H49.5C46.5 93 44 91 44 88V56C44 49 46 43 51.5 39L53 28Z" fill="url(#scWine)" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>' +
+                                '<rect x="47.5" y="52" width="21" height="25" rx="2.5" fill="#FBF6EE"/>' +
+                                '<rect x="51" y="58" width="14" height="2.4" rx="1.2" fill="#9E2A2B"/>' +
+                                '<rect x="52.5" y="63.5" width="11" height="1.8" rx="0.9" fill="#C58855"/>' +
+                                '<rect x="54" y="68.5" width="8" height="1.5" rx="0.75" fill="#9CA3AF"/>' +
+                                '<circle cx="84" cy="58" r="15" fill="rgba(20,22,26,0.72)" stroke="url(#scGold)" stroke-width="2.4"/>' +
+                                '<path d="M95 69L105 79" stroke="url(#scGold)" stroke-width="3.2" stroke-linecap="round"/>' +
+                                '<path d="M84 52L85.4 55.6L89 57L85.4 58.4L84 62L82.6 58.4L79 57L82.6 55.6Z" fill="#F2C89B"/>' +
+                            '</svg>' +
+                            '<h3>Il tuo archivio di degustazioni</h3>' +
+                            '<p>Inquadra qualsiasi etichetta con la Lente AI: qui raccogliamo in automatico punteggi, schede tecniche e abbinamenti di ogni bottiglia scansionata.</p>' +
+                            '<button type="button" class="scanned-hero-cta" data-action="open-scanner">' +
+                                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>' +
+                                '<span>Scansiona la prima etichetta</span>' +
+                            '</button>' +
                         '</div>';
                     return;
                 }
@@ -3308,12 +3410,12 @@
                         : 'AI';
                     const ts = s.techSheet || {};
                     const reviewsUrl = buildOnlineReviewsUrl([s.producer, s.name].filter(Boolean).join(' '));
-                    return '<div class="h-wine-card" style="cursor:default;">' +
+                    return '<div class="h-wine-card" style="cursor:default; background:linear-gradient(160deg, #252930 0%, #2D262B 100%); border-color:rgba(197,136,85,0.28);">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box">' +
+                            '<div class="h-thumb-box" style="background:rgba(20,22,26,0.55); border-color:rgba(255,255,255,0.08);">' +
                                 '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(s.type || 'Rosso') + ';"></div>' +
                                 '<span class="overlay-badge left">' + escapeHtml(s.vintage || '—') + '</span>' +
-                                '<span class="overlay-badge right">' + escapeHtml(scoreText) + '</span>' +
+                                '<span class="overlay-badge right" style="background:rgba(114,47,55,0.92); color:#FDE68A;">' + escapeHtml(scoreText) + '</span>' +
                                 media +
                             '</div>' +
                             '<div class="h-wine-body">' +
@@ -3322,21 +3424,21 @@
                                     '<div class="h-wine-name">' + escapeHtml(s.name || 'Etichetta') + '</div>' +
                                     '<div class="h-wine-region">' + escapeHtml([s.region, s.grapes].filter(Boolean).join(' · ') || '—') + '</div>' +
                                 '</div>' +
-                                '<div style="font-size:12px; color:#E5E7EB; line-height:1.4; margin-top:4px;">' +
+                                '<div style="font-size:12px; color:#E5E7EB; line-height:1.45; margin-top:4px;">' +
                                     (s.reviewSummary ? escapeHtml(s.reviewSummary) : '') +
                                 '</div>' +
                             '</div>' +
                         '</div>' +
                         '<div class="tech-grid" style="margin-top:4px;">' +
-                            '<div class="tech-item" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Temperatura</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.temperatura || '—') + '</div></div>' +
-                            '<div class="tech-item" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Gradazione</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.gradazione || '—') + '</div></div>' +
-                            '<div class="tech-item full" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Affinamento</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.affinamento || s.notes || '—') + '</div></div>' +
-                            '<div class="tech-item full" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Abbinamenti</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(s.pairings || '—') + '</div></div>' +
+                            '<div class="tech-item" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);"><div class="tech-label" style="color:#E6B07E;">Temperatura</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.temperatura || '—') + '</div></div>' +
+                            '<div class="tech-item" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);"><div class="tech-label" style="color:#E6B07E;">Gradazione</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.gradazione || '—') + '</div></div>' +
+                            '<div class="tech-item full" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);"><div class="tech-label" style="color:#E6B07E;">Affinamento</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.affinamento || s.notes || '—') + '</div></div>' +
+                            '<div class="tech-item full" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);"><div class="tech-label" style="color:#E6B07E;">Abbinamenti</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(s.pairings || '—') + '</div></div>' +
                         '</div>' +
-                        '<div class="h-wine-footer" style="flex-wrap:wrap;">' +
-                            '<a href="' + reviewsUrl + '" target="_blank" rel="noopener" class="btn-secondary" style="padding:7px 10px; font-size:12px; text-decoration:none; background:#2A2E35; color:#FFF; border-color:#5A6270;">🌐 Recensioni</a>' +
+                        '<div class="h-wine-footer" style="flex-wrap:wrap; background:rgba(20,22,26,0.45); border-color:rgba(255,255,255,0.08);">' +
+                            '<a href="' + reviewsUrl + '" target="_blank" rel="noopener" class="btn-secondary" style="padding:7px 11px; font-size:12px; text-decoration:none; background:rgba(255,255,255,0.08); color:#FFF; border-color:rgba(255,255,255,0.16);">🌐 Recensioni</a>' +
                             '<div style="display:flex; gap:6px;">' +
-                                '<button type="button" class="btn-primary" style="padding:7px 12px; font-size:12px;" data-action="scanned-add-to-cellar" data-idx="' + idx + '">+ In cantina</button>' +
+                                '<button type="button" class="btn-primary" style="padding:7px 13px; font-size:12px;" data-action="scanned-add-to-cellar" data-idx="' + idx + '">+ In cantina</button>' +
                                 '<button type="button" class="btn-danger" style="padding:7px 10px; font-size:12px;" data-action="scanned-delete" data-idx="' + idx + '">🗑️</button>' +
                             '</div>' +
                         '</div>' +
@@ -5106,7 +5208,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.5', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=6.6', { scope: './' });
         }
     </script>
 </body>
