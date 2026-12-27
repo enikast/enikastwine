@@ -2251,7 +2251,7 @@
     </div>
 
     <!-- MODALE RIMOZIONE / STAPPATURA VINO -->
-    <div id="remove-wine-modal" class="modal-backdrop hidden">
+    <div id="remove-wine-modal" class="modal-backdrop hidden" style="z-index: 80;">
         <div class="modal-sheet" style="max-width:440px;">
             <div class="modal-header">
                 <h2 id="remove-modal-title">Rimuovi bottiglia</h2>
@@ -2280,6 +2280,24 @@
             <div class="modal-footer hidden" id="remove-rating-footer">
                 <button type="button" class="btn-secondary" id="remove-rating-back-btn">Indietro</button>
                 <button type="button" class="btn-primary" id="remove-rating-save-btn">Salva in Stappati</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE ELIMINA DEFINITIVAMENTE (STAPPATI - PRESSIONE PROLUNGATA) -->
+    <div id="stappati-delete-modal" class="modal-backdrop hidden" style="z-index: 85;">
+        <div class="modal-sheet" style="max-width:420px;">
+            <div class="modal-header">
+                <h2>Opzioni vino stappato</h2>
+                <button type="button" class="icon-close-btn" data-close-modal="stappati-delete">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="stappati-delete-name" style="font-size:15px; font-weight:800; margin-bottom:6px;"></p>
+                <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">Vuoi eliminare definitivamente questo vino dallo storico dei vini stappati?</p>
+                <button type="button" id="stappati-delete-confirm-btn" class="btn-danger" style="width:100%; padding:13px 16px;">🗑️ Elimina definitivamente</button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close-modal="stappati-delete">Annulla</button>
             </div>
         </div>
     </div>
@@ -2427,6 +2445,8 @@
             let rackRows = [];
             let scannedWines = [];
             let pendingRemoveWineId = null;
+            let pendingStappatiDeleteId = null;
+            let suppressNextClickUntil = 0;
             let tasteProfile = { corpo: 65, tannino: 60, secchezza: 20, acidita: 55, bollicine: 45 };
 
             let activeTab = 'home';
@@ -3195,7 +3215,7 @@
                     const hasRealPhoto = isValidDataUrl(photoSrc);
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box">' +
+                            '<div class="h-thumb-box"' + (w.status === 'history' ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;"' : '') + '>' +
                                 '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 '<span class="overlay-badge right">x' + w.quantita + '</span>' +
@@ -3997,15 +4017,21 @@
             }
 
             function openRemoveWineModal(wineId) {
-                const w = wines.find(function (x) { return String(x.id) === String(wineId); });
-                if (!w) return;
+                const targetId = String(wineId || '').trim();
+                const w = wines.find(function (x) { return String(x.id).trim() === targetId; });
+                if (!w) {
+                    showToast('Bottiglia non trovata per la rimozione.', 'error');
+                    return;
+                }
                 pendingRemoveWineId = String(w.id);
+                const modal = document.getElementById('remove-wine-modal');
                 document.getElementById('remove-modal-title').textContent = 'Rimuovi bottiglia';
                 document.getElementById('remove-wine-subtitle').textContent = 'Cosa vuoi fare con "' + w.nome + ' (' + w.annata + ')" (x' + w.quantita + ')?';
                 document.getElementById('remove-step-choice').classList.remove('hidden');
                 document.getElementById('remove-step-rating').classList.add('hidden');
                 document.getElementById('remove-rating-footer').classList.add('hidden');
-                document.getElementById('remove-wine-modal').classList.remove('hidden');
+                modal.style.zIndex = '80';
+                modal.classList.remove('hidden');
             }
 
             function closeRemoveWineModal() {
@@ -4505,6 +4531,7 @@
                         else if (which === 'scanner') document.getElementById('scanner-modal').classList.add('hidden');
                         else if (which === 'privacy') document.getElementById('privacy-modal').classList.add('hidden');
                         else if (which === 'remove-wine') closeRemoveWineModal();
+                        else if (which === 'stappati-delete') { pendingStappatiDeleteId = null; document.getElementById('stappati-delete-modal').classList.add('hidden'); }
                         return;
                     }
 
@@ -4616,7 +4643,7 @@
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
                         if (action === 'open-quick-drink') { openQuickDrinkPicker(); return; }
                         if (action === 'quick-drink-confirm') { document.getElementById('picker-modal').classList.add('hidden'); openRemoveWineModal(id); return; }
-                        if (action === 'open-detail') { openDetailModal(id); return; }
+                        if (action === 'open-detail') { if (Date.now() < suppressNextClickUntil) return; openDetailModal(id); return; }
                         if (action === 'open-detail-from-picker') { document.getElementById('picker-modal').classList.add('hidden'); openDetailModal(id); return; }
                         if (action === 'load-samples') { loadSampleWines(); return; }
                         if (action === 'jump-filter') {
@@ -4801,8 +4828,9 @@
                 closeDetailModal(); openFormModal(id);
             });
 
-            safeOn('detail-delete-btn', 'click', function () {
-                const id = currentDetailId;
+            safeOn('detail-delete-btn', 'click', function (e) {
+                if (e) e.stopPropagation();
+                const id = currentDetailId || (document.getElementById('detail-delete-btn') && document.getElementById('detail-delete-btn').getAttribute('data-id'));
                 if (!id) return;
                 openRemoveWineModal(id);
             });
@@ -4848,6 +4876,72 @@
                 closeDetailModal();
                 renderAll();
                 showToast('Salvato in Stappati con ' + rating.toFixed(1) + ' ★', 'success');
+            });
+
+                        // Pressione prolungata sulla foto nei vini Stappati -> menu Elimina definitivamente
+            function openStappatiDeleteMenu(wineId) {
+                const w = wines.find(function (x) { return String(x.id) === String(wineId); });
+                if (!w) return;
+                pendingStappatiDeleteId = String(w.id);
+                document.getElementById('stappati-delete-name').textContent = w.nome + ' (' + w.annata + ')';
+                document.getElementById('stappati-delete-modal').classList.remove('hidden');
+            }
+
+            (function initStappatiLongPress() {
+                let pressTimer = null;
+                let startX = 0, startY = 0;
+
+                function cancelPress() {
+                    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+                }
+
+                document.addEventListener('pointerdown', function (e) {
+                    const thumb = e.target.closest('[data-history-thumb="1"]');
+                    if (!thumb) return;
+                    const id = thumb.getAttribute('data-id');
+                    if (!id) return;
+                    startX = e.clientX || 0;
+                    startY = e.clientY || 0;
+                    cancelPress();
+                    pressTimer = setTimeout(function () {
+                        pressTimer = null;
+                        suppressNextClickUntil = Date.now() + 600;
+                        if (navigator.vibrate) { try { navigator.vibrate(25); } catch (err) {} }
+                        openStappatiDeleteMenu(id);
+                    }, 550);
+                }, { passive: true });
+
+                document.addEventListener('pointermove', function (e) {
+                    if (!pressTimer) return;
+                    if (Math.abs((e.clientX || 0) - startX) > 12 || Math.abs((e.clientY || 0) - startY) > 12) {
+                        cancelPress();
+                    }
+                }, { passive: true });
+
+                document.addEventListener('pointerup', cancelPress, { passive: true });
+                document.addEventListener('pointercancel', cancelPress, { passive: true });
+
+                document.addEventListener('contextmenu', function (e) {
+                    const thumb = e.target.closest('[data-history-thumb="1"]');
+                    if (!thumb) return;
+                    e.preventDefault();
+                    cancelPress();
+                    const id = thumb.getAttribute('data-id');
+                    if (id) openStappatiDeleteMenu(id);
+                });
+            })();
+
+            safeOn('stappati-delete-confirm-btn', 'click', function () {
+                const delId = pendingStappatiDeleteId;
+                pendingStappatiDeleteId = null;
+                document.getElementById('stappati-delete-modal').classList.add('hidden');
+                if (!delId) return;
+                wines = wines.filter(function (x) { return String(x.id) !== String(delId); });
+                delete photoCache[String(delId)];
+                idbDeletePhoto(delId);
+                saveWines();
+                renderAll();
+                showToast('Vino eliminato definitivamente da Stappati.', 'success');
             });
 
             safeOn('confirm-ok-btn', 'click', function () {
@@ -4976,7 +5070,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.2', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=6.4', { scope: './' });
         }
     </script>
 </body>
