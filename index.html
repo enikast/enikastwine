@@ -844,6 +844,29 @@
             color: #FFFFFF;
         }
 
+        .fav-star-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid #5A6270;
+            background: #2A2E35;
+            color: #D1D5DB;
+            font-size: 17px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+
+        .fav-star-btn.active {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: #F59E0B;
+            color: #FBBF24;
+        }
+
         /* =====================================================================
            CANTINA 3D (WOODEN INTERACTIVE RACK)
            ===================================================================== */
@@ -3714,10 +3737,13 @@
                         '</div>' +
                         '<div class="h-wine-footer">' +
                             '<div class="h-price-line">Prezzo: <strong>€' + Math.round(w.prezzo) + '</strong> · Valore: <strong class="' + getValueTrend(w).cls + '">€' + Math.round(getValueTrend(w).current) + getValueTrend(w).arrow + '</strong></div>' +
+                            '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+                            '<button type="button" class="fav-star-btn' + (w.status === 'wishlist' ? ' active' : '') + '" data-action="toggle-favorite" data-id="' + escapeHtml(w.id) + '" title="' + (w.status === 'wishlist' ? 'Nei Preferiti' : 'Salva tra i Preferiti') + '">' + (w.status === 'wishlist' ? '★' : '☆') + '</button>' +
                             '<div class="qty-stepper">' +
                                 '<button type="button" data-action="qty-dec" data-id="' + escapeHtml(w.id) + '">−</button>' +
                                 '<span>' + w.quantita + '</span>' +
                                 '<button type="button" data-action="qty-inc" data-id="' + escapeHtml(w.id) + '">+</button>' +
+                            '</div>' +
                             '</div>' +
                         '</div>' +
                     '</div>';
@@ -3808,7 +3834,8 @@
                         '</div>' +
                         '<div class="h-wine-footer" style="flex-wrap:wrap; background:rgba(20,22,26,0.45); border-color:rgba(255,255,255,0.08);">' +
                             '<a href="' + reviewsUrl + '" target="_blank" rel="noopener" class="btn-secondary" style="padding:7px 11px; font-size:12px; text-decoration:none; background:rgba(255,255,255,0.08); color:#FFF; border-color:rgba(255,255,255,0.16);">🌐 Recensioni</a>' +
-                            '<div style="display:flex; gap:6px;">' +
+                            '<div style="display:flex; align-items:center; gap:6px;">' +
+                                '<button type="button" class="fav-star-btn" data-action="scanned-favorite" data-idx="' + idx + '" title="Salva tra i Preferiti">☆</button>' +
                                 '<button type="button" class="btn-primary" style="padding:7px 13px; font-size:12px;" data-action="scanned-add-to-cellar" data-idx="' + idx + '">+ In cantina</button>' +
                                 '<button type="button" class="btn-danger" style="padding:7px 10px; font-size:12px;" data-action="scanned-delete" data-idx="' + idx + '">🗑️</button>' +
                             '</div>' +
@@ -5494,6 +5521,39 @@
                             if (scannedWines[idx]) transferScannedEntryToForm(scannedWines[idx]);
                             return;
                         }
+                        if (action === 'scanned-favorite') {
+                            const idx = Number(actionEl.getAttribute('data-idx'));
+                            const s = scannedWines[idx];
+                            if (!s) return;
+                            const favId = String(Date.now()) + '_' + Math.floor(Math.random() * 1000);
+                            const favWine = normalizeWine(Object.assign({}, s, {
+                                id: favId,
+                                status: 'wishlist',
+                                quantita: 1,
+                                nome: s.name || 'Etichetta',
+                                annata: s.vintage || CURRENT_YEAR,
+                                produttore: s.producer || '',
+                                tipologia: s.type || 'Rosso',
+                                regione: s.region || '',
+                                vitigni: s.grapes || '',
+                                prezzo: s.price != null ? s.price : 0,
+                                abbinamenti: s.pairings || '',
+                                note: s.notes || s.reviewSummary || '',
+                                createdAt: Date.now(),
+                                updatedAt: Date.now()
+                            }));
+                            const photoSrc = (s.labelPhoto && isValidDataUrl(s.labelPhoto)) ? s.labelPhoto : (isValidDataUrl(s.photo) ? s.photo : '');
+                            if (photoSrc) {
+                                favWine.thumb = photoSrc;
+                                photoCache[favId] = photoSrc;
+                                idbSetPhoto(favId, photoSrc);
+                            }
+                            wines.unshift(favWine);
+                            saveWines();
+                            renderAll();
+                            showToast((s.name || 'Vino') + ' salvato nei Preferiti ★', 'success');
+                            return;
+                        }
                         if (action === 'scanned-delete') {
                             const idx = Number(actionEl.getAttribute('data-idx'));
                             scannedWines.splice(idx, 1);
@@ -5552,6 +5612,32 @@
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
                         if (action === 'open-favorites') { activeWineSubtab = 'wishlist'; saveNavState(); switchTab('vini'); return; }
+                        if (action === 'toggle-favorite') {
+                            e.stopPropagation();
+                            const w = wines.find(function (x) { return String(x.id) === String(id); });
+                            if (!w) return;
+                            if (w.status === 'wishlist') {
+                                showToast(w.nome + ' è già nei Preferiti ★', 'success');
+                                return;
+                            }
+                            const favCopy = normalizeWine(Object.assign({}, w, {
+                                id: String(Date.now()) + '_' + Math.floor(Math.random() * 1000),
+                                status: 'wishlist',
+                                quantita: Math.max(1, Number(w.quantita || 1)),
+                                createdAt: Date.now(),
+                                updatedAt: Date.now()
+                            }));
+                            const origPhoto = getWinePhoto(w);
+                            if (origPhoto) {
+                                photoCache[favCopy.id] = origPhoto;
+                                idbSetPhoto(favCopy.id, origPhoto);
+                            }
+                            wines.unshift(favCopy);
+                            saveWines();
+                            renderAll();
+                            showToast(w.nome + ' salvato nei Preferiti ★', 'success');
+                            return;
+                        }
                         if (action === 'open-quick-drink') { openQuickDrinkPicker(); return; }
                         if (action === 'quick-drink-confirm') { document.getElementById('picker-modal').classList.add('hidden'); openRemoveWineModal(id); return; }
                         if (action === 'open-detail') { if (Date.now() < suppressNextClickUntil) return; openDetailModal(id); return; }
@@ -6097,7 +6183,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.1', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.3', { scope: './' });
         }
     </script>
 </body>
