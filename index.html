@@ -2016,7 +2016,7 @@
                     </div>
                     <div class="home-kpi-box">
                         <div class="home-kpi-label">Valore totale</div>
-                        <div class="home-kpi-val caramel" id="home-kpi-value">€0</div>
+                        <div class="home-kpi-val" id="home-kpi-value" style="color:#16A34A;">€0</div>
                     </div>
                 </div>
 
@@ -2024,13 +2024,13 @@
                     <div class="home-section-title">Azioni rapide</div>
                 </div>
                 <div class="quick-grid">
-                    <button type="button" class="quick-btn" data-action="open-quick-drink">
-                        <span class="quick-icon">−</span>
-                        <span class="quick-label">Rimuovi<br>bottiglia</span>
+                    <button type="button" class="quick-btn" data-action="open-quick-drink" style="border-color:#FECACA; background:#FEF2F2;">
+                        <span class="quick-icon" style="background:#DC2626; color:#FFFFFF;">−</span>
+                        <span class="quick-label" style="color:#991B1B;">Rimuovi<br>bottiglia</span>
                     </button>
-                    <button type="button" class="quick-btn" data-action="open-add">
-                        <span class="quick-icon">+</span>
-                        <span class="quick-label">Aggiungi<br>bottiglia</span>
+                    <button type="button" class="quick-btn" data-action="open-add" style="border-color:#BBF7D0; background:#F0FDF4;">
+                        <span class="quick-icon" style="background:#16A34A; color:#FFFFFF;">+</span>
+                        <span class="quick-label" style="color:#166534;">Aggiungi<br>bottiglia</span>
                     </button>
                     <button type="button" class="quick-btn" data-action="jump-stats">
                         <span class="quick-icon soft">📊</span>
@@ -6277,7 +6277,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.20', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.21', { scope: './' });
         }
     </script>
 </body>
