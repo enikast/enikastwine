@@ -2134,9 +2134,43 @@
                         <input type="text" id="wine-pairings" class="form-input" placeholder="es. Brasato, formaggi stagionati">
                     </div>
 
-                    <div class="form-group" style="margin-bottom:0;">
+                    <div class="form-group">
                         <label class="form-label" for="wine-notes">Note di degustazione</label>
                         <textarea id="wine-notes" class="form-textarea" placeholder="Profumi, struttura, evoluzione..."></textarea>
+                    </div>
+
+                    <div class="form-section-label">📋 Scheda Tecnica (salvata in locale)</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="wine-tech-temp">Temperatura servizio</label>
+                            <input type="text" id="wine-tech-temp" class="form-input" placeholder="es. 16-18 °C">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="wine-tech-grad">Gradazione</label>
+                            <input type="text" id="wine-tech-grad" class="form-input" placeholder="es. 14% vol">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="wine-tech-decant">Decantazione</label>
+                            <input type="text" id="wine-tech-decant" class="form-input" placeholder="es. 30 min">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="wine-tech-calice">Calice consigliato</label>
+                            <input type="text" id="wine-tech-calice" class="form-input" placeholder="es. Ballon ampio">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="wine-tech-aff">Affinamento</label>
+                        <input type="text" id="wine-tech-aff" class="form-input" placeholder="es. 12 mesi in barrique, 6 mesi in bottiglia">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="wine-tech-vinif">Terroir &amp; Vinificazione</label>
+                        <input type="text" id="wine-tech-vinif" class="form-input" placeholder="es. Fermentazione in acciaio a temperatura controllata">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="wine-tech-caratt">Caratteristiche Organolettiche</label>
+                        <textarea id="wine-tech-caratt" class="form-textarea" placeholder="Colore, profumi al naso e gusto al palato..."></textarea>
                     </div>
                 </form>
             </div>
@@ -3997,6 +4031,36 @@
                 });
             }
 
+            function populateFormTechSheet(rawTs) {
+                const ts = normalizeTechSheet(rawTs) || {};
+                currentFormTechSheet = Object.keys(ts).length ? ts : null;
+                const map = {
+                    'wine-tech-aff': ts.affinamento || '',
+                    'wine-tech-temp': ts.temperatura || '',
+                    'wine-tech-grad': ts.gradazione || '',
+                    'wine-tech-decant': ts.decantazione || '',
+                    'wine-tech-calice': ts.calice || '',
+                    'wine-tech-vinif': ts.vinificazione || '',
+                    'wine-tech-caratt': ts.caratteristiche || ''
+                };
+                Object.keys(map).forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = map[id];
+                });
+            }
+
+            function readFormTechSheet() {
+                return normalizeTechSheet({
+                    affinamento: (document.getElementById('wine-tech-aff') && document.getElementById('wine-tech-aff').value) || '',
+                    temperatura: (document.getElementById('wine-tech-temp') && document.getElementById('wine-tech-temp').value) || '',
+                    gradazione: (document.getElementById('wine-tech-grad') && document.getElementById('wine-tech-grad').value) || '',
+                    decantazione: (document.getElementById('wine-tech-decant') && document.getElementById('wine-tech-decant').value) || '',
+                    calice: (document.getElementById('wine-tech-calice') && document.getElementById('wine-tech-calice').value) || '',
+                    vinificazione: (document.getElementById('wine-tech-vinif') && document.getElementById('wine-tech-vinif').value) || '',
+                    caratteristiche: (document.getElementById('wine-tech-caratt') && document.getElementById('wine-tech-caratt').value) || ''
+                });
+            }
+
             function updateFormPhotoPreview(fullUrl, thumbUrl) {
                 const img = document.getElementById('form-photo-preview');
                 const ph = document.getElementById('form-photo-placeholder');
@@ -4061,7 +4125,7 @@
                     document.getElementById('wine-pairings').value = w.abbinamenti;
                     document.getElementById('wine-notes').value = w.note;
                     updateFormPhotoPreview(getWinePhoto(w), w.thumb);
-                    currentFormTechSheet = (w.techSheet && typeof w.techSheet === 'object') ? Object.assign({}, w.techSheet) : null;
+                    populateFormTechSheet(w.techSheet);
                 } else {
                     document.getElementById('form-modal-title').textContent = 'Nuova Bottiglia';
                     document.getElementById('wine-status').value = activeTab === 'vini' ? activeWineSubtab : 'cellar';
@@ -4130,7 +4194,7 @@
                     if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                     if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                     if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
-                    currentFormTechSheet = normalizeTechSheet(d.techSheet || d.tech_sheet);
+                    populateFormTechSheet(d.techSheet || d.tech_sheet || d);
 
                     if (d.imageUrl && isValidDataUrl(d.imageUrl)) {
                         const okImg = await verifyImageLoads(d.imageUrl);
@@ -4183,7 +4247,7 @@
                     bollicine: document.getElementById('wine-bollicine').value,
                     abbinamenti: document.getElementById('wine-pairings').value,
                     note: document.getElementById('wine-notes').value,
-                    techSheet: currentFormTechSheet,
+                    techSheet: readFormTechSheet() || currentFormTechSheet,
                     thumb: thumbPhoto
                 });
 
@@ -4277,7 +4341,7 @@
                 if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                 if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                 if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
-                currentFormTechSheet = normalizeTechSheet(d.techSheet || d.tech_sheet);
+                populateFormTechSheet(d.techSheet || d.tech_sheet || d);
                 syncFormSliders();
                 document.getElementById('form-recalc-btn').classList.remove('hidden');
             }
@@ -4501,7 +4565,7 @@
                 if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                 if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                 if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
-                currentFormTechSheet = normalizeTechSheet(d.techSheet || d.tech_sheet);
+                populateFormTechSheet(d.techSheet || d.tech_sheet || d);
                 syncFormSliders();
                 document.getElementById('form-recalc-btn').classList.remove('hidden');
             }
@@ -5364,7 +5428,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.1', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.2', { scope: './' });
         }
     </script>
 </body>
