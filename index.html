@@ -1654,6 +1654,31 @@
             padding: 4px 2px 8px;
             margin-bottom: 10px;
         }
+        .profile-rec-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .profile-rec-btn {
+            background: #FFFFFF;
+            border: 1px solid var(--caramel-border);
+            color: var(--caramel-dark);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .profile-rec-btn.saved {
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+            cursor: default;
+        }
 
 
         .chef-pantry-box {
@@ -5942,6 +5967,7 @@
             let profileSommelierMode = 'acquisto';
             let profileSommelierHistory = [];
             let lastTasteAnalysisSummary = '';
+            let lastProfileRecommendedWines = [];
 
             function getProfileModeMeta(mode) {
                 if (mode === 'formale') {
@@ -5951,9 +5977,9 @@
                         chips: [
                             "Valutiamo l'architettura enologica della mia cantina",
                             "Quali lacune territoriali rileva nel mio assortimento?",
-                            'Prospettive evolutive dei miei rossi da invecchiamento'
+                            "Prospettive evolutive dei miei rossi da invecchiamento"
                         ],
-                        greeting: 'Buongiorno. Possiamo condurre un esame formale della sua cantina e del suo profilo gustativo, con valutazioni tecniche su denominazioni, affinamenti e prospettive d\'acquisto.'
+                        greeting: "Buongiorno. Possiamo condurre un esame formale della sua cantina e del suo profilo gustativo, con valutazioni tecniche su denominazioni, affinamenti e prospettive d'acquisto."
                     };
                 }
                 if (mode === 'info') {
@@ -5961,23 +5987,53 @@
                         label: 'Info cantina & gusto',
                         placeholder: 'Chiedi informazioni su giacenze, apici o equilibrio...',
                         chips: [
-                            'Come si è formato il mio profilo di gusto?',
-                            'Quali bottiglie dovrei bere prima?',
-                            'Quanta percentuale ho tra rossi, bianchi e bollicine?'
+                            "Come si è formato il mio profilo di gusto?",
+                            "Quali bottiglie dovrei bere prima?",
+                            "Quanta percentuale ho tra rossi, bianchi e bollicine?"
                         ],
-                        greeting: 'Sono a disposizione per chiarire qualsiasi dettaglio su giacenze, finestre di maturazione e coerenza tra il tuo gusto e la cantina.'
+                        greeting: "Sono a disposizione per chiarire qualsiasi dettaglio su giacenze, finestre di maturazione e coerenza tra il tuo gusto e la cantina."
                     };
                 }
                 return {
                     label: 'Consigli acquisto',
-                    placeholder: 'Chiedi che bottiglie comprare, budget o etichette...',
+                    placeholder: 'Chiedi che bottiglie comprare o comanda di salvarle nei Preferiti...',
                     chips: [
-                        'Cosa mi consigli di comprare ora per completare la cantina?',
-                        '3 bottiglie da acquistare sotto i 50€ in linea col mio gusto',
-                        'Quali etichette bilanciano le mie giacenze attuali?'
+                        "Cosa mi consigli di comprare ora per completare la cantina?",
+                        "3 bottiglie da acquistare sotto i 50€ in linea col mio gusto",
+                        "Quali etichette bilanciano le mie giacenze attuali?"
                     ],
-                    greeting: "Possiamo proseguire dall'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini acquistare per valorizzare cantina e gusto."
+                    greeting: "Possiamo proseguire dall'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini acquistare. Se ti piace un vino proposto, dimmi pure di salvarlo nei Preferiti!"
                 };
+            }
+
+            function saveRecommendedWineToFavorites(rawWine) {
+                if (!rawWine || !rawWine.name) return { added: false, reason: 'invalid' };
+                const candidate = normalizeWine({
+                    id: String(Date.now()) + '_' + Math.floor(Math.random() * 10000),
+                    status: 'wishlist',
+                    quantita: 0,
+                    noStockBadge: true,
+                    nome: rawWine.name,
+                    produttore: rawWine.producer || '',
+                    annata: rawWine.vintage || (CURRENT_YEAR - 2),
+                    tipologia: rawWine.type || 'Rosso',
+                    regione: rawWine.region || '',
+                    vitigni: rawWine.grapes || '',
+                    prezzo: rawWine.price != null ? rawWine.price : 0,
+                    abbinamenti: rawWine.pairings || '',
+                    note: rawWine.notes || 'Consigliato dal Sommelier AI',
+                    createdAt: Date.now(),
+                    updatedAt: Date.now()
+                });
+                const favKey = buildFavoriteKey(candidate);
+                const exists = wines.some(function (item) {
+                    return item.status === 'wishlist' && buildFavoriteKey(item) === favKey;
+                });
+                if (exists) return { added: false, reason: 'duplicate', wine: candidate };
+                wines.unshift(candidate);
+                saveWines();
+                renderAll();
+                return { added: true, wine: candidate };
             }
 
             function renderProfileSommelierChips() {
@@ -5989,12 +6045,45 @@
                 }).join('');
             }
 
-            function appendProfileSommelierBubble(role, text, metaText) {
+            function appendProfileSommelierBubble(role, text, metaText, recWines, savedNames) {
                 const log = document.getElementById('profile-sommelier-log');
                 if (!log) return;
                 const div = document.createElement('div');
                 div.className = 'chat-bubble ' + role;
                 div.textContent = text;
+
+                if (Array.isArray(savedNames) && savedNames.length > 0) {
+                    const badge = document.createElement('div');
+                    badge.className = 'gemini-feedback success';
+                    badge.style.cssText = 'margin-top:8px; padding:7px 10px; font-size:12px;';
+                    badge.textContent = '⭐ Salvato nei Preferiti: ' + savedNames.join(', ');
+                    div.appendChild(badge);
+                }
+
+                if (Array.isArray(recWines) && recWines.length > 0) {
+                    const actWrap = document.createElement('div');
+                    actWrap.className = 'profile-rec-actions';
+                    recWines.forEach(function (rw, idx) {
+                        if (!rw || !rw.name) return;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'profile-rec-btn';
+                        btn.setAttribute('data-action', 'profile-save-rec');
+                        btn.setAttribute('data-rec-idx', String(idx));
+                        btn.textContent = '⭐ Salva ' + rw.name;
+                        actWrap.appendChild(btn);
+                    });
+                    if (recWines.length > 1) {
+                        const allBtn = document.createElement('button');
+                        allBtn.type = 'button';
+                        allBtn.className = 'profile-rec-btn';
+                        allBtn.setAttribute('data-action', 'profile-save-all-recs');
+                        allBtn.textContent = '⭐ Salva tutti nei Preferiti';
+                        actWrap.appendChild(allBtn);
+                    }
+                    div.appendChild(actWrap);
+                }
+
                 if (metaText) {
                     const m = document.createElement('div');
                     m.className = 'chat-bubble ai-meta';
@@ -6018,6 +6107,7 @@
                 if (!log) return;
                 if (resetLog || profileSommelierHistory.length === 0) {
                     profileSommelierHistory = [{ role: 'ai', text: meta.greeting, meta: meta.label }];
+                    lastProfileRecommendedWines = [];
                     log.innerHTML = '';
                     appendProfileSommelierBubble('ai', meta.greeting, meta.label);
                 }
@@ -6045,20 +6135,30 @@
                     return (m.role === 'user' ? 'Utente' : 'Sommelier') + ': ' + m.text;
                 }).join('\n');
 
+                const lastRecsTxt = lastProfileRecommendedWines.length > 0
+                    ? JSON.stringify(lastProfileRecommendedWines)
+                    : '[]';
+
                 const modeInstructions = profileSommelierMode === 'formale'
                     ? 'Registro: formale, autorevole e rigoroso da Sommelier AIS/Master of Wine (usa il "Lei", lessico tecnico preciso, zero colloquialismi).'
                     : (profileSommelierMode === 'info'
                         ? 'Registro: chiaro, informativo e sintetico, con riferimenti precisi a cantina, preferiti e recensioni.'
                         : "Registro: consulenziale e pratico, focalizzato su consigli d'acquisto concreti (produttori, denominazioni, fasce di prezzo e coerenza col gusto).");
 
-                return 'Sei un Sommelier AIS esperto. ' + modeInstructions + '\n' +
+                return 'Sei un Sommelier AIS esperto integrato in EnikastWine. ' + modeInstructions + '\n' +
                     'PROFILO GUSTO (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.\n' +
                     (lastTasteAnalysisSummary ? 'ULTIMA ANALISI CANTINA/GUSTO: ' + lastTasteAnalysisSummary + '\n' : '') +
                     'CANTINA (' + cellar.length + ' etichette, ' + totalBottles + ' bottiglie):\n' + (cellarTxt || '(Vuota)') + '\n' +
                     'PREFERITI (' + favorites.length + '):\n' + (favTxt || '(Nessuno)') + '\n' +
                     'STAPPATI VALUTATI (' + rated.length + '):\n' + (ratedTxt || '(Nessuno)') + '\n' +
+                    'VINI PROPOSTI NEL TURNO PRECEDENTE (JSON): ' + lastRecsTxt + '\n' +
                     'DIALOGO PRECEDENTE:\n' + (recentHistory || '(Inizio)') + '\n' +
-                    'DOMANDA ATTUALE: "' + userQuestion + '"\nRispondi in italiano senza markdown complesso.';
+                    'DOMANDA ATTUALE: "' + userQuestion + '"\n\n' +
+                    'ISTRUZIONI OPERATIVE:\n' +
+                    '1. Rispondi ESCLUSIVAMENTE con JSON valido: {"reply":"testo risposta in italiano senza markdown complesso","recommendedWines":[...],"saveToFavorites":[...]}.\n' +
+                    '2. Quando consigli uno o più vini specifici da acquistare, inseriscili in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings).\n' +
+                    '3. SOLO se l\'utente nella DOMANDA ATTUALE chiede o conferma esplicitamente di salvare/aggiungere uno o più vini nei Preferiti (es. "salvali", "sì aggiungili", "salva il primo", "aggiungi ai preferiti"), inserisci quei vini completi in "saveToFavorites" e conferma in "reply" che li hai salvati nei Preferiti.\n' +
+                    '4. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
             }
 
             async function sendProfileSommelierMessage(customText) {
@@ -6074,10 +6174,32 @@
                 if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
                 try {
                     const prompt = buildProfileContextPrompt(q);
-                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: true });
+                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: false });
+                    const data = (res && res.data && typeof res.data === 'object') ? res.data : {};
+                    const replyText = String(data.reply || 'Ecco il mio consiglio.').trim();
+                    const recWines = Array.isArray(data.recommendedWines) ? data.recommendedWines.filter(function (x) { return x && x.name; }) : [];
+                    const toSave = Array.isArray(data.saveToFavorites) ? data.saveToFavorites.filter(function (x) { return x && x.name; }) : [];
+
+                    if (recWines.length > 0) {
+                        lastProfileRecommendedWines = recWines;
+                    }
+
+                    const savedNames = [];
+                    if (toSave.length > 0) {
+                        toSave.forEach(function (item) {
+                            const r = saveRecommendedWineToFavorites(item);
+                            if (r.added) savedNames.push(r.wine.nome);
+                            else if (r.reason === 'duplicate' && r.wine) savedNames.push(r.wine.nome + ' (già presente)');
+                        });
+                        if (savedNames.length > 0) {
+                            showToast('⭐ Salvati nei Preferiti (' + savedNames.length + ')', 'success');
+                        }
+                    }
+
                     const meta = getProfileModeMeta(profileSommelierMode).label + ' · ' + (MODEL_LABELS[res.usedModel] || res.usedModel);
-                    appendProfileSommelierBubble('ai', res.data, meta);
-                    profileSommelierHistory.push({ role: 'ai', text: res.data, meta: meta });
+                    const showButtons = toSave.length === 0 ? recWines : [];
+                    appendProfileSommelierBubble('ai', replyText, meta, showButtons, savedNames);
+                    profileSommelierHistory.push({ role: 'ai', text: replyText, meta: meta });
                 } catch (err) {
                     const msg = err.message === 'NO_API_KEY'
                         ? 'Chiave API Gemini mancante: inseriscila dalle Impostazioni.'
@@ -6098,6 +6220,30 @@
                 const pChip = e.target.closest('[data-action="profile-sommelier-chip"]');
                 if (pChip) {
                     sendProfileSommelierMessage(pChip.getAttribute('data-q'));
+                    return;
+                }
+                const saveRecBtn = e.target.closest('[data-action="profile-save-rec"]');
+                if (saveRecBtn && !saveRecBtn.classList.contains('saved')) {
+                    const idx = Number(saveRecBtn.getAttribute('data-rec-idx'));
+                    const item = lastProfileRecommendedWines[idx];
+                    if (item) {
+                        const r = saveRecommendedWineToFavorites(item);
+                        saveRecBtn.classList.add('saved');
+                        saveRecBtn.textContent = r.added ? ('✓ Salvato: ' + r.wine.nome) : ('✓ Già nei Preferiti');
+                        showToast(r.added ? (r.wine.nome + ' salvato nei Preferiti ★') : 'Già presente nei Preferiti', 'success');
+                    }
+                    return;
+                }
+                const saveAllBtn = e.target.closest('[data-action="profile-save-all-recs"]');
+                if (saveAllBtn && !saveAllBtn.classList.contains('saved')) {
+                    let count = 0;
+                    lastProfileRecommendedWines.forEach(function (item) {
+                        const r = saveRecommendedWineToFavorites(item);
+                        if (r.added) count++;
+                    });
+                    saveAllBtn.classList.add('saved');
+                    saveAllBtn.textContent = count > 0 ? ('✓ Salvati ' + count + ' nei Preferiti') : '✓ Già nei Preferiti';
+                    showToast(count > 0 ? ('Salvati ' + count + ' vini nei Preferiti ★') : 'Tutti i vini erano già nei Preferiti', 'success');
                 }
             });
 
@@ -6107,6 +6253,7 @@
             });
             safeOn('profile-sommelier-reset-btn', 'click', function () {
                 profileSommelierHistory = [];
+                lastProfileRecommendedWines = [];
                 syncProfileSommelierUI(true);
             });
 
@@ -6568,7 +6715,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.27', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.28', { scope: './' });
         }
     </script>
 </body>
