@@ -2899,6 +2899,21 @@
                 return '#E5E7EB';
             }
 
+            function getWineNameColor(type, onLightBg) {
+                if (onLightBg) {
+                    if (type === 'Rosso') return '#9E2A2B';
+                    if (type === 'Bianco') return '#9A7B1C';
+                    if (type === 'Bollicine') return '#B08A1E';
+                    if (type === 'Rosato') return '#BE4B6A';
+                    return '#141416';
+                }
+                if (type === 'Rosso') return '#F87171';
+                if (type === 'Bianco') return '#FDE68A';
+                if (type === 'Bollicine') return '#FCD34D';
+                if (type === 'Rosato') return '#F9A8D4';
+                return '#FFFFFF';
+            }
+
             function showToast(msg, type) {
                 const el = document.getElementById('toast');
                 if (!el) return;
@@ -3531,12 +3546,11 @@
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
                         '<div class="v-bottle-stage">' +
-                            '<div class="v-bottle-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
-                            '<div class="v-bottle-media">' + mediaHtml + '</div>' +
+                            '                            '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
                         '<div class="v-card-meta">' +
                             '<div class="v-card-prod">' + escapeHtml(w.produttore || w.tipologia) + '</div>' +
-                            '<div class="v-card-name">' + escapeHtml(w.nome) + '</div>' +
+                            '<div class="v-card-name" style="color:' + getWineNameColor(w.tipologia, false) + ';">' + escapeHtml(w.nome) + '</div>' +
                             '<div class="v-card-region">' + escapeHtml(w.regione || w.vitigni || 'Italia') + '</div>' +
                             '<span class="phase-pill ' + mat.cls + '">Fase: ' + mat.label + '</span>' +
                         '</div>' +
@@ -3650,15 +3664,14 @@
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
                             '<div class="h-thumb-box"' + (w.status === 'history' ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;"' : '') + '>' +
-                                '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
-                                '<span class="overlay-badge left">' + w.annata + '</span>' +
+                                                                '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 '<span class="overlay-badge right">x' + w.quantita + '</span>' +
                                 thumbInner +
                             '</div>' +
                             '<div class="h-wine-body">' +
                                 '<div>' +
                                     '<div class="h-wine-prod">' + escapeHtml(w.produttore || w.tipologia) + '</div>' +
-                                    '<div class="h-wine-name">' + escapeHtml(w.nome) + '</div>' +
+                                    '<div class="h-wine-name" style="color:' + getWineNameColor(w.tipologia, false) + ';">' + escapeHtml(w.nome) + '</div>' +
                                     '<div class="h-wine-region">' + escapeHtml(w.regione || w.vitigni || 'Italia') + '</div>' +
                                 '</div>' +
                                 '<div class="h-wine-bottom-meta">' +
@@ -3744,15 +3757,14 @@
                     return '<div class="h-wine-card" style="cursor:default; background:linear-gradient(160deg, #252930 0%, #2D262B 100%); border-color:rgba(197,136,85,0.28);">' +
                         '<div class="h-wine-main">' +
                             '<div class="h-thumb-box">' +
-                                '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(s.type || 'Rosso') + ';"></div>' +
-                                '<span class="overlay-badge left">' + escapeHtml(s.vintage || '—') + '</span>' +
+                                                                '<span class="overlay-badge left">' + escapeHtml(s.vintage || '—') + '</span>' +
                                 '<span class="overlay-badge right" style="background:rgba(114,47,55,0.92); color:#FDE68A;">' + escapeHtml(scoreText) + '</span>' +
                                 media +
                             '</div>' +
                             '<div class="h-wine-body">' +
                                 '<div>' +
                                     '<div class="h-wine-prod">' + escapeHtml(s.producer || s.type || 'Vino scansionato') + '</div>' +
-                                    '<div class="h-wine-name">' + escapeHtml(s.name || 'Etichetta') + '</div>' +
+                                    '<div class="h-wine-name" style="color:' + getWineNameColor(s.type || 'Rosso', false) + ';">' + escapeHtml(s.name || 'Etichetta') + '</div>' +
                                     '<div class="h-wine-region">' + escapeHtml([s.region, s.grapes].filter(Boolean).join(' · ') || '—') + '</div>' +
                                 '</div>' +
                                 '<div style="font-size:12px; color:#E5E7EB; line-height:1.45; margin-top:4px;">' +
@@ -4083,8 +4095,7 @@
 
                 let html =
                     '<div class="detail-hero-box' + (hasPhoto ? ' zoomable' : '') + '"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
-                        '<div class="detail-hero-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
-                        '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
+                                                '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
                         '<span class="overlay-badge right" style="font-size:15px;">x' + w.quantita + '</span>' +
                         (hasPhoto ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '"><span class="detail-hero-hint">🔍 Tocca per ingrandire</span>' : buildBottleSilhouetteSvg(w.tipologia, 210)) +
                     '</div>' +
@@ -4096,7 +4107,7 @@
                         (hasPhoto ? '<button type="button" id="detail-remove-photo" class="btn-danger">✕</button>' : '') +
                     '</div>' +
                     '<div style="margin-bottom:14px;">' +
-                        '<div style="font-size:23px; font-weight:800; line-height:1.2;">' + escapeHtml(w.nome) + '</div>' +
+                        '<div style="font-size:23px; font-weight:800; line-height:1.2; color:' + getWineNameColor(w.tipologia, true) + ';">' + escapeHtml(w.nome) + '</div>' +
                         '<div style="font-size:15px; color:var(--text-secondary); margin:4px 0 10px;">' + escapeHtml([w.produttore, w.regione].filter(Boolean).join(' · ') || w.tipologia) + '</div>' +
                         '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
                             '<span class="phase-pill ' + mat.cls + '">Fase: ' + mat.label + '</span>' +
@@ -5926,7 +5937,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.9', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.0', { scope: './' });
         }
     </script>
 </body>
