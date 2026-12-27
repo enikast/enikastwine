@@ -2040,8 +2040,8 @@
                     <div class="gemini-box">
                         <label class="form-label" for="form-model-select">Modello Gemini AI</label>
                         <select id="form-model-select" class="form-select" style="margin-bottom:10px;">
-                            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Consigliato - Veloce)</option>
-                            <option value="gemini-3.8-flash">Gemini 3.8 Flash (Bilanciato)</option>
+                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Consigliato - Veloce)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Bilanciato)</option>
                             <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
                         </select>
                         <button type="button" id="gemini-btn" class="btn-primary" style="width:100%;">✨ Ricava dati con Gemini</button>
@@ -2204,11 +2204,15 @@
                     <div class="form-group">
                         <label class="form-label" for="settings-model">Modello Gemini Predefinito</label>
                         <select id="settings-model" class="form-select">
-                            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Consigliato - Veloce)</option>
-                            <option value="gemini-3.8-flash">Gemini 3.8 Flash (Bilanciato)</option>
+                            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Consigliato - Veloce)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Bilanciato)</option>
                             <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
                         </select>
                     </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                        <button type="button" id="verify-models-btn" class="btn-secondary" style="flex:1;">🔄 Verifica modelli disponibili</button>
+                    </div>
+                    <div id="verify-models-feedback" class="gemini-feedback hidden" style="margin-bottom:10px;"></div>
                     <button type="button" id="save-settings-btn" class="btn-primary" style="width:100%;">Salva Impostazioni</button>
                 </div>
 
@@ -2477,8 +2481,8 @@
                 <div class="form-group" style="margin-bottom:10px;">
                     <label class="form-label" for="sommelier-model-select" style="font-size:12px;">Modello Gemini AI</label>
                     <select id="sommelier-model-select" class="form-select" style="padding:8px 10px; font-size:13.5px;">
-                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Consigliato - Veloce)</option>
-                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Bilanciato)</option>
+                        <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Consigliato - Veloce)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Bilanciato)</option>
                         <option value="gemini-2.5-pro">Gemini 2.5 Pro (Massima precisione)</option>
                     </select>
                 </div>
@@ -2524,11 +2528,12 @@
             const KEY_SCANNED = 'enikastwine_scanned_v1';
             const KEY_USERNAME = 'enikastwine_user_name_v1';
 
-            const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-            const VALID_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-pro'];
-            const MODEL_LABELS = {
-                'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite',
-                'gemini-3.8-flash': 'Gemini 3.8 Flash',
+            const KEY_MODELS_CACHE = 'enikastwine_available_models_v1';
+            let DEFAULT_MODEL = 'gemini-2.5-flash-lite';
+            let VALID_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+            let MODEL_LABELS = {
+                'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite',
+                'gemini-2.5-flash': 'Gemini 2.5 Flash',
                 'gemini-2.5-pro': 'Gemini 2.5 Pro'
             };
 
@@ -2591,7 +2596,6 @@
             let currentFormThumb = '';
             let currentFormTechSheet = null;
             let lastCalculatedVintage = null;
-                currentFormTechSheet = null;
             let currentDetailId = null;
             let inlineEditMode = false;
             let toastTimer = null;
@@ -2676,6 +2680,21 @@
                 document.getElementById('confirm-modal').classList.add('hidden');
             }
 
+            function normalizeTechSheet(raw) {
+                if (!raw || typeof raw !== 'object') return null;
+                const ts = {
+                    affinamento: String(raw.affinamento || raw.aging || '').trim(),
+                    temperatura: String(raw.temperatura || raw.temperature || '').trim(),
+                    gradazione: String(raw.gradazione || raw.alcohol || '').trim(),
+                    decantazione: String(raw.decantazione || raw.decanting || '').trim(),
+                    calice: String(raw.calice || raw.glass || '').trim(),
+                    vinificazione: String(raw.vinificazione || raw.vinification || '').trim(),
+                    caratteristiche: String(raw.caratteristiche || raw.characteristics || '').trim()
+                };
+                const hasAny = Object.keys(ts).some(function (k) { return ts[k].length > 0; });
+                return hasAny ? ts : null;
+            }
+
             function normalizeWine(raw) {
                 const w = raw || {};
                 const p = w.profile || {};
@@ -2716,7 +2735,7 @@
                     bollicine: clamp(w.bollicine != null ? w.bollicine : p.bubbles, 0, 100, tipologia === 'Bollicine' ? 85 : 0),
                     abbinamenti: String(w.abbinamenti || w.pairings || '').trim(),
                     note: String(w.note || w.notes || '').trim(),
-                    techSheet: (w.techSheet && typeof w.techSheet === 'object') ? w.techSheet : null,
+                    techSheet: normalizeTechSheet(w.techSheet),
                     valore_attuale: (w.valore_attuale != null && w.valore_attuale !== '' && !isNaN(Number(w.valore_attuale))) ? Number(w.valore_attuale) : null,
                     valore_precedente: (w.valore_precedente != null && w.valore_precedente !== '' && !isNaN(Number(w.valore_precedente))) ? Number(w.valore_precedente) : null,
                     thumb: (typeof w.thumb === 'string' && w.thumb.startsWith('data:image/') && w.thumb.length > 200) ? w.thumb : '',
@@ -2777,6 +2796,37 @@
                     if (!m || VALID_MODELS.indexOf(m) === -1) { m = DEFAULT_MODEL; localStorage.setItem(KEY_MODEL, m); }
                     return m;
                 } catch (e) { return DEFAULT_MODEL; }
+            }
+
+            function refreshModelSelects() {
+                const current = getSelectedModel();
+                ['settings-model', 'form-model-select', 'sommelier-model-select', 'detail-tech-model', 'food-gemini-model'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.innerHTML = VALID_MODELS.map(function (m) {
+                        const label = MODEL_LABELS[m] || m;
+                        return '<option value="' + escapeHtml(m) + '"' + (m === current ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+                    }).join('');
+                    el.value = current;
+                });
+            }
+
+            function applyDiscoveredModels(list) {
+                if (!Array.isArray(list) || list.length === 0) return;
+                VALID_MODELS = list.map(function (item) { return item.id; });
+                MODEL_LABELS = {};
+                list.forEach(function (item) { MODEL_LABELS[item.id] = item.label || item.id; });
+                DEFAULT_MODEL = VALID_MODELS[0];
+                refreshModelSelects();
+            }
+
+            function loadCachedModels() {
+                try {
+                    const raw = localStorage.getItem(KEY_MODELS_CACHE);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) applyDiscoveredModels(parsed);
+                } catch (e) {}
             }
 
             function setSelectedModel(model) {
@@ -3983,6 +4033,7 @@
                 updateFormPhotoPreview('', '');
                 setSelectedModel(getSelectedModel());
                 lastCalculatedVintage = null;
+                currentFormTechSheet = null;
 
                 if (editingWineId) {
                     const w = wines.find(function (x) { return String(x.id) === editingWineId; });
@@ -4053,7 +4104,7 @@
                         : 'Leggi l\'annata dall\'etichetta (o usa ' + CURRENT_YEAR + ' se assente).';
                     const prompt = 'Sei un sommelier esperto. Analizza ' + (!recalcOnly && isValidDataUrl(currentFormPhoto) ? 'questa etichetta di vino ' : '') +
                         (nome ? '(nome: "' + nome + '", produttore: "' + producer + '") ' : '') + vintageRule +
-                        ' Compila anche la scheda tecnica completa in "techSheet". Se conosci un URL diretto pubblico di una foto packshot pulita su sfondo bianco della bottiglia inseriscilo in "imageUrl" (altrimenti lascia stringa vuota ""). Rispondi SOLO con JSON valido in italiano: {"name":"","producer":"","vintage":' + (hasUserVintage ? userVintage : CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","imageUrl":"","techSheet":{"affinamento":"botti/acciaio e mesi","temperatura":"es. 16-18 °C","gradazione":"es. 14% vol","decantazione":"es. 1 ora prima","calice":"es. Ballon ampio","vinificazione":"terroir e fermentazione","caratteristiche":"colore, naso e palato"},"profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
+                        ' Compila SEMPRE anche tutti i campi di "techSheet" in modo sintetico. Rispondi SOLO con JSON valido in italiano: {"name":"","producer":"","vintage":' + (hasUserVintage ? userVintage : CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","techSheet":{"affinamento":"botti/acciaio e mesi","temperatura":"es. 16-18 °C","gradazione":"es. 14% vol","decantazione":"es. 30 min","calice":"es. Ballon","vinificazione":"terroir e fermentazione","caratteristiche":"colore, naso e palato"},"profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
 
                     const res = await fetchGeminiWithFallback({
                         model: model, prompt: prompt, photoDataUrl: recalcOnly ? '' : currentFormPhoto,
@@ -4079,7 +4130,7 @@
                     if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                     if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                     if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
-                    if (d.techSheet && typeof d.techSheet === 'object') currentFormTechSheet = d.techSheet;
+                    currentFormTechSheet = normalizeTechSheet(d.techSheet || d.tech_sheet);
 
                     if (d.imageUrl && isValidDataUrl(d.imageUrl)) {
                         const okImg = await verifyImageLoads(d.imageUrl);
@@ -4226,7 +4277,7 @@
                 if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                 if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                 if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
-                if (d.techSheet && typeof d.techSheet === 'object') currentFormTechSheet = d.techSheet;
+                currentFormTechSheet = normalizeTechSheet(d.techSheet || d.tech_sheet);
                 syncFormSliders();
                 document.getElementById('form-recalc-btn').classList.remove('hidden');
             }
@@ -4450,7 +4501,7 @@
                 if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                 if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                 if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
-                if (d.techSheet && typeof d.techSheet === 'object') currentFormTechSheet = d.techSheet;
+                currentFormTechSheet = normalizeTechSheet(d.techSheet || d.tech_sheet);
                 syncFormSliders();
                 document.getElementById('form-recalc-btn').classList.remove('hidden');
             }
@@ -5125,6 +5176,77 @@
                 inp.type = inp.type === 'password' ? 'text' : 'password';
             });
 
+            safeOn('verify-models-btn', 'click', async function () {
+                const btn = document.getElementById('verify-models-btn');
+                const fb = document.getElementById('verify-models-feedback');
+                const key = ((document.getElementById('settings-api-key') && document.getElementById('settings-api-key').value) || localStorage.getItem(KEY_API) || '').trim();
+                if (!key) {
+                    fb.className = 'gemini-feedback error';
+                    fb.textContent = 'Inserisci prima la tua chiave API Gemini nel campo qui sopra.';
+                    fb.classList.remove('hidden');
+                    return;
+                }
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner dark"></span> Verifica in corso...';
+                fb.classList.add('hidden');
+                try {
+                    const url = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key);
+                    const res = await fetch(url);
+                    const json = await res.json();
+                    if (!res.ok) {
+                        throw new Error((json.error && json.error.message) || ('Errore HTTP ' + res.status));
+                    }
+                    const models = (json.models || []).filter(function (m) {
+                        const name = String(m.name || '').replace(/^models\//, '');
+                        const methods = m.supportedGenerationMethods || [];
+                        return methods.indexOf('generateContent') !== -1 &&
+                            /^gemini-/i.test(name) &&
+                            !/embedding|aqa|imagen|veo|tts|audio|live|robotics|computer-use/i.test(name);
+                    }).map(function (m) {
+                        const id = String(m.name || '').replace(/^models\//, '');
+                        const display = String(m.displayName || id).trim();
+                        return { id: id, label: display + ' (' + id + ')' };
+                    });
+
+                    // Sort: flash-lite first, then flash, then pro, newest version first
+                    models.sort(function (a, b) {
+                        const score = function (id) {
+                            let s = 0;
+                            if (/flash-lite/i.test(id)) s += 30;
+                            else if (/flash/i.test(id)) s += 20;
+                            else if (/pro/i.test(id)) s += 10;
+                            if (/preview|exp/i.test(id)) s -= 2;
+                            return s;
+                        };
+                        const diff = score(b.id) - score(a.id);
+                        if (diff !== 0) return diff;
+                        return b.id.localeCompare(a.id);
+                    });
+
+                    if (models.length === 0) {
+                        throw new Error('Nessun modello Gemini compatibile trovato su questa chiave.');
+                    }
+
+                    try { localStorage.setItem(KEY_API, key); } catch (e) {}
+                    try { localStorage.setItem(KEY_MODELS_CACHE, JSON.stringify(models)); } catch (e) {}
+                    applyDiscoveredModels(models);
+                    setSelectedModel(models[0].id);
+                    syncSettingsUI();
+
+                    fb.className = 'gemini-feedback success';
+                    fb.textContent = '✓ Trovati ' + models.length + ' modelli attivi! Impostato: ' + models[0].id;
+                    fb.classList.remove('hidden');
+                    showToast('Modelli aggiornati (' + models.length + ') ✓', 'success');
+                } catch (err) {
+                    fb.className = 'gemini-feedback error';
+                    fb.textContent = 'Errore verifica modelli: ' + err.message;
+                    fb.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = '🔄 Verifica modelli disponibili';
+                }
+            });
+
             safeOn('save-settings-btn', 'click', function () {
                 const userNameVal = (document.getElementById('settings-user-name') && document.getElementById('settings-user-name').value) || '';
                 setUserName(userNameVal);
@@ -5227,6 +5349,7 @@
                 if (Array.isArray(rawScanned)) scannedWines = rawScanned;
             } catch (e) { scannedWines = []; }
 
+            loadCachedModels();
             syncUserNameUI();
             syncTasteUI();
             syncSettingsUI();
@@ -5241,7 +5364,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.9', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.1', { scope: './' });
         }
     </script>
 </body>
