@@ -2842,17 +2842,7 @@
     <div id="toast" class="toast hidden"></div>
 
     <script>
-        window.addEventListener('error', function (ev) {
-                var box = document.getElementById('boot-error-banner');
-                if (!box) {
-                    box = document.createElement('div');
-                    box.id = 'boot-error-banner';
-                    box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
-                    document.body.appendChild(box);
-                }
-                box.innerHTML = '<strong>Errore JS (v8.26):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')';
-            });
-            document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function () {
             'use strict';
 
             function safeOn(id, evt, fn) {
@@ -5950,10 +5940,10 @@
                         placeholder: 'Poni un quesito formale su denominazioni, annate o servizio...',
                         chips: [
                             'Valutiamo l'architettura enologica della mia cantina',
-                            "Quali lacune territoriali rileva nel mio assortimento?",
+                            'Quali lacune territoriali rileva nel mio assortimento?',
                             'Prospettive evolutive dei miei rossi da invecchiamento'
                         ],
-                        greeting: 'Buongiorno. Possiamo condurre un esame formale della sua cantina e del suo profilo gustativo, con valutazioni tecniche su denominazioni, affinamenti e prospettive d\'acquisto.'
+                        greeting: 'Buongiorno. Possiamo condurre un esame formale della sua cantina e del suo profilo gustativo, con valutazioni tecniche su denominazioni, affinamenti e prospettive d'acquisto.'
                     };
                 }
                 if (mode === 'info') {
@@ -5976,7 +5966,7 @@
                         '3 bottiglie da acquistare sotto i 50€ in linea col mio gusto',
                         'Quali etichette bilanciano le mie giacenze attuali?'
                     ],
-                    greeting: "Possiamo proseguire dall'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini acquistare per valorizzare cantina e gusto."
+                    greeting: 'Possiamo proseguire dall'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini acquistare per valorizzare cantina e gusto.'
                 };
             }
 
@@ -6049,7 +6039,7 @@
                     ? 'Registro: formale, autorevole e rigoroso da Sommelier AIS/Master of Wine (usa il "Lei", lessico tecnico preciso, zero colloquialismi).'
                     : (profileSommelierMode === 'info'
                         ? 'Registro: chiaro, informativo e sintetico, con riferimenti precisi a cantina, preferiti e recensioni.'
-                        : "Registro: consulenziale e pratico, focalizzato su consigli d'acquisto concreti (produttori, denominazioni, fasce di prezzo e coerenza col gusto).");
+                        : 'Registro: consulenziale e pratico, focalizzato su consigli d'acquisto concreti (produttori, denominazioni, fasce di prezzo e coerenza col gusto).');
 
                 return 'Sei un Sommelier AIS esperto. ' + modeInstructions + '\n' +
                     'PROFILO GUSTO (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.\n' +
@@ -6568,7 +6558,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.26', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.24', { scope: './' });
         }
     </script>
 </body>
