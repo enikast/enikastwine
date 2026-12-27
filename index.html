@@ -2024,9 +2024,9 @@
                     <div class="home-section-title">Azioni rapide</div>
                 </div>
                 <div class="quick-grid">
-                    <button type="button" class="quick-btn" data-action="open-taste">
-                        <span class="quick-icon">❤️</span>
-                        <span class="quick-label">Il mio<br>Gusto</span>
+                    <button type="button" class="quick-btn" data-action="open-quick-drink">
+                        <span class="quick-icon">−</span>
+                        <span class="quick-label">Rimuovi<br>bottiglia</span>
                     </button>
                     <button type="button" class="quick-btn" data-action="open-add">
                         <span class="quick-icon">+</span>
@@ -2041,13 +2041,7 @@
                         <span class="quick-label">Scansionati</span>
                     </button>
                 </div>
-                <button type="button" class="quick-btn" data-action="open-settings" style="width:100%; margin-top:10px; background:linear-gradient(135deg, #23272F 0%, #3A2228 100%); border-color:#4B525C; color:#FFFFFF; padding:15px 16px;">
-                    <span class="quick-icon" style="background:rgba(197,136,85,0.22); color:#F2C89B; border:1px solid rgba(197,136,85,0.45);">⚙️</span>
-                    <span style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0;">
-                        <span class="quick-label" style="color:#FFFFFF; font-size:14.5px;">Impostazioni &amp; Gemini AI</span>
-                        <span style="font-size:12px; color:#D1D5DB; font-weight:500;">Chiave API, modelli, backup JSON e privacy</span>
-                    </span>
-                </button>
+
 
                 <div class="home-section-head">
                     <div class="home-section-title">Vini pronti da bere <span class="check-circle">✓</span></div>
@@ -2150,7 +2144,7 @@
          BOTTOM NAVIGATION (5 TABS)
          =================================================================== -->
     <nav class="bottom-nav" style="overflow:visible;">
-        <div class="bottom-nav-inner" style="grid-template-columns: repeat(6, 1fr); position:relative; align-items:end;">
+        <div class="bottom-nav-inner" style="grid-template-columns: repeat(5, 1fr); position:relative; align-items:end;">
             <button type="button" class="nav-btn active" data-tab="home">
                 <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
                 <span>Home</span>
@@ -2159,17 +2153,13 @@
                 <svg viewBox="0 0 24 24"><path d="M7 3h2v3l1.5 2.5V21h-5V8.5L7 6V3Z"/><path d="M15 3h2v3l1.5 2.5V21h-5V8.5L15 6V3Z"/></svg>
                 <span>I miei vini</span>
             </button>
-            <button type="button" class="nav-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni" style="color:#8B1E2E; position:relative; overflow:visible; padding-top:0;">
+            <button type="button" class="nav-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni" style="color:#8B1E2E; position:relative; overflow:visible; padding-top:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;">
                 <span style="width:56px; height:56px; border-radius:999px; background:#FFFFFF; border:3.5px solid #8B1E2E; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px rgba(139,30,46,0.34); position:relative; top:-24px; margin-bottom:-20px;">
                     <svg viewBox="0 0 24 24" style="width:26px; height:26px; fill:#8B1E2E; stroke:none;">
                         <path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v8.5A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5H9Zm3 4.25a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2.1a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/>
                     </svg>
                 </span>
                 <span style="color:#8B1E2E; font-weight:800;">Scansiona</span>
-            </button>
-            <button type="button" class="nav-btn" data-tab="statistiche">
-                <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                <span>Statistiche</span>
             </button>
             <button type="button" class="nav-btn" data-action="open-taste" title="Profilo e Il mio Gusto">
                 <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
@@ -6287,7 +6277,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.19', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.20', { scope: './' });
         }
     </script>
 </body>
