@@ -2589,7 +2589,9 @@
             let editingWineId = null;
             let currentFormPhoto = '';
             let currentFormThumb = '';
+            let currentFormTechSheet = null;
             let lastCalculatedVintage = null;
+                currentFormTechSheet = null;
             let currentDetailId = null;
             let inlineEditMode = false;
             let toastTimer = null;
@@ -4008,6 +4010,7 @@
                     document.getElementById('wine-pairings').value = w.abbinamenti;
                     document.getElementById('wine-notes').value = w.note;
                     updateFormPhotoPreview(getWinePhoto(w), w.thumb);
+                    currentFormTechSheet = (w.techSheet && typeof w.techSheet === 'object') ? Object.assign({}, w.techSheet) : null;
                 } else {
                     document.getElementById('form-modal-title').textContent = 'Nuova Bottiglia';
                     document.getElementById('wine-status').value = activeTab === 'vini' ? activeWineSubtab : 'cellar';
@@ -4021,7 +4024,7 @@
             }
 
             function closeFormModal() {
-                editingWineId = null; lastCalculatedVintage = null;
+                editingWineId = null; lastCalculatedVintage = null; currentFormTechSheet = null;
                 updateFormPhotoPreview('', '');
                 document.getElementById('form-modal').classList.add('hidden');
             }
@@ -4050,7 +4053,7 @@
                         : 'Leggi l\'annata dall\'etichetta (o usa ' + CURRENT_YEAR + ' se assente).';
                     const prompt = 'Sei un sommelier esperto. Analizza ' + (!recalcOnly && isValidDataUrl(currentFormPhoto) ? 'questa etichetta di vino ' : '') +
                         (nome ? '(nome: "' + nome + '", produttore: "' + producer + '") ' : '') + vintageRule +
-                        ' Se conosci un URL diretto pubblico di una foto packshot pulita su sfondo bianco della bottiglia inseriscilo in "imageUrl" (altrimenti lascia stringa vuota ""). Rispondi SOLO con JSON valido in italiano: {"name":"","producer":"","vintage":' + (hasUserVintage ? userVintage : CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","imageUrl":"","profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
+                        ' Compila anche la scheda tecnica completa in "techSheet". Se conosci un URL diretto pubblico di una foto packshot pulita su sfondo bianco della bottiglia inseriscilo in "imageUrl" (altrimenti lascia stringa vuota ""). Rispondi SOLO con JSON valido in italiano: {"name":"","producer":"","vintage":' + (hasUserVintage ? userVintage : CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","imageUrl":"","techSheet":{"affinamento":"botti/acciaio e mesi","temperatura":"es. 16-18 °C","gradazione":"es. 14% vol","decantazione":"es. 1 ora prima","calice":"es. Ballon ampio","vinificazione":"terroir e fermentazione","caratteristiche":"colore, naso e palato"},"profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
 
                     const res = await fetchGeminiWithFallback({
                         model: model, prompt: prompt, photoDataUrl: recalcOnly ? '' : currentFormPhoto,
@@ -4076,6 +4079,7 @@
                     if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                     if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                     if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
+                    if (d.techSheet && typeof d.techSheet === 'object') currentFormTechSheet = d.techSheet;
 
                     if (d.imageUrl && isValidDataUrl(d.imageUrl)) {
                         const okImg = await verifyImageLoads(d.imageUrl);
@@ -4083,7 +4087,7 @@
                     }
                     syncFormSliders();
                     document.getElementById('form-recalc-btn').classList.remove('hidden');
-                    showGeminiFeedback('success', '✓ Dati ricavati con ' + escapeHtml(MODEL_LABELS[res.usedModel] || res.usedModel) + '! <button type="button" data-action="search-clean-photo-form" class="btn-secondary" style="margin-top:8px; width:100%;">🔍 Cerca foto bottiglia pulita su Google</button>');
+                    showGeminiFeedback('success', '✓ Dati e scheda tecnica scaricati con ' + escapeHtml(MODEL_LABELS[res.usedModel] || res.usedModel) + ' (verranno salvati in locale)! <button type="button" data-action="search-clean-photo-form" class="btn-secondary" style="margin-top:8px; width:100%;">🔍 Cerca foto bottiglia pulita su Google</button>');
                 } catch (err) {
                     if (err.message === 'NO_API_KEY') {
                         showGeminiFeedback('error', 'Chiave API Gemini mancante. <button type="button" data-action="goto-settings" class="btn-secondary" style="margin-top:8px; width:100%;">Apri Impostazioni</button>');
@@ -4128,6 +4132,7 @@
                     bollicine: document.getElementById('wine-bollicine').value,
                     abbinamenti: document.getElementById('wine-pairings').value,
                     note: document.getElementById('wine-notes').value,
+                    techSheet: currentFormTechSheet,
                     thumb: thumbPhoto
                 });
 
@@ -4221,6 +4226,7 @@
                 if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                 if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                 if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
+                if (d.techSheet && typeof d.techSheet === 'object') currentFormTechSheet = d.techSheet;
                 syncFormSliders();
                 document.getElementById('form-recalc-btn').classList.remove('hidden');
             }
@@ -4444,6 +4450,7 @@
                 if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
                 if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
                 if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
+                if (d.techSheet && typeof d.techSheet === 'object') currentFormTechSheet = d.techSheet;
                 syncFormSliders();
                 document.getElementById('form-recalc-btn').classList.remove('hidden');
             }
@@ -5234,7 +5241,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.8', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=6.9', { scope: './' });
         }
     </script>
 </body>
