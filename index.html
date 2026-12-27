@@ -2471,7 +2471,7 @@
                 <button type="button" class="icon-close-btn" data-close-modal="taste">✕</button>
             </div>
             <div class="modal-body">
-                <div id="taste-source-banner" class="gemini-feedback info" style="margin-top:0; margin-bottom:14px;">Il tuo profilo di gusto nasce esclusivamente dai punteggi che assegni ai vini bevuti e recensiti (le scansioni non lo influenzano).</div>
+
                 <div id="taste-bars-wrap"></div>
                 <div class="stat-card" style="box-shadow:none; padding:14px; margin-top:16px; margin-bottom:0; border-color:var(--caramel-border); background:var(--caramel-soft);">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
@@ -3501,32 +3501,71 @@
 
             function recomputeTasteProfileFromReviews() {
                 const rated = getRatedDrunkWines();
-                if (rated.length === 0) return false;
+                const cellar = getActiveCellarWines();
+                const favorites = wines.filter(function (w) { return w.status === 'wishlist'; });
 
-                const highRated = rated.filter(function (w) { return Number(w.userRating) >= 3.5; });
-                const sourceList = highRated.length > 0 ? highRated : rated;
+                const pools = [];
+                if (rated.length > 0) {
+                    const highRated = rated.filter(function (w) { return Number(w.userRating) >= 3.5; });
+                    const src = highRated.length > 0 ? highRated : rated;
+                    pools.push({
+                        list: src,
+                        poolWeight: 0.50,
+                        itemWeightFn: function (w) {
+                            const r = Number(w.userRating) || 3;
+                            return r >= 3.5 ? Math.pow(r - 2.5, 2) : Math.max(0.4, r / 3);
+                        }
+                    });
+                }
+                if (cellar.length > 0) {
+                    pools.push({
+                        list: cellar,
+                        poolWeight: 0.30,
+                        itemWeightFn: function (w) { return Math.max(1, Number(w.quantita || 1)); }
+                    });
+                }
+                if (favorites.length > 0) {
+                    pools.push({
+                        list: favorites,
+                        poolWeight: 0.20,
+                        itemWeightFn: function () { return 1; }
+                    });
+                }
 
-                function weightedAvg(list, field, fallback) {
+                if (pools.length === 0) return false;
+
+                const totalPoolW = pools.reduce(function (s, p) { return s + p.poolWeight; }, 0);
+
+                function blendedField(field, fallback, filterFn) {
                     let sumW = 0, sumV = 0;
-                    list.forEach(function (w) {
-                        const r = Number(w.userRating) || 3;
-                        const weight = r >= 3.5 ? Math.pow(r - 2.5, 2) : Math.max(0.4, r / 3);
-                        const val = Number(w[field]);
-                        if (!isNaN(val)) {
-                            sumV += val * weight;
-                            sumW += weight;
+                    pools.forEach(function (p) {
+                        const filtered = filterFn ? p.list.filter(filterFn) : p.list;
+                        const activeList = filtered.length > 0 ? filtered : p.list;
+                        let pSumW = 0, pSumV = 0;
+                        activeList.forEach(function (w) {
+                            const iw = p.itemWeightFn(w);
+                            const val = Number(w[field]);
+                            if (!isNaN(val)) {
+                                pSumV += val * iw;
+                                pSumW += iw;
+                            }
+                        });
+                        if (pSumW > 0) {
+                            const normPoolW = p.poolWeight / totalPoolW;
+                            sumV += (pSumV / pSumW) * normPoolW;
+                            sumW += normPoolW;
                         }
                     });
                     return sumW > 0 ? clamp(Math.round(sumV / sumW), 0, 100, fallback) : fallback;
                 }
 
-                const redSource = sourceList.filter(function (w) { return w.tipologia === 'Rosso'; });
+                const isRed = function (w) { return w.tipologia === 'Rosso'; };
                 tasteProfile = {
-                    corpo: weightedAvg(sourceList, 'corpo', 65),
-                    tannino: weightedAvg(redSource.length > 0 ? redSource : sourceList, 'tannino', 60),
-                    secchezza: weightedAvg(sourceList, 'secchezza', 20),
-                    acidita: weightedAvg(sourceList, 'acidita', 55),
-                    bollicine: weightedAvg(sourceList, 'bollicine', 25)
+                    corpo: blendedField('corpo', 65, null),
+                    tannino: blendedField('tannino', 60, isRed),
+                    secchezza: blendedField('secchezza', 20, null),
+                    acidita: blendedField('acidita', 55, null),
+                    bollicine: blendedField('bollicine', 25, null)
                 };
                 saveTasteProfile();
                 return true;
@@ -5368,11 +5407,9 @@
             }
 
             function syncTasteUI() {
-                recomputeTasteProfileFromReviews();
-                const rated = getRatedDrunkWines();
-                const banner = document.getElementById('taste-source-banner');
+                const hasSources = recomputeTasteProfileFromReviews();
                 const wrap = document.getElementById('taste-bars-wrap');
-                if (!banner || !wrap) return;
+                if (!wrap) return;
 
                 const aiOut = document.getElementById('taste-ai-output');
                 if (aiOut) {
@@ -5380,16 +5417,10 @@
                     aiOut.textContent = savedVerdict || 'Premi "Analizza cantina" per ricevere un giudizio del Sommelier AI basato sui vini presenti e sulle tue giacenze attuali.';
                 }
 
-                if (rated.length === 0) {
-                    banner.className = 'gemini-feedback info';
-                    banner.textContent = 'Il tuo profilo di gusto non dipende dalle scansioni: si costruisce solo dai punteggi ★ che assegni ai vini bevuti e recensiti in "Stappati". Qui sotto puoi comunque chiedere all\'AI un giudizio sulla tua cantina attuale e sulle giacenze.';
-                    wrap.innerHTML = '<p style="font-size:13.5px; color:var(--text-secondary); text-align:center; padding:8px 0 4px;">Stappa e valuta il tuo primo vino per attivare le barre del tuo palato.</p>';
+                if (!hasSources) {
+                    wrap.innerHTML = '<p style="font-size:13.5px; color:var(--text-secondary); text-align:center; padding:8px 0 4px;">Aggiungi vini in cantina, nei preferiti o valuta i vini bevuti per attivare le barre del tuo palato.</p>';
                     return;
                 }
-
-                const avgRating = (rated.reduce(function (s, w) { return s + Number(w.userRating || 0); }, 0) / rated.length).toFixed(1);
-                banner.className = 'gemini-feedback success';
-                banner.textContent = '✓ Profilo ricavato esclusivamente da ' + rated.length + (rated.length === 1 ? ' vino bevuto e recensito' : ' vini bevuti e recensiti') + ' (media voti: ' + avgRating + ' ★). Le scansioni non alterano il tuo gusto.';
 
                 wrap.innerHTML =
                     buildTasteBar('Corpo: Leggero', 'Strutturato (' + tasteProfile.corpo + ')', tasteProfile.corpo) +
@@ -6288,7 +6319,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.22', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.23', { scope: './' });
         }
     </script>
 </body>
