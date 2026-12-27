@@ -1655,20 +1655,22 @@
 
         .scanner-preview-wrap {
             width: 100%;
-            min-height: 170px;
-            max-height: 250px;
-            border-radius: 18px;
-            background: #2A2E35;
-            border: 1px dashed #5A6270;
+            min-height: 196px;
+            max-height: 260px;
+            border-radius: 20px;
+            background: radial-gradient(circle at 50% 30%, #4A2129 0%, #24272E 62%, #191B20 100%);
+            border: 1px solid rgba(197, 136, 85, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 22px rgba(0, 0, 0, 0.16);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             overflow: hidden;
             margin-bottom: 14px;
-            padding: 12px;
+            padding: 16px;
             text-align: center;
             color: #D1D5DB;
+            position: relative;
         }
         .scanner-preview-wrap img {
             max-width: 100%;
@@ -1790,7 +1792,7 @@
                 <div class="seg-bar">
                     <button type="button" class="seg-btn" data-wine-subtab="history">Stappati</button>
                     <button type="button" class="seg-btn active" data-wine-subtab="cellar">I miei vini</button>
-                    <button type="button" class="seg-btn" data-wine-subtab="wishlist">I miei desideri</button>
+                    <button type="button" class="seg-btn" data-wine-subtab="wishlist">Da considerare</button>
                 </div>
 
                 <div class="search-row">
@@ -1952,7 +1954,7 @@
                         <label class="form-label" for="wine-status">Sezione</label>
                         <select id="wine-status" class="form-select">
                             <option value="cellar">I miei vini (In cantina)</option>
-                            <option value="wishlist">I miei desideri (Wishlist)</option>
+                            <option value="wishlist">Da considerare</option>
                             <option value="history">Stappati (Già bevuto)</option>
                         </select>
                     </div>
@@ -2181,10 +2183,40 @@
             <div class="modal-body">
                 <div class="scanner-preview-wrap" id="scanner-preview-wrap">
                     <img id="scanner-photo-preview" class="hidden" alt="Anteprima etichetta">
-                    <div id="scanner-placeholder">
-                        <div style="font-size:34px; margin-bottom:6px;">📷</div>
-                        <div style="font-size:14px; font-weight:700; color:#FFFFFF;">Inquadra l'etichetta della bottiglia</div>
-                        <div style="font-size:12.5px; color:#9CA3AF; margin-top:4px;">Gemini leggerà nome, produttore e annata per mostrarti valutazione AI e recensioni online.</div>
+                    <div id="scanner-placeholder" style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%;">
+                        <svg width="112" height="96" viewBox="0 0 112 96" fill="none" style="margin-bottom:8px; filter:drop-shadow(0 6px 14px rgba(0,0,0,0.45));">
+                            <defs>
+                                <linearGradient id="scanGlow" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#E6B07E"/>
+                                    <stop offset="100%" stop-color="#C58855"/>
+                                </linearGradient>
+                                <linearGradient id="bottleGlass" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#1A1215"/>
+                                    <stop offset="45%" stop-color="#4A1D24"/>
+                                    <stop offset="100%" stop-color="#1E1418"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Viewfinder corners -->
+                            <path d="M18 28V16C18 13.8 19.8 12 22 12H34" stroke="url(#scanGlow)" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M94 28V16C94 13.8 92.2 12 90 12H78" stroke="url(#scanGlow)" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M18 68V80C18 82.2 19.8 84 22 84H34" stroke="url(#scanGlow)" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M94 68V80C94 82.2 92.2 84 90 84H78" stroke="url(#scanGlow)" stroke-width="2.6" stroke-linecap="round"/>
+                            <!-- Bottle silhouette -->
+                            <rect x="46" y="10" width="10" height="13" rx="2" fill="#C58855"/>
+                            <path d="M46 23H56L57.5 34C63 38 65 44 65 51V82C65 85 62.5 87 59.5 87H42.5C39.5 87 37 85 37 82V51C37 44 39 38 44.5 34L46 23Z" fill="url(#bottleGlass)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                            <!-- Wine label -->
+                            <rect x="40.5" y="47" width="21" height="24" rx="2.5" fill="#F8F3EA"/>
+                            <rect x="44" y="53" width="14" height="2.4" rx="1.2" fill="#9E2A2B"/>
+                            <rect x="45.5" y="58.5" width="11" height="1.8" rx="0.9" fill="#C58855"/>
+                            <rect x="47" y="63.5" width="8" height="1.5" rx="0.75" fill="#9CA3AF"/>
+                            <!-- Wine glass beside bottle -->
+                            <path d="M72 48H86C86 58 82.5 64 79 64C75.5 64 72 58 72 48Z" fill="rgba(158,42,43,0.72)" stroke="rgba(255,255,255,0.55)" stroke-width="1.3"/>
+                            <path d="M79 64V82M73.5 82H84.5" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/>
+                            <!-- Subtle scan line -->
+                            <line x1="24" y1="56" x2="88" y2="56" stroke="#E6B07E" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.85"/>
+                        </svg>
+                        <div style="font-size:15px; font-weight:800; color:#FFFFFF; letter-spacing:-0.01em;">Inquadra l'etichetta della bottiglia</div>
+                        <div style="font-size:12.5px; color:#D1D5DB; margin-top:4px; max-width:300px; line-height:1.4;">Gemini riconoscerà vino, produttore e annata per mostrarti valutazione AI e recensioni online.</div>
                     </div>
                 </div>
 
@@ -3189,13 +3221,13 @@
                     const emptyTitles = {
                         cellar: 'Nessuna bottiglia in cantina',
                         history: 'Nessun vino stappato',
-                        wishlist: 'La tua lista desideri è vuota'
+                        wishlist: 'Nessun vino da considerare'
                     };
                     listEl.innerHTML =
                         '<div class="empty-state">' +
                             '<div style="font-size:34px;">🍷</div>' +
                             '<h3>' + emptyTitles[activeWineSubtab] + '</h3>' +
-                            '<p>' + (activeWineSubtab === 'cellar' ? 'Tocca + in alto a destra per aggiungere un vino.' : (activeWineSubtab === 'history' ? 'Quando stappi l\'ultima bottiglia di un vino apparirà qui.' : 'Salva i vini che vorresti comprare scegliendo "I miei desideri".')) + '</p>' +
+                            '<p>' + (activeWineSubtab === 'cellar' ? 'Tocca + in alto a destra per aggiungere un vino.' : (activeWineSubtab === 'history' ? 'Quando stappi l\'ultima bottiglia di un vino apparirà qui.' : 'Salva i vini che vorresti comprare scegliendo "Da considerare".')) + '</p>' +
                             (activeWineSubtab === 'cellar' && wines.length === 0 ? '<button type="button" class="btn-secondary" data-action="load-samples">🍷 Carica 3 vini di esempio</button>' : '') +
                         '</div>';
                     return;
@@ -4545,6 +4577,10 @@
                             const w = wines.find(function (x) { return String(x.id) === String(id); });
                             if (!w) return;
                             const isInc = action === 'qty-inc';
+                            if (!isInc && w.status === 'cellar') {
+                                openRemoveWineModal(w.id);
+                                return;
+                            }
                             const lockKey = String(w.id) + ':' + action;
                             const nowTs = Date.now();
                             const unlockedUntil = qtyUnlockMap[lockKey] || 0;
@@ -4809,11 +4845,11 @@
                 });
             });
 
-            safeOn('detail-drink-btn', 'click', function () {
+            safeOn('detail-drink-btn', 'click', function (e) {
+                if (e) e.stopPropagation();
                 const id = currentDetailId;
-                drinkOneBottle(id);
-                const w = wines.find(function (x) { return String(x.id) === String(id); });
-                if (w) renderDetailBody(w);
+                if (!id) return;
+                openRemoveWineModal(id);
             });
 
             safeOn('detail-inline-btn', 'click', function () {
@@ -5070,7 +5106,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.4', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=6.5', { scope: './' });
         }
     </script>
 </body>
