@@ -373,11 +373,12 @@
             align-items: flex-end;
             justify-content: center;
             position: relative;
-            margin: 18px 4px 12px;
+            margin: 20px 6px 12px;
             padding-bottom: 6px;
-            background: #22262C;
-            border: 1px solid #3E444E;
+            background: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.92);
             border-radius: 14px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
             overflow: visible;
         }
 
@@ -662,7 +663,7 @@
         .h-thumb-box {
             width: 118px;
             height: 158px;
-            margin-top: 10px;
+            margin-top: 12px;
             border-radius: 14px;
             position: relative;
             flex-shrink: 0;
@@ -671,8 +672,9 @@
             justify-content: center;
             overflow: visible;
             padding: 0 4px 6px;
-            background: #22262C;
-            border: 1px solid #3E444E;
+            background: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
         }
 
         .h-thumb-circle {
@@ -3741,7 +3743,7 @@
                     const reviewsUrl = buildOnlineReviewsUrl([s.producer, s.name].filter(Boolean).join(' '));
                     return '<div class="h-wine-card" style="cursor:default; background:linear-gradient(160deg, #252930 0%, #2D262B 100%); border-color:rgba(197,136,85,0.28);">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box" style="background:rgba(20,22,26,0.55); border-color:rgba(255,255,255,0.08);">' +
+                            '<div class="h-thumb-box">' +
                                 '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(s.type || 'Rosso') + ';"></div>' +
                                 '<span class="overlay-badge left">' + escapeHtml(s.vintage || '—') + '</span>' +
                                 '<span class="overlay-badge right" style="background:rgba(114,47,55,0.92); color:#FDE68A;">' + escapeHtml(scoreText) + '</span>' +
@@ -5924,7 +5926,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.8', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.9', { scope: './' });
         }
     </script>
 </body>
