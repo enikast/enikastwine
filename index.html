@@ -1962,7 +1962,7 @@
             <div class="home-banner">
                 <div class="home-banner-row">
                     <h1 id="home-greeting">Ciao!</h1>
-                    <div style="display:flex; align-items:center; gap:10px;"><button type="button" class="lens-banner-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button><button type="button" id="home-avatar-btn" class="avatar-btn" data-action="open-settings" title="Profilo e Impostazioni">EW</button></div>
+                    <div style="display:flex; align-items:center; gap:10px;"><button type="button" class="lens-banner-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button><button type="button" class="lens-banner-btn" data-action="open-settings" title="Impostazioni &amp; AI">⚙️</button><button type="button" id="home-avatar-btn" class="avatar-btn" data-action="open-settings" title="Profilo e Impostazioni">EW</button></div>
                 </div>
             </div>
 
@@ -1994,9 +1994,9 @@
                         <span class="quick-icon soft">❤️</span>
                         <span class="quick-label">Il mio<br>Gusto</span>
                     </button>
-                    <button type="button" class="quick-btn" data-action="open-settings">
-                        <span class="quick-icon soft">⚙️</span>
-                        <span class="quick-label">Impostazioni<br>&amp; AI</span>
+                    <button type="button" class="quick-btn" data-action="open-favorites">
+                        <span class="quick-icon soft">⭐</span>
+                        <span class="quick-label">Preferiti</span>
                     </button>
                 </div>
 
@@ -2598,7 +2598,7 @@
             </div>
             <div class="modal-body">
                 <p id="stappati-delete-name" style="font-size:15px; font-weight:800; margin-bottom:6px;"></p>
-                <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">Vuoi eliminare definitivamente questo vino dallo storico dei vini stappati?</p>
+                <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">Vuoi eliminare definitivamente questo vino?</p>
                 <button type="button" id="stappati-delete-confirm-btn" class="btn-danger" style="width:100%; padding:13px 16px;">🗑️ Elimina definitivamente</button>
             </div>
             <div class="modal-footer">
@@ -3690,7 +3690,7 @@
                     const hasRealPhoto = isValidDataUrl(photoSrc);
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box"' + (w.status === 'history' ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;"' : '') + '>' +
+                            '<div class="h-thumb-box"' + ((w.status === 'history' || w.status === 'wishlist') ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;"' : '') + '>' +
                                 '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 '<span class="overlay-badge right">x' + w.quantita + '</span>' +
@@ -5551,6 +5551,7 @@
                         if (action === 'open-privacy') { document.getElementById('privacy-modal').classList.remove('hidden'); return; }
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
+                        if (action === 'open-favorites') { activeWineSubtab = 'wishlist'; saveNavState(); switchTab('vini'); return; }
                         if (action === 'open-quick-drink') { openQuickDrinkPicker(); return; }
                         if (action === 'quick-drink-confirm') { document.getElementById('picker-modal').classList.add('hidden'); openRemoveWineModal(id); return; }
                         if (action === 'open-detail') { if (Date.now() < suppressNextClickUntil) return; openDetailModal(id); return; }
@@ -6096,7 +6097,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.0', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.1', { scope: './' });
         }
     </script>
 </body>
