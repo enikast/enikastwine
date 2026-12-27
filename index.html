@@ -368,82 +368,89 @@
         }
 
         .v-bottle-stage {
-            height: 196px;
+            height: 162px;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
             position: relative;
-            margin: 6px 0 10px;
-            background: #2A2E35;
+            margin: 18px 4px 12px;
+            padding-bottom: 6px;
+            background: #22262C;
+            border: 1px solid #3E444E;
             border-radius: 14px;
+            overflow: visible;
         }
 
         .v-bottle-circle {
-            width: 150px;
-            height: 150px;
+            width: 122px;
+            height: 122px;
             border-radius: 999px;
             position: absolute;
             top: 52%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
-            box-shadow: inset 0 7px 16px rgba(0, 0, 0, 0.24), inset 0 -4px 10px rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 7px 14px rgba(0, 0, 0, 0.28), inset 0 -4px 10px rgba(255, 255, 255, 0.18);
         }
 
         .v-bottle-media {
             position: relative;
-            z-index: 2;
+            z-index: 4;
             width: 116px;
-            height: 192px;
+            height: 186px;
+            margin-top: -30px;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
         }
 
         .v-bottle-media::after {
             content: '';
             position: absolute;
-            bottom: 2px;
+            bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 68px;
+            width: 62px;
             height: 10px;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0) 72%);
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 72%);
             z-index: 1;
             pointer-events: none;
         }
 
-        .v-bottle-media img,
-        .v-bottle-media svg {
+        .v-bottle-media svg,
+        .v-bottle-media img.bottle-3d {
             position: relative;
-            z-index: 2;
-            width: 108px !important;
+            z-index: 4;
+            width: auto !important;
+            max-width: 112px !important;
             height: 184px !important;
-            min-width: 108px;
-            min-height: 184px;
-            max-width: 108px !important;
             max-height: 184px !important;
-            object-fit: contain;
-            background: #FFFFFF;
-            padding: 4px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.18);
+            object-fit: contain !important;
+            object-position: center bottom !important;
+            background: transparent !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.55));
             flex-shrink: 0;
-            transform: none !important;
         }
 
-        .v-bottle-media img {
-            width: 112px !important;
-            height: 184px !important;
-            min-width: 112px;
-            min-height: 184px;
-            max-width: 112px !important;
-            max-height: 184px !important;
-            object-fit: cover !important;
+        .v-bottle-media img.bottle-framed {
+            position: relative;
+            z-index: 3;
+            width: 104px !important;
+            height: 148px !important;
+            max-width: 104px !important;
+            max-height: 148px !important;
+            object-fit: contain !important;
             object-position: center center !important;
-            padding: 2px !important;
             background: #FFFFFF;
+            padding: 3px !important;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+            flex-shrink: 0;
         }
 
         .v-card-meta {
@@ -653,64 +660,70 @@
         }
 
         .h-thumb-box {
-            width: 122px;
-            height: 176px;
+            width: 118px;
+            height: 158px;
+            margin-top: 10px;
             border-radius: 14px;
             position: relative;
             flex-shrink: 0;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            overflow: hidden;
-            padding: 28px 4px 6px;
-            background: #2A2E35;
+            overflow: visible;
+            padding: 0 4px 6px;
+            background: #22262C;
             border: 1px solid #3E444E;
         }
 
         .h-thumb-circle {
-            width: 104px;
-            height: 104px;
+            width: 94px;
+            height: 94px;
             border-radius: 999px;
             position: absolute;
-            top: 57%;
+            top: 54%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
-            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.24), inset 0 -3px 8px rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.26), inset 0 -3px 8px rgba(255, 255, 255, 0.18);
         }
 
-        .h-thumb-box img,
-        .h-thumb-box svg {
+        .h-thumb-box svg,
+        .h-thumb-box img.bottle-3d {
             position: relative;
-            z-index: 2;
-            width: 82px !important;
-            height: 142px !important;
-            min-width: 82px;
-            min-height: 142px;
-            max-width: 82px !important;
-            max-height: 142px !important;
-            object-fit: contain;
+            z-index: 4;
+            width: auto !important;
+            max-width: 96px !important;
+            height: 174px !important;
+            max-height: 174px !important;
+            margin-top: -22px;
+            object-fit: contain !important;
+            object-position: center bottom !important;
+            display: block;
+            background: transparent !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+            flex-shrink: 0;
+        }
+
+        .h-thumb-box img.bottle-framed {
+            position: relative;
+            z-index: 3;
+            width: 92px !important;
+            height: 124px !important;
+            max-width: 92px !important;
+            max-height: 124px !important;
+            object-fit: contain !important;
+            object-position: center center !important;
             display: block;
             background: #FFFFFF;
-            padding: 3px;
+            padding: 3px !important;
             border-radius: 10px;
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
             flex-shrink: 0;
-            transform: none !important;
-        }
-
-        .h-thumb-box img {
-            width: 86px !important;
-            height: 142px !important;
-            min-width: 86px;
-            min-height: 142px;
-            max-width: 86px !important;
-            max-height: 142px !important;
-            object-fit: cover !important;
-            object-position: center center !important;
-            padding: 2px !important;
-            background: #FFFFFF;
         }
 
         .overlay-badge {
@@ -2836,6 +2849,21 @@
                 return false;
             }
 
+            function getWineDisplayMedia(w) {
+                const raw = getWinePhoto(w);
+                if (!isValidDataUrl(raw)) return { src: '', cls: 'bottle-3d' };
+                const key = String(w.id);
+                if (raw.startsWith('data:image/png')) return { src: raw, cls: 'bottle-3d' };
+                const cached = cutoutCache[key];
+                if (cached && cached !== 'pending' && cached.startsWith('data:image/png')) {
+                    return { src: cached, cls: 'bottle-3d' };
+                }
+                if (!cached && raw.startsWith('data:image/jpeg')) {
+                    scheduleExistingPhotoCutout(key, raw);
+                }
+                return { src: raw, cls: 'bottle-framed' };
+            }
+
             function getWinePhoto(wine) {
                 if (!wine) return '';
                 const key = String(wine.id);
@@ -3272,25 +3300,29 @@
             }
 
             function drawToJpeg(source, srcW, srcH, maxDim, quality) {
-                const sw = srcW || 0, sh = srcH || 0;
-                if (sw < 1 || sh < 1) throw new Error('Invalid dimensions');
-                // Uniform portrait 3:5 canvas matching the card rectangle (112x184 / 86x142)
-                const outH = maxDim;
-                const outW = Math.max(1, Math.round(maxDim * 0.61));
+                let w = srcW || 0, h = srcH || 0;
+                if (w < 1 || h < 1) throw new Error('Invalid dimensions');
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) { h = Math.max(1, Math.round(h * (maxDim / w))); w = maxDim; }
+                    else { w = Math.max(1, Math.round(w * (maxDim / h))); h = maxDim; }
+                }
                 const tmp = document.createElement('canvas');
-                tmp.width = outW;
-                tmp.height = outH;
+                tmp.width = w; tmp.height = h;
                 const tctx = tmp.getContext('2d');
-                tctx.fillStyle = '#FFFFFF';
-                tctx.fillRect(0, 0, outW, outH);
+                tctx.clearRect(0, 0, w, h);
+                tctx.drawImage(source, 0, 0, w, h);
 
-                // Cover-fit centered so every bottle fills the full height of the rectangle uniformly
-                const scale = Math.max(outW / sw, outH / sh);
-                const drawW = sw * scale;
-                const drawH = sh * scale;
-                const offsetX = (outW - drawW) / 2;
-                const offsetY = (outH - drawH) / 2;
-                tctx.drawImage(source, offsetX, offsetY, drawW, drawH);
+                // Auto-cutout studio white background to transparent PNG for clean 3D foreground bottle
+                try {
+                    const cut = removeExteriorWhiteBg(tmp);
+                    if (cut.removed) {
+                        return cut.canvas.toDataURL('image/png');
+                    }
+                } catch (e) {}
+
+                tctx.globalCompositeOperation = 'destination-over';
+                tctx.fillStyle = '#FFFFFF';
+                tctx.fillRect(0, 0, w, h);
                 return tmp.toDataURL('image/jpeg', quality);
             }
 
@@ -3480,12 +3512,13 @@
                RENDER: TAB 1 HOME
                ================================================================= */
             function buildVerticalCarouselCard(w) {
-                const photoSrc = getWinePhoto(w);
+                const disp = getWineDisplayMedia(w);
+                const photoSrc = disp.src;
                 const circleColor = getTypeCircleColor(w.tipologia);
                 const mat = getMaturationState(w);
                 const totalVal = Math.round(w.prezzo * Math.max(1, w.quantita));
                 const mediaHtml = isValidDataUrl(photoSrc)
-                    ? '<img src="' + photoSrc + '" width="108" height="184" alt="' + escapeHtml(w.nome) + '">'
+                    ? '<img class="' + disp.cls + '" src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '">'
                     : buildBottleSilhouetteSvg(w.tipologia, 184);
 
                 const hasRealPhoto = isValidDataUrl(photoSrc);
@@ -3602,13 +3635,14 @@
                 listEl.innerHTML = filtered.map(function (w) {
                     const mat = getMaturationState(w);
                     const exp = isExpiringSoon(w);
-                    const photoSrc = getWinePhoto(w);
+                    const disp = getWineDisplayMedia(w);
+                    const photoSrc = disp.src;
                     const cardBg = getTypeCardBg(w.tipologia);
                     const totalVal = Math.round(w.prezzo * Math.max(1, w.quantita));
 
                     const thumbInner = isValidDataUrl(photoSrc)
-                        ? '<img src="' + photoSrc + '" width="82" height="142" alt="">'
-                        : buildBottleSilhouetteSvg(w.tipologia, 142);
+                        ? '<img class="' + disp.cls + '" src="' + photoSrc + '" alt="">'
+                        : buildBottleSilhouetteSvg(w.tipologia, 174);
 
                     const hasRealPhoto = isValidDataUrl(photoSrc);
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
@@ -3696,9 +3730,10 @@
 
                 el.innerHTML = '<div class="wine-list">' + scannedWines.map(function (s, idx) {
                     const photoSrc = isValidDataUrl(s.photo) ? s.photo : '';
+                    const scanCls = photoSrc.startsWith('data:image/png') ? 'bottle-3d' : 'bottle-framed';
                     const media = photoSrc
-                        ? '<img src="' + photoSrc + '" width="82" height="142" alt="">'
-                        : buildBottleSilhouetteSvg(s.type || 'Rosso', 142);
+                        ? '<img class="' + scanCls + '" src="' + photoSrc + '" alt="">'
+                        : buildBottleSilhouetteSvg(s.type || 'Rosso', 174);
                     const scoreText = (s.estimatedScore != null && !isNaN(Number(s.estimatedScore)))
                         ? ('★ ' + Number(s.estimatedScore).toFixed(1))
                         : 'AI';
@@ -5889,7 +5924,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.7', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.8', { scope: './' });
         }
     </script>
 </body>
