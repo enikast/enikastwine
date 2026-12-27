@@ -3003,6 +3003,25 @@
                 return wines.filter(function (w) { return w.status === 'cellar' && w.quantita > 0; });
             }
 
+            function buildFavoriteKey(w) {
+                if (!w) return '';
+                return [
+                    String(w.nome || '').trim().toLowerCase(),
+                    String(w.produttore || '').trim().toLowerCase(),
+                    String(w.annata || '').trim()
+                ].join('|');
+            }
+
+            function isWineInFavorites(w) {
+                if (!w) return false;
+                if (w.status === 'wishlist') return true;
+                const key = buildFavoriteKey(w);
+                if (!key) return false;
+                return wines.some(function (item) {
+                    return item.status === 'wishlist' && buildFavoriteKey(item) === key;
+                });
+            }
+
             /* =================================================================
                STORAGE & INDEXEDDB
                ================================================================= */
@@ -3738,7 +3757,10 @@
                         '<div class="h-wine-footer">' +
                             '<div class="h-price-line">Prezzo: <strong>€' + Math.round(w.prezzo) + '</strong> · Valore: <strong class="' + getValueTrend(w).cls + '">€' + Math.round(getValueTrend(w).current) + getValueTrend(w).arrow + '</strong></div>' +
                             '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
-                            '<button type="button" class="fav-star-btn' + (w.status === 'wishlist' ? ' active' : '') + '" data-action="toggle-favorite" data-id="' + escapeHtml(w.id) + '" title="' + (w.status === 'wishlist' ? 'Nei Preferiti' : 'Salva tra i Preferiti') + '">' + (w.status === 'wishlist' ? '★' : '☆') + '</button>' +
+                            (function () {
+                                const isFav = isWineInFavorites(w);
+                                return '<button type="button" class="fav-star-btn' + (isFav ? ' active' : '') + '" data-action="toggle-favorite" data-id="' + escapeHtml(w.id) + '" title="' + (isFav ? 'Rimuovi dai Preferiti' : 'Salva tra i Preferiti') + '">' + (isFav ? '★' : '☆') + '</button>';
+                            })() +
                             '<div class="qty-stepper">' +
                                 '<button type="button" data-action="qty-dec" data-id="' + escapeHtml(w.id) + '">−</button>' +
                                 '<span>' + w.quantita + '</span>' +
@@ -5616,14 +5638,31 @@
                             e.stopPropagation();
                             const w = wines.find(function (x) { return String(x.id) === String(id); });
                             if (!w) return;
-                            if (w.status === 'wishlist') {
-                                showToast(w.nome + ' è già nei Preferiti ★', 'success');
+                            const favKey = buildFavoriteKey(w);
+                            const existingFavs = wines.filter(function (item) {
+                                return item.status === 'wishlist' && buildFavoriteKey(item) === favKey;
+                            });
+                            if (existingFavs.length > 0) {
+                                existingFavs.forEach(function (favItem) {
+                                    const fid = String(favItem.id);
+                                    if (fid !== String(w.id)) {
+                                        delete photoCache[fid];
+                                        idbDeletePhoto(fid);
+                                    }
+                                });
+                                wines = wines.filter(function (item) {
+                                    return !(item.status === 'wishlist' && buildFavoriteKey(item) === favKey);
+                                });
+                                saveWines();
+                                renderAll();
+                                showToast(w.nome + ' rimosso dai Preferiti', 'success');
                                 return;
                             }
                             const favCopy = normalizeWine(Object.assign({}, w, {
                                 id: String(Date.now()) + '_' + Math.floor(Math.random() * 1000),
                                 status: 'wishlist',
-                                quantita: Math.max(1, Number(w.quantita || 1)),
+                                quantita: 0,
+                                prezzo: Number(w.prezzo || 0),
                                 createdAt: Date.now(),
                                 updatedAt: Date.now()
                             }));
@@ -5635,7 +5674,7 @@
                             wines.unshift(favCopy);
                             saveWines();
                             renderAll();
-                            showToast(w.nome + ' salvato nei Preferiti ★', 'success');
+                            showToast(w.nome + ' salvato nei Preferiti ★ (giacenza 0, prezzo invariato)', 'success');
                             return;
                         }
                         if (action === 'open-quick-drink') { openQuickDrinkPicker(); return; }
@@ -6183,7 +6222,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.3', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.4', { scope: './' });
         }
     </script>
 </body>
