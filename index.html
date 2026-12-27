@@ -434,9 +434,16 @@
         }
 
         .v-bottle-media img {
-            object-fit: cover !important;
+            width: 112px !important;
+            height: 184px !important;
+            min-width: 112px;
+            min-height: 184px;
+            max-width: 112px !important;
+            max-height: 184px !important;
+            object-fit: contain !important;
             object-position: center center !important;
-            padding: 0 !important;
+            padding: 6px !important;
+            background: #FFFFFF;
         }
 
         .v-card-meta {
@@ -694,9 +701,16 @@
         }
 
         .h-thumb-box img {
-            object-fit: cover !important;
+            width: 86px !important;
+            height: 142px !important;
+            min-width: 86px;
+            min-height: 142px;
+            max-width: 86px !important;
+            max-height: 142px !important;
+            object-fit: contain !important;
             object-position: center center !important;
-            padding: 0 !important;
+            padding: 4px !important;
+            background: #FFFFFF;
         }
 
         .overlay-badge {
@@ -5220,7 +5234,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.7', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=6.8', { scope: './' });
         }
     </script>
 </body>
