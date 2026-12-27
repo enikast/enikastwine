@@ -2018,9 +2018,9 @@
                         <span class="quick-icon soft">❤️</span>
                         <span class="quick-label">Il mio<br>Gusto</span>
                     </button>
-                    <button type="button" class="quick-btn" data-action="open-favorites">
-                        <span class="quick-icon soft">⭐</span>
-                        <span class="quick-label">Preferiti</span>
+                    <button type="button" class="quick-btn" data-action="open-scanned">
+                        <span class="quick-icon soft">🔍</span>
+                        <span class="quick-label">Scansionati</span>
                     </button>
                 </div>
 
@@ -5656,6 +5656,7 @@
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
                         if (action === 'open-favorites') { switchTab('preferiti'); return; }
+                        if (action === 'open-scanned') { switchTab('cantina3d'); return; }
                         if (action === 'toggle-favorite') {
                             e.stopPropagation();
                             const w = wines.find(function (x) { return String(x.id) === String(id); });
@@ -6245,7 +6246,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.5', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.6', { scope: './' });
         }
     </script>
 </body>
