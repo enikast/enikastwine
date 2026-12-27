@@ -1788,7 +1788,7 @@
             </div>
             <div class="page-content">
                 <div class="seg-bar">
-                    <button type="button" class="seg-btn" data-wine-subtab="history">Storico</button>
+                    <button type="button" class="seg-btn" data-wine-subtab="history">Stappati</button>
                     <button type="button" class="seg-btn active" data-wine-subtab="cellar">I miei vini</button>
                     <button type="button" class="seg-btn" data-wine-subtab="wishlist">I miei desideri</button>
                 </div>
@@ -1814,11 +1814,11 @@
         <section id="tab-cantina3d" class="hidden">
             <div class="page-header">
                 <div>
-                    <h1>Vini in cantina</h1>
-                    <div class="page-header-sub">La mia cantina</div>
+                    <h1>Vini scansionati</h1>
+                    <div class="page-header-sub">Cronologia Lente AI e punteggi</div>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="icon-square-btn" data-action="add-rack-row" title="Nuova fila">+</button>
+                    <button type="button" class="icon-square-btn" data-action="open-scanner" title="Scansiona etichetta">🔍</button>
                 </div>
             </div>
             <div class="page-content" id="rack-content"></div>
@@ -1877,7 +1877,7 @@
             </button>
             <button type="button" class="nav-btn" data-tab="cantina3d">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><circle cx="8" cy="15.5" r="3"/><circle cx="16" cy="15.5" r="3"/></svg>
-                <span>Vini in cantina</span>
+                <span>Scansionati</span>
             </button>
             <button type="button" class="nav-btn" data-tab="statistiche">
                 <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
@@ -1953,7 +1953,7 @@
                         <select id="wine-status" class="form-select">
                             <option value="cellar">I miei vini (In cantina)</option>
                             <option value="wishlist">I miei desideri (Wishlist)</option>
-                            <option value="history">Storico (Già bevuto)</option>
+                            <option value="history">Stappati (Già bevuto)</option>
                         </select>
                     </div>
 
@@ -2250,6 +2250,40 @@
         </div>
     </div>
 
+    <!-- MODALE RIMOZIONE / STAPPATURA VINO -->
+    <div id="remove-wine-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet" style="max-width:440px;">
+            <div class="modal-header">
+                <h2 id="remove-modal-title">Rimuovi bottiglia</h2>
+                <button type="button" class="icon-close-btn" data-close-modal="remove-wine">✕</button>
+            </div>
+            <div class="modal-body" id="remove-step-choice">
+                <p id="remove-wine-subtitle" style="font-size:14.5px; color:var(--text-secondary); margin-bottom:14px;">Cosa vuoi fare con questa bottiglia?</p>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <button type="button" class="btn-primary" style="width:100%; justify-content:flex-start; padding:14px 16px;" data-action="remove-choice-drunk">🍷 L'ho bevuto (salva in Stappati con voto)</button>
+                    <button type="button" class="btn-secondary" style="width:100%; justify-content:flex-start; padding:14px 16px;" data-action="remove-choice-gift">🎁 L'ho regalato</button>
+                    <button type="button" class="btn-danger" style="width:100%; justify-content:flex-start; padding:14px 16px;" data-action="remove-choice-edit">✏️ Modifico cantina (rimuovi 1 o elimina)</button>
+                </div>
+            </div>
+            <div class="modal-body hidden" id="remove-step-rating">
+                <p id="remove-rating-wine-name" style="font-size:15px; font-weight:800; margin-bottom:6px;"></p>
+                <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">Assegna un punteggio e aggiungi una nota prima di salvarlo tra i vini <strong>Stappati</strong>.</p>
+                <div class="slider-row">
+                    <div class="slider-header"><span>Il mio punteggio</span><span id="remove-rating-val" style="color:var(--caramel-dark); font-size:16px;">4.0 / 5 ★</span></div>
+                    <input type="range" id="remove-rating-slider" min="1" max="5" step="0.5" value="4">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="remove-rating-note">Note di degustazione (opzionale)</label>
+                    <textarea id="remove-rating-note" class="form-textarea" placeholder="Com'era? Profumi, occasione, abbinamento..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer hidden" id="remove-rating-footer">
+                <button type="button" class="btn-secondary" id="remove-rating-back-btn">Indietro</button>
+                <button type="button" class="btn-primary" id="remove-rating-save-btn">Salva in Stappati</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODALE CONFERMA -->
     <div id="confirm-modal" class="modal-backdrop hidden">
         <div class="modal-sheet" style="max-width:420px;">
@@ -2339,6 +2373,7 @@
             const KEY_MODEL = 'enikastwine_gemini_model';
             const KEY_TASTE = 'enikastwine_taste_profile_v1';
             const KEY_RACK = 'enikastwine_rack_v1';
+            const KEY_SCANNED = 'enikastwine_scanned_v1';
             const KEY_USERNAME = 'enikastwine_user_name_v1';
 
             const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
@@ -2390,6 +2425,8 @@
 
             let wines = [];
             let rackRows = [];
+            let scannedWines = [];
+            let pendingRemoveWineId = null;
             let tasteProfile = { corpo: 65, tannino: 60, secchezza: 20, acidita: 55, bollicine: 45 };
 
             let activeTab = 'home';
@@ -2530,7 +2567,10 @@
                     techSheet: (w.techSheet && typeof w.techSheet === 'object') ? w.techSheet : null,
                     valore_attuale: (w.valore_attuale != null && w.valore_attuale !== '' && !isNaN(Number(w.valore_attuale))) ? Number(w.valore_attuale) : null,
                     valore_precedente: (w.valore_precedente != null && w.valore_precedente !== '' && !isNaN(Number(w.valore_precedente))) ? Number(w.valore_precedente) : null,
-                    thumb: (typeof w.thumb === 'string' && w.thumb.startsWith('data:image/') && w.thumb.length > 200) ? w.thumb : ''
+                    thumb: (typeof w.thumb === 'string' && w.thumb.startsWith('data:image/') && w.thumb.length > 200) ? w.thumb : '',
+                    userRating: (w.userRating != null && !isNaN(Number(w.userRating))) ? Number(w.userRating) : null,
+                    drunkNote: String(w.drunkNote || '').trim(),
+                    drunkDate: w.drunkDate || null
                 };
             }
 
@@ -2569,6 +2609,10 @@
 
             function saveRack() {
                 try { localStorage.setItem(KEY_RACK, JSON.stringify(rackRows)); } catch (e) {}
+            }
+
+            function saveScannedWines() {
+                try { localStorage.setItem(KEY_SCANNED, JSON.stringify(scannedWines)); } catch (e) {}
             }
 
             function saveTasteProfile() {
@@ -3124,7 +3168,7 @@
                 if (filtered.length === 0) {
                     const emptyTitles = {
                         cellar: 'Nessuna bottiglia in cantina',
-                        history: 'Nessun vino nello storico',
+                        history: 'Nessun vino stappato',
                         wishlist: 'La tua lista desideri è vuota'
                     };
                     listEl.innerHTML =
@@ -3167,6 +3211,7 @@
                                     '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
                                         '<span class="phase-pill ' + mat.cls + '">Fase: ' + mat.label + '</span>' +
                                         (exp ? '<span class="phase-pill warn">⚠️ Entro ' + w.anno_fine + '</span>' : '') +
+                                        (w.status === 'history' && w.userRating != null ? '<span class="phase-pill peak">★ ' + w.userRating.toFixed(1) + '/5</span>' : '') +
                                     '</div>' +
                                     '<span style="font-size:13px; font-weight:600; color:var(--text-secondary);">75cl</span>' +
                                 '</div>' +
@@ -3189,54 +3234,62 @@
                ================================================================= */
             function renderRack3D() {
                 const el = document.getElementById('rack-content');
-                if (rackRows.length === 0) {
+                if (!el) return;
+                if (scannedWines.length === 0) {
                     el.innerHTML =
-                        '<div class="rack-empty">' +
-                            '<p>Visualizza i tuoi vini in cantina!</p>' +
-                            '<svg width="210" height="175" viewBox="0 0 220 180" style="margin:0 auto; display:block;">' +
-                                '<rect x="18" y="42" width="184" height="12" rx="4" fill="#E3C193" stroke="#C5955D" stroke-width="2"/>' +
-                                '<rect x="18" y="96" width="184" height="12" rx="4" fill="#E3C193" stroke="#C5955D" stroke-width="2"/>' +
-                                '<rect x="18" y="150" width="184" height="12" rx="4" fill="#E3C193" stroke="#C5955D" stroke-width="2"/>' +
-                                '<rect x="28" y="42" width="10" height="120" rx="3" fill="#D5AE7A"/>' +
-                                '<rect x="182" y="42" width="10" height="120" rx="3" fill="#D5AE7A"/>' +
-                                '<circle cx="64" cy="30" r="15" fill="#9E2A2B"/><circle cx="110" cy="30" r="15" fill="#E5A2AE"/><circle cx="156" cy="30" r="15" fill="#9E2A2B"/>' +
-                                '<circle cx="64" cy="84" r="15" fill="#4B5563"/><circle cx="110" cy="84" r="15" fill="#9E2A2B"/><circle cx="156" cy="84" r="15" fill="#7C2D12"/>' +
-                                '<circle cx="64" cy="138" r="15" fill="#D9C373"/><circle cx="110" cy="138" r="15" fill="#E8D5A3"/><circle cx="156" cy="138" r="15" fill="#D1D5DB"/>' +
-                            '</svg>' +
-                            '<button type="button" class="rack-cta-btn" data-action="add-rack-row">Crea la mia prima fila</button>' +
+                        '<div class="empty-state" style="margin-top:12px;">' +
+                            '<div style="font-size:38px; margin-bottom:6px;">🔍</div>' +
+                            '<h3>Nessun vino scansionato</h3>' +
+                            '<p>Usa la Lente per fotografare un\'etichetta: qui verranno salvati tutti i vini scansionati con punteggio e scheda tecnica.</p>' +
+                            '<button type="button" class="btn-primary" data-action="open-scanner">📷 Scansiona la prima etichetta</button>' +
                         '</div>';
                     return;
                 }
 
-                let html = rackRows.map(function (row, rIdx) {
-                    const slotsHtml = row.slots.map(function (wineId, sIdx) {
-                        const w = wineId ? wines.find(function (x) { return String(x.id) === String(wineId); }) : null;
-                        if (!w) {
-                            return '<button type="button" class="rack-slot" data-action="pick-rack-slot" data-row="' + rIdx + '" data-slot="' + sIdx + '">' +
-                                '<div class="slot-cap empty">+</div>' +
-                                '<div class="slot-name">Vuoto</div>' +
-                            '</button>';
-                        }
-                        const col = getTypeCircleColor(w.tipologia);
-                        return '<button type="button" class="rack-slot" data-action="pick-rack-slot" data-row="' + rIdx + '" data-slot="' + sIdx + '">' +
-                            '<div class="slot-cap filled" style="background:' + col + ';">' +
-                                '<div class="slot-cap-inner">' + String(w.annata).slice(-2) + '</div>' +
+                el.innerHTML = '<div class="wine-list">' + scannedWines.map(function (s, idx) {
+                    const photoSrc = isValidDataUrl(s.photo) ? s.photo : '';
+                    const media = photoSrc
+                        ? '<img src="' + photoSrc + '" width="82" height="142" alt="">'
+                        : buildBottleSilhouetteSvg(s.type || 'Rosso', 142);
+                    const scoreText = (s.estimatedScore != null && !isNaN(Number(s.estimatedScore)))
+                        ? ('★ ' + Number(s.estimatedScore).toFixed(1))
+                        : 'AI';
+                    const ts = s.techSheet || {};
+                    const reviewsUrl = buildOnlineReviewsUrl([s.producer, s.name].filter(Boolean).join(' '));
+                    return '<div class="h-wine-card" style="cursor:default;">' +
+                        '<div class="h-wine-main">' +
+                            '<div class="h-thumb-box">' +
+                                '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(s.type || 'Rosso') + ';"></div>' +
+                                '<span class="overlay-badge left">' + escapeHtml(s.vintage || '—') + '</span>' +
+                                '<span class="overlay-badge right">' + escapeHtml(scoreText) + '</span>' +
+                                media +
                             '</div>' +
-                            '<div class="slot-name">' + escapeHtml(w.nome) + '</div>' +
-                        '</button>';
-                    }).join('');
-
-                    return '<div class="rack-shelf-card">' +
-                        '<div class="rack-shelf-head">' +
-                            '<span class="rack-shelf-title">' + escapeHtml(row.name) + ' (' + row.slots.filter(Boolean).length + '/' + row.slots.length + ')</span>' +
-                            '<button type="button" class="btn-danger" style="padding:5px 10px; font-size:12px;" data-action="del-rack-row" data-row="' + rIdx + '">Elimina</button>' +
+                            '<div class="h-wine-body">' +
+                                '<div>' +
+                                    '<div class="h-wine-prod">' + escapeHtml(s.producer || s.type || 'Vino scansionato') + '</div>' +
+                                    '<div class="h-wine-name">' + escapeHtml(s.name || 'Etichetta') + '</div>' +
+                                    '<div class="h-wine-region">' + escapeHtml([s.region, s.grapes].filter(Boolean).join(' · ') || '—') + '</div>' +
+                                '</div>' +
+                                '<div style="font-size:12px; color:#E5E7EB; line-height:1.4; margin-top:4px;">' +
+                                    (s.reviewSummary ? escapeHtml(s.reviewSummary) : '') +
+                                '</div>' +
+                            '</div>' +
                         '</div>' +
-                        '<div class="wood-board"><div class="wood-slots">' + slotsHtml + '</div></div>' +
+                        '<div class="tech-grid" style="margin-top:4px;">' +
+                            '<div class="tech-item" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Temperatura</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.temperatura || '—') + '</div></div>' +
+                            '<div class="tech-item" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Gradazione</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.gradazione || '—') + '</div></div>' +
+                            '<div class="tech-item full" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Affinamento</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(ts.affinamento || s.notes || '—') + '</div></div>' +
+                            '<div class="tech-item full" style="background:#3A3F47; color:#FFF;"><div class="tech-label" style="color:#FBBF24;">Abbinamenti</div><div class="tech-val" style="color:#FFF;">' + escapeHtml(s.pairings || '—') + '</div></div>' +
+                        '</div>' +
+                        '<div class="h-wine-footer" style="flex-wrap:wrap;">' +
+                            '<a href="' + reviewsUrl + '" target="_blank" rel="noopener" class="btn-secondary" style="padding:7px 10px; font-size:12px; text-decoration:none; background:#2A2E35; color:#FFF; border-color:#5A6270;">🌐 Recensioni</a>' +
+                            '<div style="display:flex; gap:6px;">' +
+                                '<button type="button" class="btn-primary" style="padding:7px 12px; font-size:12px;" data-action="scanned-add-to-cellar" data-idx="' + idx + '">+ In cantina</button>' +
+                                '<button type="button" class="btn-danger" style="padding:7px 10px; font-size:12px;" data-action="scanned-delete" data-idx="' + idx + '">🗑️</button>' +
+                            '</div>' +
+                        '</div>' +
                     '</div>';
-                }).join('');
-
-                html += '<button type="button" class="rack-cta-btn" style="display:block; margin:16px auto 0;" data-action="add-rack-row">+ Aggiungi una nuova fila</button>';
-                el.innerHTML = html;
+                }).join('') + '</div>';
             }
 
             /* =================================================================
@@ -3563,6 +3616,7 @@
                         '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
                             '<span class="phase-pill ' + mat.cls + '">Fase: ' + mat.label + '</span>' +
                             (exp ? '<span class="phase-pill warn">⚠️ Entro ' + w.anno_fine + '</span>' : '') +
+                                        (w.status === 'history' && w.userRating != null ? '<span class="phase-pill peak">★ ' + w.userRating.toFixed(1) + '/5</span>' : '') +
                             '<span class="phase-pill">' + match.score + '% Gusto</span>' +
                         '</div>' +
                     '</div>' +
@@ -3942,6 +3996,49 @@
                 renderAll();
             }
 
+            function openRemoveWineModal(wineId) {
+                const w = wines.find(function (x) { return String(x.id) === String(wineId); });
+                if (!w) return;
+                pendingRemoveWineId = String(w.id);
+                document.getElementById('remove-modal-title').textContent = 'Rimuovi bottiglia';
+                document.getElementById('remove-wine-subtitle').textContent = 'Cosa vuoi fare con "' + w.nome + ' (' + w.annata + ')" (x' + w.quantita + ')?';
+                document.getElementById('remove-step-choice').classList.remove('hidden');
+                document.getElementById('remove-step-rating').classList.add('hidden');
+                document.getElementById('remove-rating-footer').classList.add('hidden');
+                document.getElementById('remove-wine-modal').classList.remove('hidden');
+            }
+
+            function closeRemoveWineModal() {
+                pendingRemoveWineId = null;
+                document.getElementById('remove-wine-modal').classList.add('hidden');
+            }
+
+            function transferScannedEntryToForm(entry) {
+                const d = entry || {};
+                const p = d.profile || {};
+                openFormModal(null);
+                if (d.photo && isValidDataUrl(d.photo)) updateFormPhotoPreview(d.photo, d.photo);
+                if (d.name) document.getElementById('wine-name').value = d.name;
+                if (d.producer) document.getElementById('wine-producer').value = d.producer;
+                if (d.vintage) { document.getElementById('wine-year').value = d.vintage; lastCalculatedVintage = parseInt(d.vintage, 10) || CURRENT_YEAR; }
+                if (d.type && ['Rosso', 'Bianco', 'Bollicine', 'Rosato'].indexOf(d.type) !== -1) document.getElementById('wine-type').value = d.type;
+                if (d.region) document.getElementById('wine-region').value = d.region;
+                if (d.grapes) document.getElementById('wine-grapes').value = d.grapes;
+                if (d.price != null) document.getElementById('wine-price').value = d.price;
+                if (d.startYear) document.getElementById('wine-start').value = d.startYear;
+                if (d.peakYear) document.getElementById('wine-peak').value = d.peakYear;
+                if (d.endYear) document.getElementById('wine-end').value = d.endYear;
+                if (d.pairings) document.getElementById('wine-pairings').value = d.pairings;
+                if (d.notes) document.getElementById('wine-notes').value = d.notes;
+                if (p.body != null) document.getElementById('wine-corpo').value = clamp(p.body, 0, 100, 65);
+                if (p.tannin != null) document.getElementById('wine-tannino').value = clamp(p.tannin, 0, 100, 55);
+                if (p.dryness != null) document.getElementById('wine-secchezza').value = clamp(p.dryness, 0, 100, 15);
+                if (p.acidity != null) document.getElementById('wine-acidita').value = clamp(p.acidity, 0, 100, 60);
+                if (p.bubbles != null) document.getElementById('wine-bollicine').value = clamp(p.bubbles, 0, 100, 0);
+                syncFormSliders();
+                document.getElementById('form-recalc-btn').classList.remove('hidden');
+            }
+
             function openQuickDrinkPicker() {
                 const cellar = getActiveCellarWines();
                 document.getElementById('picker-title').textContent = 'Rimuovi / Stappa una bottiglia';
@@ -4096,7 +4193,7 @@
                         'Rispondi SOLO con JSON valido in italiano: ' +
                         '{"name":"","producer":"","vintage":' + (CURRENT_YEAR - 2) + ',"type":"Rosso|Bianco|Bollicine|Rosato","region":"","grapes":"","price":25,' +
                         '"estimatedScore":4.0,"reviewSummary":"2 frasi sintetiche su stile, punteggio medio tipico e rapporto qualità/prezzo",' +
-                        '"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
+                        '"startYear":2025,"peakYear":2028,"endYear":2032,"notes":"","pairings":"","techSheet":{"affinamento":"","temperatura":"","gradazione":"","decantazione":"","calice":"","vinificazione":"","caratteristiche":""},"profile":{"body":65,"tannin":55,"dryness":15,"acidity":60,"bubbles":0}}.';
 
                     const res = await fetchGeminiWithFallback({
                         model: getSelectedModel(),
@@ -4109,6 +4206,14 @@
                     });
 
                     lastScannedData = res.data || {};
+                    const scannedEntry = Object.assign({}, lastScannedData, {
+                        id: 'scan_' + Date.now(),
+                        scannedAt: Date.now(),
+                        photo: processed.thumb || processed.full || ''
+                    });
+                    scannedWines.unshift(scannedEntry);
+                    saveScannedWines();
+                    renderRack3D();
                     const qText = [lastScannedData.producer, lastScannedData.name, lastScannedData.vintage].filter(Boolean).join(' ').trim();
                     const manualInp = document.getElementById('scanner-manual-query');
                     if (manualInp && qText) manualInp.value = qText;
@@ -4399,6 +4504,7 @@
                         else if (which === 'lightbox') document.getElementById('lightbox-modal').classList.add('hidden');
                         else if (which === 'scanner') document.getElementById('scanner-modal').classList.add('hidden');
                         else if (which === 'privacy') document.getElementById('privacy-modal').classList.add('hidden');
+                        else if (which === 'remove-wine') closeRemoveWineModal();
                         return;
                     }
 
@@ -4445,6 +4551,51 @@
                             }
                             return;
                         }
+                                                if (action === 'remove-choice-drunk') {
+                            const w = wines.find(function (x) { return String(x.id) === String(pendingRemoveWineId); });
+                            if (!w) return;
+                            document.getElementById('remove-rating-wine-name').textContent = w.nome + ' (' + w.annata + ')';
+                            document.getElementById('remove-rating-slider').value = w.userRating != null ? w.userRating : 4;
+                            document.getElementById('remove-rating-val').textContent = Number(document.getElementById('remove-rating-slider').value).toFixed(1) + ' / 5 ★';
+                            document.getElementById('remove-rating-note').value = w.drunkNote || '';
+                            document.getElementById('remove-step-choice').classList.add('hidden');
+                            document.getElementById('remove-step-rating').classList.remove('hidden');
+                            document.getElementById('remove-rating-footer').classList.remove('hidden');
+                            return;
+                        }
+                        if (action === 'remove-choice-gift') {
+                            const w = wines.find(function (x) { return String(x.id) === String(pendingRemoveWineId); });
+                            if (!w) return;
+                            if (w.quantita > 1) { w.quantita -= 1; } else { wines = wines.filter(function (x) { return String(x.id) !== String(w.id); }); delete photoCache[String(w.id)]; idbDeletePhoto(w.id); }
+                            saveWines(); closeRemoveWineModal(); closeDetailModal(); renderAll();
+                            showToast('Bottiglia segnata come regalata 🎁', 'success');
+                            return;
+                        }
+                        if (action === 'remove-choice-edit') {
+                            const w = wines.find(function (x) { return String(x.id) === String(pendingRemoveWineId); });
+                            if (!w) return;
+                            closeRemoveWineModal();
+                            openConfirmModal('Elimina dalla cantina', 'Vuoi eliminare definitivamente "' + w.nome + ' (' + w.annata + ')" dalla cantina?', 'Elimina', function () {
+                                const delId = String(w.id);
+                                wines = wines.filter(function (x) { return String(x.id) !== delId; });
+                                delete photoCache[delId]; idbDeletePhoto(delId);
+                                saveWines(); closeDetailModal(); renderAll();
+                                showToast('Bottiglia eliminata.');
+                            });
+                            return;
+                        }
+                        if (action === 'scanned-add-to-cellar') {
+                            const idx = Number(actionEl.getAttribute('data-idx'));
+                            if (scannedWines[idx]) transferScannedEntryToForm(scannedWines[idx]);
+                            return;
+                        }
+                        if (action === 'scanned-delete') {
+                            const idx = Number(actionEl.getAttribute('data-idx'));
+                            scannedWines.splice(idx, 1);
+                            saveScannedWines(); renderRack3D();
+                            showToast('Vino scansionato rimosso.');
+                            return;
+                        }
                         if (action === 'open-add') { openFormModal(null); return; }
                         if (action === 'open-scanner') { openScannerModal(); return; }
                         if (action === 'scanner-add-to-cellar') { transferScannedToForm(); return; }
@@ -4464,7 +4615,7 @@
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
                         if (action === 'open-quick-drink') { openQuickDrinkPicker(); return; }
-                        if (action === 'quick-drink-confirm') { drinkOneBottle(id); document.getElementById('picker-modal').classList.add('hidden'); return; }
+                        if (action === 'quick-drink-confirm') { document.getElementById('picker-modal').classList.add('hidden'); openRemoveWineModal(id); return; }
                         if (action === 'open-detail') { openDetailModal(id); return; }
                         if (action === 'open-detail-from-picker') { document.getElementById('picker-modal').classList.add('hidden'); openDetailModal(id); return; }
                         if (action === 'load-samples') { loadSampleWines(); return; }
@@ -4651,15 +4802,52 @@
             });
 
             safeOn('detail-delete-btn', 'click', function () {
-                const w = wines.find(function (x) { return String(x.id) === String(currentDetailId); });
+                const id = currentDetailId;
+                if (!id) return;
+                openRemoveWineModal(id);
+            });
+
+                        safeOn('remove-rating-slider', 'input', function (e) {
+                document.getElementById('remove-rating-val').textContent = Number(e.target.value).toFixed(1) + ' / 5 ★';
+            });
+            safeOn('remove-rating-back-btn', 'click', function () {
+                document.getElementById('remove-step-rating').classList.add('hidden');
+                document.getElementById('remove-rating-footer').classList.add('hidden');
+                document.getElementById('remove-step-choice').classList.remove('hidden');
+            });
+            safeOn('remove-rating-save-btn', 'click', function () {
+                const w = wines.find(function (x) { return String(x.id) === String(pendingRemoveWineId); });
                 if (!w) return;
-                openConfirmModal('Elimina bottiglia', 'Vuoi eliminare definitivamente "' + w.nome + ' (' + w.annata + ')"?', 'Elimina', function () {
-                    const id = String(w.id);
-                    wines = wines.filter(function (x) { return String(x.id) !== id; });
-                    delete photoCache[id]; idbDeletePhoto(id);
-                    saveWines(); closeDetailModal(); renderAll();
-                    showToast('Bottiglia eliminata.');
-                });
+                const rating = Number(document.getElementById('remove-rating-slider').value) || 4;
+                const note = (document.getElementById('remove-rating-note').value || '').trim();
+                w.userRating = rating;
+                w.drunkNote = note;
+                w.drunkDate = new Date().toISOString().slice(0, 10);
+                if (w.quantita > 1) {
+                    w.quantita -= 1;
+                    // Create a separate copy in Stappati so the remaining bottles stay in cellar
+                    const drunkCopy = normalizeWine(Object.assign({}, w, {
+                        id: String(Date.now()),
+                        status: 'history',
+                        quantita: 1,
+                        userRating: rating,
+                        drunkNote: note,
+                        drunkDate: w.drunkDate,
+                        updatedAt: Date.now()
+                    }));
+                    wines.unshift(drunkCopy);
+                    const origPhoto = getWinePhoto(w);
+                    if (origPhoto) { photoCache[drunkCopy.id] = origPhoto; idbSetPhoto(drunkCopy.id, origPhoto); }
+                } else {
+                    w.quantita = 0;
+                    w.status = 'history';
+                }
+                w.updatedAt = Date.now();
+                saveWines();
+                closeRemoveWineModal();
+                closeDetailModal();
+                renderAll();
+                showToast('Salvato in Stappati con ' + rating.toFixed(1) + ' ★', 'success');
             });
 
             safeOn('confirm-ok-btn', 'click', function () {
@@ -4769,6 +4957,10 @@
                 const rawRack = JSON.parse(localStorage.getItem(KEY_RACK) || '[]');
                 if (Array.isArray(rawRack)) rackRows = rawRack;
             } catch (e) { rackRows = []; }
+            try {
+                const rawScanned = JSON.parse(localStorage.getItem(KEY_SCANNED) || '[]');
+                if (Array.isArray(rawScanned)) scannedWines = rawScanned;
+            } catch (e) { scannedWines = []; }
 
             syncUserNameUI();
             syncTasteUI();
@@ -4784,7 +4976,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.1', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=6.2', { scope: './' });
         }
     </script>
 </body>
