@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enikastwine-v8.30';
+const CACHE_NAME = 'enikastwine-v8.31';
 const ASSETS = [
   './',
   './index.html',

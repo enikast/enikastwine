@@ -1679,6 +1679,79 @@
             color: var(--ok-text);
             cursor: default;
         }
+        .profile-sessions-wrap {
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .profile-sessions-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+        .profile-sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 132px;
+            overflow-y: auto;
+        }
+        .profile-session-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-soft-2);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .profile-session-item.active {
+            background: var(--caramel-soft);
+            border-color: var(--caramel);
+        }
+        .profile-session-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+        .profile-session-time {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .profile-session-preview {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .profile-session-del {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid #FECACA;
+            background: var(--danger-bg);
+            color: var(--danger);
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .profile-session-del:active { transform: scale(0.92); }
 
 
         .chef-pantry-box {
@@ -2145,7 +2218,7 @@
         <section id="tab-vini" class="hidden">
             <div class="page-header">
                 <h1>I miei vini</h1>
-                <div style="display:flex; align-items:center; gap:8px;"><button type="button" class="icon-square-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni" style="color:#8B1E2E; border-color:#F3C6CC; background:#FFF5F6;"><svg viewBox="0 0 24 24" style="width:20px; height:20px; fill:#8B1E2E; stroke:none;"><path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v8.5A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5H9Zm3 4.25a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2.1a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/></svg></button><button type="button" class="header-pill-add-btn" data-action="open-add" title="Aggiungi vino"><span>+</span><span>Aggiungi vino</span></button></div>
+                <div style="display:flex; align-items:center; gap:8px;"><button type="button" class="header-pill-add-btn" data-action="open-add" title="Aggiungi vino"><span>+</span><span>Aggiungi vino</span></button></div>
             </div>
             <div class="page-content">
                 <div class="seg-bar">
@@ -2556,12 +2629,16 @@
                 <div class="profile-sommelier-box" id="profile-sommelier-box">
                     <div class="profile-sommelier-head">
                         <strong style="font-size:15px;">🍷 Dialoga con il Sommelier</strong>
-                        <button type="button" id="profile-sommelier-reset-btn" class="btn-secondary" style="padding:5px 10px; font-size:11.5px;">Nuovo dialogo</button>
+                        <button type="button" id="profile-sommelier-reset-btn" class="btn-secondary" style="padding:5px 10px; font-size:11.5px;">+ Nuovo dialogo</button>
                     </div>
                     <div class="profile-mode-row" id="profile-sommelier-modes">
                         <button type="button" class="profile-mode-chip active" data-profile-mode="acquisto">🛒 Consigli acquisto</button>
                         <button type="button" class="profile-mode-chip" data-profile-mode="formale">🍷 Dialogo sommelier</button>
                         <button type="button" class="profile-mode-chip" data-profile-mode="info">ℹ️ Info cantina &amp; gusto</button>
+                    </div>
+                    <div class="profile-sessions-wrap hidden" id="profile-sommelier-sessions-wrap">
+                        <div class="profile-sessions-label" id="profile-sommelier-sessions-label">Conversazioni</div>
+                        <div class="profile-sessions-list" id="profile-sommelier-sessions"></div>
                     </div>
                     <div class="sommelier-chips" id="profile-sommelier-chips"></div>
                     <div class="profile-chat-log" id="profile-sommelier-log"></div>
@@ -2875,7 +2952,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.30):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.31):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -2904,6 +2981,7 @@
             const KEY_USERNAME = 'enikastwine_user_name_v1';
             const KEY_NAV_STATE = 'enikastwine_nav_state_v1';
             const KEY_TASTE_AI_VERDICT = 'enikastwine_taste_ai_verdict_v1';
+            const KEY_PROFILE_CHATS = 'enikastwine_profile_sommelier_chats_v1';
 
             const KEY_MODELS_CACHE = 'enikastwine_available_models_v1';
             let DEFAULT_MODEL = 'gemini-2.5-flash-lite';
@@ -5519,6 +5597,7 @@
 
                 if (!hasSources) {
                     wrap.innerHTML = '<p style="font-size:13.5px; color:var(--text-secondary); text-align:center; padding:8px 0 4px;">Aggiungi vini in cantina, nei preferiti o valuta i vini bevuti per attivare le barre del tuo palato.</p>';
+                    syncProfileSommelierUI(false);
                     return;
                 }
 
@@ -5965,13 +6044,15 @@
 
             safeOn('sommelier-send-btn', 'click', function () { sendSommelierQuestion(null); });
             let profileSommelierMode = 'acquisto';
-            let profileSommelierHistory = [];
+            let profileSommelierSessions = [];
+            let activeProfileSessionId = null;
             let lastTasteAnalysisSummary = '';
             let lastProfileRecommendedWines = [];
 
             function getProfileModeMeta(mode) {
                 if (mode === 'formale') {
                     return {
+                        icon: '🍷',
                         label: 'Dialogo sommelier',
                         placeholder: 'Parla di vini, annate, territori o chiedi un consiglio...',
                         chips: [
@@ -5984,6 +6065,7 @@
                 }
                 if (mode === 'info') {
                     return {
+                        icon: 'ℹ️',
                         label: 'Info cantina & gusto',
                         placeholder: 'Chiedi informazioni su giacenze, apici o equilibrio...',
                         chips: [
@@ -5995,6 +6077,7 @@
                     };
                 }
                 return {
+                    icon: '🛒',
                     label: 'Consigli acquisto',
                     placeholder: 'Chiedi che bottiglie comprare o comanda di salvarle nei Preferiti...',
                     chips: [
@@ -6004,6 +6087,70 @@
                     ],
                     greeting: "Possiamo proseguire dall'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini vale davvero la pena acquistare."
                 };
+            }
+
+            function formatSessionTimestamp(ts) {
+                const d = new Date(Number(ts) || Date.now());
+                const pad = function (n) { return n < 10 ? ('0' + n) : String(n); };
+                return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+            }
+
+            function saveProfileSommelierSessions() {
+                try {
+                    const trimmed = profileSommelierSessions.slice(0, 30);
+                    localStorage.setItem(KEY_PROFILE_CHATS, JSON.stringify(trimmed));
+                } catch (e) {}
+            }
+
+            function loadProfileSommelierSessions() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(KEY_PROFILE_CHATS) || '[]');
+                    if (Array.isArray(raw)) {
+                        profileSommelierSessions = raw.filter(function (s) {
+                            return s && s.id && Array.isArray(s.messages);
+                        });
+                    }
+                } catch (e) {
+                    profileSommelierSessions = [];
+                }
+                if (profileSommelierSessions.length > 0 && !activeProfileSessionId) {
+                    activeProfileSessionId = profileSommelierSessions[0].id;
+                    profileSommelierMode = profileSommelierSessions[0].mode || 'acquisto';
+                }
+            }
+
+            function sessionHasUserMessages(s) {
+                return Boolean(s && Array.isArray(s.messages) && s.messages.some(function (m) { return m.role === 'user'; }));
+            }
+
+            function createProfileSommelierSession(mode) {
+                const m = mode || profileSommelierMode || 'acquisto';
+                const meta = getProfileModeMeta(m);
+                const sess = {
+                    id: 'ps_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+                    createdAt: Date.now(),
+                    mode: m,
+                    messages: [{ role: 'ai', text: meta.greeting, meta: meta.label }],
+                    recommendedWines: []
+                };
+                profileSommelierSessions.unshift(sess);
+                activeProfileSessionId = sess.id;
+                profileSommelierMode = m;
+                lastProfileRecommendedWines = [];
+                saveProfileSommelierSessions();
+                return sess;
+            }
+
+            function getActiveProfileSession() {
+                let s = profileSommelierSessions.find(function (x) { return x.id === activeProfileSessionId; });
+                if (!s && profileSommelierSessions.length > 0) {
+                    s = profileSommelierSessions[0];
+                    activeProfileSessionId = s.id;
+                }
+                if (!s) {
+                    s = createProfileSommelierSession(profileSommelierMode);
+                }
+                return s;
             }
 
             function saveRecommendedWineToFavorites(rawWine) {
@@ -6042,6 +6189,48 @@
                 const meta = getProfileModeMeta(profileSommelierMode);
                 chipsEl.innerHTML = meta.chips.map(function (c) {
                     return '<button type="button" class="sommelier-chip" data-action="profile-sommelier-chip" data-q="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+                }).join('');
+            }
+
+            function renderProfileSommelierSessionsList() {
+                const wrap = document.getElementById('profile-sommelier-sessions-wrap');
+                const labelEl = document.getElementById('profile-sommelier-sessions-label');
+                const listEl = document.getElementById('profile-sommelier-sessions');
+                if (!wrap || !listEl) return;
+
+                const visibleSessions = profileSommelierSessions.filter(function (s) {
+                    return sessionHasUserMessages(s) || profileSommelierSessions.length > 1;
+                });
+
+                if (visibleSessions.length === 0) {
+                    wrap.classList.add('hidden');
+                    listEl.innerHTML = '';
+                    return;
+                }
+
+                wrap.classList.remove('hidden');
+                if (labelEl) {
+                    labelEl.textContent = visibleSessions.length > 1
+                        ? ('Conversazioni salvate (' + visibleSessions.length + ')')
+                        : 'Conversazione attiva';
+                }
+
+                listEl.innerHTML = visibleSessions.map(function (s) {
+                    const isAct = s.id === activeProfileSessionId;
+                    const meta = getProfileModeMeta(s.mode);
+                    const firstUserMsg = s.messages.find(function (m) { return m.role === 'user'; });
+                    const preview = firstUserMsg ? firstUserMsg.text : 'Nuova conversazione';
+                    return '<div class="profile-session-item' + (isAct ? ' active' : '') + '" data-action="profile-select-session" data-session-id="' + escapeHtml(s.id) + '">' +
+                        '<div class="profile-session-main">' +
+                            '<div class="profile-session-time">' +
+                                '<span>' + meta.icon + '</span>' +
+                                '<span>' + escapeHtml(formatSessionTimestamp(s.createdAt)) + '</span>' +
+                                '<span style="font-weight:600; color:var(--text-secondary);">· ' + escapeHtml(meta.label) + '</span>' +
+                            '</div>' +
+                            '<div class="profile-session-preview">' + escapeHtml(preview) + '</div>' +
+                        '</div>' +
+                        '<button type="button" class="profile-session-del" data-action="profile-delete-session" data-session-id="' + escapeHtml(s.id) + '" title="Elimina conversazione">🗑️</button>' +
+                    '</div>';
                 }).join('');
             }
 
@@ -6094,7 +6283,35 @@
                 log.scrollTop = log.scrollHeight;
             }
 
-            function syncProfileSommelierUI(resetLog) {
+            function renderActiveProfileSessionLog() {
+                const log = document.getElementById('profile-sommelier-log');
+                if (!log) return;
+                const sess = getActiveProfileSession();
+                lastProfileRecommendedWines = Array.isArray(sess.recommendedWines) ? sess.recommendedWines.slice() : [];
+                log.innerHTML = '';
+                sess.messages.forEach(function (m) {
+                    appendProfileSommelierBubble(m.role, m.text, m.meta, m.recWines, m.savedNames);
+                });
+            }
+
+            function syncProfileSommelierUI(createNew) {
+                if (createNew) {
+                    const cur = profileSommelierSessions.find(function (x) { return x.id === activeProfileSessionId; });
+                    if (cur && !sessionHasUserMessages(cur)) {
+                        const meta = getProfileModeMeta(profileSommelierMode);
+                        cur.mode = profileSommelierMode;
+                        cur.createdAt = Date.now();
+                        cur.messages = [{ role: 'ai', text: meta.greeting, meta: meta.label }];
+                        cur.recommendedWines = [];
+                        saveProfileSommelierSessions();
+                    } else {
+                        createProfileSommelierSession(profileSommelierMode);
+                    }
+                } else {
+                    const sess = getActiveProfileSession();
+                    profileSommelierMode = sess.mode || profileSommelierMode || 'acquisto';
+                }
+
                 document.querySelectorAll('[data-profile-mode]').forEach(function (btn) {
                     btn.classList.toggle('active', btn.getAttribute('data-profile-mode') === profileSommelierMode);
                 });
@@ -6102,18 +6319,12 @@
                 const inp = document.getElementById('profile-sommelier-input');
                 if (inp) inp.placeholder = meta.placeholder;
                 renderProfileSommelierChips();
-
-                const log = document.getElementById('profile-sommelier-log');
-                if (!log) return;
-                if (resetLog || profileSommelierHistory.length === 0) {
-                    profileSommelierHistory = [{ role: 'ai', text: meta.greeting, meta: meta.label }];
-                    lastProfileRecommendedWines = [];
-                    log.innerHTML = '';
-                    appendProfileSommelierBubble('ai', meta.greeting, meta.label);
-                }
+                renderProfileSommelierSessionsList();
+                renderActiveProfileSessionLog();
             }
 
             function buildProfileContextPrompt(userQuestion) {
+                const sess = getActiveProfileSession();
                 const cellar = getActiveCellarWines();
                 const favorites = wines.filter(function (w) { return w.status === 'wishlist'; });
                 const rated = getRatedDrunkWines();
@@ -6131,7 +6342,7 @@
                     return '- ' + w.nome + ' ' + w.annata + ' (voto ' + Number(w.userRating).toFixed(1) + '/5)';
                 }).join('\n');
 
-                const recentHistory = profileSommelierHistory.slice(-6).map(function (m) {
+                const recentHistory = sess.messages.slice(-6).map(function (m) {
                     return (m.role === 'user' ? 'Utente' : 'Sommelier') + ': ' + m.text;
                 }).join('\n');
 
@@ -6168,8 +6379,15 @@
                 if (!q) return;
                 if (customText == null && inp) inp.value = '';
 
+                const sess = getActiveProfileSession();
+                const wasEmpty = !sessionHasUserMessages(sess);
+                if (wasEmpty) {
+                    sess.createdAt = Date.now();
+                }
+                sess.messages.push({ role: 'user', text: q });
+                saveProfileSommelierSessions();
+                renderProfileSommelierSessionsList();
                 appendProfileSommelierBubble('user', q);
-                profileSommelierHistory.push({ role: 'user', text: q });
 
                 if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
                 try {
@@ -6182,6 +6400,7 @@
 
                     if (recWines.length > 0) {
                         lastProfileRecommendedWines = recWines;
+                        sess.recommendedWines = recWines;
                     }
 
                     let finalToSave = toSave;
@@ -6203,8 +6422,9 @@
 
                     const meta = getProfileModeMeta(profileSommelierMode).label + ' · ' + (MODEL_LABELS[res.usedModel] || res.usedModel);
                     const showButtons = finalToSave.length === 0 ? recWines : [];
+                    sess.messages.push({ role: 'ai', text: replyText, meta: meta, recWines: showButtons, savedNames: savedNames });
+                    saveProfileSommelierSessions();
                     appendProfileSommelierBubble('ai', replyText, meta, showButtons, savedNames);
-                    profileSommelierHistory.push({ role: 'ai', text: replyText, meta: meta });
                 } catch (err) {
                     const msg = err.message === 'NO_API_KEY'
                         ? 'Chiave API Gemini mancante: inseriscila dalle Impostazioni.'
@@ -6216,6 +6436,30 @@
             }
 
             document.addEventListener('click', function (e) {
+                const delSessBtn = e.target.closest('[data-action="profile-delete-session"]');
+                if (delSessBtn) {
+                    e.stopPropagation();
+                    const sid = delSessBtn.getAttribute('data-session-id');
+                    profileSommelierSessions = profileSommelierSessions.filter(function (s) { return s.id !== sid; });
+                    if (activeProfileSessionId === sid) {
+                        activeProfileSessionId = profileSommelierSessions.length > 0 ? profileSommelierSessions[0].id : null;
+                    }
+                    saveProfileSommelierSessions();
+                    syncProfileSommelierUI(false);
+                    showToast('Conversazione eliminata.');
+                    return;
+                }
+                const selSess = e.target.closest('[data-action="profile-select-session"]');
+                if (selSess) {
+                    const sid = selSess.getAttribute('data-session-id');
+                    const found = profileSommelierSessions.find(function (s) { return s.id === sid; });
+                    if (found) {
+                        activeProfileSessionId = found.id;
+                        profileSommelierMode = found.mode || 'acquisto';
+                        syncProfileSommelierUI(false);
+                    }
+                    return;
+                }
                 const modeChip = e.target.closest('[data-profile-mode]');
                 if (modeChip) {
                     profileSommelierMode = modeChip.getAttribute('data-profile-mode') || 'acquisto';
@@ -6257,8 +6501,6 @@
                 if (e.key === 'Enter') { e.preventDefault(); sendProfileSommelierMessage(null); }
             });
             safeOn('profile-sommelier-reset-btn', 'click', function () {
-                profileSommelierHistory = [];
-                lastProfileRecommendedWines = [];
                 syncProfileSommelierUI(true);
             });
 
@@ -6705,6 +6947,7 @@
             } catch (e) {}
 
             loadPantry();
+            loadProfileSommelierSessions();
             loadCachedModels();
             syncUserNameUI();
             syncTasteUI();
@@ -6720,7 +6963,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.30', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.31', { scope: './' });
         }
     </script>
 </body>
