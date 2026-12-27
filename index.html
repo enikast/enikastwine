@@ -433,6 +433,12 @@
             transform: none !important;
         }
 
+        .v-bottle-media img {
+            object-fit: cover !important;
+            object-position: center center !important;
+            padding: 0 !important;
+        }
+
         .v-card-meta {
             text-align: center;
             margin-bottom: 10px;
@@ -685,6 +691,12 @@
             box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
             flex-shrink: 0;
             transform: none !important;
+        }
+
+        .h-thumb-box img {
+            object-fit: cover !important;
+            object-position: center center !important;
+            padding: 0 !important;
         }
 
         .overlay-badge {
@@ -3038,7 +3050,7 @@
                             try {
                                 const w = img.naturalWidth || img.width || 0;
                                 const h = img.naturalHeight || img.height || 0;
-                                resolve({ full: drawToJpeg(img, w, h, 600, 0.78), thumb: drawToJpeg(img, w, h, 180, 0.65) });
+                                resolve({ full: drawToJpeg(img, w, h, 600, 0.78), thumb: drawToJpeg(img, w, h, 280, 0.72) });
                             } catch (err) { reject(err); }
                         };
                         img.onerror = function () { reject(new Error('Image decode error')); };
@@ -3054,7 +3066,7 @@
                     let bmp = null;
                     try {
                         bmp = await createImageBitmap(file);
-                        res = { full: drawToJpeg(bmp, bmp.width, bmp.height, 600, 0.78), thumb: drawToJpeg(bmp, bmp.width, bmp.height, 180, 0.65) };
+                        res = { full: drawToJpeg(bmp, bmp.width, bmp.height, 600, 0.78), thumb: drawToJpeg(bmp, bmp.width, bmp.height, 280, 0.72) };
                     } catch (e) { res = null; }
                     finally { if (bmp && typeof bmp.close === 'function') try { bmp.close(); } catch (e) {} }
                 }
@@ -5208,7 +5220,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=6.6', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=6.7', { scope: './' });
         }
     </script>
 </body>
