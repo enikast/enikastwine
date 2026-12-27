@@ -1610,6 +1610,79 @@
             color: #E5E7EB;
         }
         .chef-steps li { margin-bottom: 4px; }
+
+        .chef-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 12px 0 8px;
+        }
+        .chef-dish-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chef-dish-card {
+            background: #2A2E35;
+            border: 1px solid #3E444E;
+            border-radius: 16px;
+            padding: 13px;
+            color: #FFFFFF;
+            transition: border-color 0.15s ease;
+        }
+        .chef-dish-card.expanded {
+            border-color: var(--caramel);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+        .chef-dish-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .chef-dish-preview {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .chef-fullscreen-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 98;
+            background: #1B1E24;
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chef-fs-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid #2F343D;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #14171C;
+        }
+        .chef-fs-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 18px 28px;
+            max-width: 720px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .chef-fs-footer {
+            padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid #2F343D;
+            background: #14171C;
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
         .chef-wine-box {
             background: #3A3F47;
             border: 1px solid rgba(197, 136, 85, 0.45);
@@ -2551,6 +2624,20 @@
         <button type="button" class="lightbox-close" data-close-modal="lightbox">✕</button>
         <img id="lightbox-img" alt="Bottiglia ingrandita">
     </div>
+    <!-- SCHERMO INTERO RICETTA CONFERMATA (SOMMELIER CHEF) -->
+    <div id="chef-fullscreen-modal" class="chef-fullscreen-backdrop hidden">
+        <div class="chef-fs-header">
+            <button type="button" class="btn-secondary" style="background:#2A2E35; color:#FFFFFF; border-color:#4B525C; padding:8px 12px; font-size:13px;" data-action="chef-fs-back">← Altri piatti</button>
+            <span style="font-size:13px; font-weight:800; color:#E6B07E; letter-spacing:0.04em; text-transform:uppercase;">🍳 Modalità Cucina</span>
+            <button type="button" class="btn-danger" style="padding:8px 12px; font-size:13px;" data-action="chef-clear-menu">🗑️ Cancella</button>
+        </div>
+        <div class="chef-fs-body" id="chef-fs-body"></div>
+        <div class="chef-fs-footer">
+            <button type="button" class="btn-secondary" style="flex:1; background:#2A2E35; color:#FFFFFF; border-color:#4B525C;" data-action="chef-fs-back">← Torna al menù</button>
+            <button type="button" class="btn-danger" style="flex:1;" data-action="chef-clear-menu">🗑️ Cancella tutto</button>
+        </div>
+    </div>
+
 
     <!-- FLOATING SOMMELIER AI BUTTON -->
     <button type="button" class="sommelier-fab" data-action="open-sommelier" title="Sommelier Virtuale AI">
@@ -2614,7 +2701,7 @@
                         </div>
                     </div>
 
-                    <button type="button" id="chef-generate-btn" class="btn-primary" style="width:100%;">✨ Crea piatto &amp; abbina dalla cantina</button>
+                    <button type="button" id="chef-generate-btn" class="btn-primary" style="width:100%;">✨ Proponi menù di piatti &amp; abbinamenti</button>
                     <div id="chef-feedback" class="gemini-feedback hidden"></div>
                     <div id="chef-result" class="hidden"></div>
                 </div>
@@ -4722,6 +4809,115 @@
                 if (sommelierMode === 'chef') renderPantryTags();
             }
 
+            let chefDishes = [];
+            let chefExpandedIdx = -1;
+            let chefUsedModel = '';
+
+            function clearChefMenu() {
+                chefDishes = [];
+                chefExpandedIdx = -1;
+                chefUsedModel = '';
+                const out = document.getElementById('chef-result');
+                const fb = document.getElementById('chef-feedback');
+                const fs = document.getElementById('chef-fullscreen-modal');
+                if (out) { out.innerHTML = ''; out.classList.add('hidden'); }
+                if (fb) fb.classList.add('hidden');
+                if (fs) fs.classList.add('hidden');
+                showToast('Menù piatti cancellato.');
+            }
+
+            function renderChefMenu() {
+                const out = document.getElementById('chef-result');
+                if (!out) return;
+                if (!chefDishes || chefDishes.length === 0) {
+                    out.innerHTML = '';
+                    out.classList.add('hidden');
+                    return;
+                }
+
+                let html = '<div class="chef-menu-header">' +
+                    '<strong style="font-size:14.5px; color:var(--text-primary);">🍽️ Menù proposto (' + chefDishes.length + ' piatti)</strong>' +
+                    '<button type="button" class="btn-danger" style="padding:6px 11px; font-size:12px;" data-action="chef-clear-menu">🗑️ Cancella tutto</button>' +
+                '</div>' +
+                '<div class="chef-dish-list">';
+
+                html += chefDishes.map(function (d, idx) {
+                    const isExp = idx === chefExpandedIdx;
+                    const matchedWine = d.wineId ? wines.find(function (x) { return String(x.id) === String(d.wineId); }) : null;
+                    const wineTitle = d.wineName || (matchedWine ? (matchedWine.nome + ' ' + matchedWine.annata) : 'Vino consigliato');
+                    const stepsHtml = (Array.isArray(d.steps) ? d.steps : []).map(function (s) {
+                        return '<li>' + escapeHtml(s) + '</li>';
+                    }).join('');
+
+                    return '<div class="chef-dish-card' + (isExp ? ' expanded' : '') + '">' +
+                        '<div class="chef-dish-head" data-action="chef-toggle-dish" data-idx="' + idx + '">' +
+                            '<div style="flex:1; min-width:0;">' +
+                                '<div style="font-size:16px; font-weight:800; color:#FFFFFF; line-height:1.25;">' + (idx + 1) + '. ' + escapeHtml(d.dishName || 'Piatto') + '</div>' +
+                                '<div style="font-size:12.5px; color:#E6B07E; margin-top:3px;">🍷 ' + escapeHtml(wineTitle) + '</div>' +
+                            '</div>' +
+                            '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">' +
+                                (d.prepTime ? '<span class="phase-pill" style="background:#3A3F47; border-color:#5A6270; color:#FDE68A; font-size:11px; padding:3px 8px;">⏱️ ' + escapeHtml(d.prepTime) + '</span>' : '') +
+                                '<span style="font-size:12px; color:#D1D5DB; font-weight:700;">' + (isExp ? '▲ Chiudi' : '▼ Vedi ricetta') + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        (isExp
+                            ? '<div class="chef-dish-preview">' +
+                                (d.usedIngredients ? '<div style="font-size:12.5px; color:#D1D5DB; margin-bottom:8px;"><strong>Ingredienti:</strong> ' + escapeHtml(d.usedIngredients) + '</div>' : '') +
+                                (stepsHtml ? '<div style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:#E6B07E; letter-spacing:0.04em;">Preparazione</div><ol class="chef-steps">' + stepsHtml + '</ol>' : '') +
+                                '<div class="chef-wine-box">' +
+                                    '<div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#E6B07E; margin-bottom:2px;">🍷 Abbinamento</div>' +
+                                    '<div style="font-size:14.5px; font-weight:800; color:#FFFFFF;">' + escapeHtml(wineTitle) + '</div>' +
+                                    (d.servingTemp ? '<div style="font-size:12px; color:#FDE68A; margin-top:2px;">Servizio: ' + escapeHtml(d.servingTemp) + '</div>' : '') +
+                                    (d.pairingReason ? '<div style="font-size:12.5px; color:#E5E7EB; margin-top:4px; line-height:1.4;">' + escapeHtml(d.pairingReason) + '</div>' : '') +
+                                '</div>' +
+                                '<div style="display:flex; gap:8px; margin-top:12px;">' +
+                                    '<button type="button" class="btn-primary" style="flex:1; padding:10px 12px; font-size:13.5px;" data-action="chef-confirm-fs" data-idx="' + idx + '">✓ Conferma e apri a schermo intero</button>' +
+                                '</div>' +
+                              '</div>'
+                            : '') +
+                    '</div>';
+                }).join('');
+
+                html += '</div>';
+                if (chefUsedModel) {
+                    html += '<div style="font-size:11px; color:var(--text-secondary); text-align:center; margin-top:10px;">Proposto con ' + escapeHtml(MODEL_LABELS[chefUsedModel] || chefUsedModel) + ' · Tocca un piatto per leggere la preparazione</div>';
+                }
+
+                out.innerHTML = html;
+                out.classList.remove('hidden');
+            }
+
+            function openChefFullscreen(idx) {
+                const d = chefDishes[idx];
+                if (!d) return;
+                const matchedWine = d.wineId ? wines.find(function (x) { return String(x.id) === String(d.wineId); }) : null;
+                const wineTitle = d.wineName || (matchedWine ? (matchedWine.nome + ' ' + matchedWine.annata) : 'Vino consigliato');
+                const stepsHtml = (Array.isArray(d.steps) ? d.steps : []).map(function (s, i) {
+                    return '<li style="margin-bottom:10px; font-size:15.5px; line-height:1.55;">' + escapeHtml(s) + '</li>';
+                }).join('');
+
+                const body = document.getElementById('chef-fs-body');
+                body.innerHTML =
+                    '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">' +
+                        '<h1 style="font-size:24px; font-weight:800; line-height:1.2; color:#FFFFFF;">🍽️ ' + escapeHtml(d.dishName || 'Piatto scelto') + '</h1>' +
+                        (d.prepTime ? '<span class="phase-pill" style="background:#2A2E35; border-color:#5A6270; color:#FDE68A; flex-shrink:0;">⏱️ ' + escapeHtml(d.prepTime) + '</span>' : '') +
+                    '</div>' +
+                    (d.usedIngredients ? '<div style="background:#262A32; border:1px solid #3A404B; border-radius:14px; padding:14px; margin-bottom:16px; font-size:14.5px; color:#E5E7EB;"><div style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:#E6B07E; margin-bottom:5px;">Ingredienti usati</div>' + escapeHtml(d.usedIngredients) + '</div>' : '') +
+                    '<div style="background:#262A32; border:1px solid #3A404B; border-radius:16px; padding:16px; margin-bottom:16px;">' +
+                        '<div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#E6B07E; letter-spacing:0.05em; margin-bottom:10px;">Procedimento passo-passo</div>' +
+                        '<ol style="margin-left:20px; color:#F3F4F6;">' + stepsHtml + '</ol>' +
+                    '</div>' +
+                    '<div class="chef-wine-box" style="padding:16px;">' +
+                        '<div style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:#E6B07E; letter-spacing:0.05em; margin-bottom:4px;">🍷 Vino abbinato dalla tua cantina</div>' +
+                        '<div style="font-size:19px; font-weight:800; color:#FFFFFF;">' + escapeHtml(wineTitle) + '</div>' +
+                        (d.servingTemp ? '<div style="font-size:14px; color:#FDE68A; margin-top:4px; font-weight:700;">Temperatura di servizio: ' + escapeHtml(d.servingTemp) + '</div>' : '') +
+                        (d.pairingReason ? '<div style="font-size:14px; color:#E5E7EB; margin-top:8px; line-height:1.5;">' + escapeHtml(d.pairingReason) + '</div>' : '') +
+                        (matchedWine ? '<button type="button" class="btn-primary" style="width:100%; margin-top:12px; padding:11px 16px;" data-action="open-detail-from-sommelier" data-id="' + escapeHtml(matchedWine.id) + '">Apri scheda bottiglia ›</button>' : '') +
+                    '</div>';
+
+                document.getElementById('chef-fullscreen-modal').classList.remove('hidden');
+            }
+
             async function generateChefDishAndPairing() {
                 addPantryIngredientsFromInput();
                 const fb = document.getElementById('chef-feedback');
@@ -4741,7 +4937,7 @@
                 setSelectedModel(chosenModel);
 
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner"></span> Creo piatto e scelgo il vino...';
+                btn.innerHTML = '<span class="spinner"></span> Preparo il menù di piatti...';
                 fb.classList.add('hidden');
                 out.classList.add('hidden');
 
@@ -4749,23 +4945,23 @@
                     let wineContext = '';
                     if (sommelierWineContext) {
                         const w = sommelierWineContext;
-                        wineContext = 'VINO DA ABBINARE OBBLIGATORIAMENTE: ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', ' + w.vitigni + ').';
+                        wineContext = 'VINO DA ABBINARE OBBLIGATORIAMENTE A TUTTI I PIATTI: ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', ' + w.vitigni + ').';
                     } else if (cellar.length > 0) {
                         const listTxt = cellar.slice(0, 35).map(function (w) {
                             return '- [ID:' + w.id + '] ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', fase:' + getMaturationState(w).label + ')';
                         }).join('\n');
-                        wineContext = 'CANTINA DISPONIBILE (scegli il miglior vino da questa lista):\n' + listTxt;
+                        wineContext = 'CANTINA DISPONIBILE (scegli per ogni piatto il miglior vino da questa lista):\n' + listTxt;
                     } else {
-                        wineContext = 'La cantina è vuota: suggerisci una tipologia di vino ideale da acquistare.';
+                        wineContext = 'La cantina è vuota: suggerisci per ogni piatto una tipologia di vino ideale.';
                     }
 
                     const prompt = 'Sei uno chef italiano pratico e sommelier AIS. ' +
                         'INGREDIENTI DISPONIBILI IN CASA: ' + pantryItems.join(', ') + ' (puoi assumere sale, olio, pepe, aglio/cipolla base). ' +
                         'TEMPO DESIDERATO: ' + timePref + '. ' +
                         wineContext + ' ' +
-                        'Crea UNA ricetta concreta, gustosa e realizzabile subito con questi ingredienti, e abbinala al vino migliore della cantina. ' +
+                        'Proponi 3 PIATTI DIVERSI, concreti e realizzabili subito con questi ingredienti, ciascuno abbinato al vino migliore della cantina. ' +
                         'Rispondi SOLO con JSON valido in italiano, sintetico e diretto: ' +
-                        '{"dishName":"","prepTime":"es. 20 min","usedIngredients":"elenco breve","steps":["passo 1","passo 2","passo 3","passo 4"],"wineId":"ID numerico se presente nella lista altrimenti stringa vuota","wineName":"Nome vino e annata","servingTemp":"es. 16-18 °C","pairingReason":"1-2 frasi concrete sul perché sta bene con il piatto"}.';
+                        '{"dishes":[{"dishName":"","prepTime":"es. 20 min","usedIngredients":"elenco breve","steps":["passo 1","passo 2","passo 3","passo 4"],"wineId":"ID numerico se presente nella lista altrimenti stringa vuota","wineName":"Nome vino e annata","servingTemp":"es. 16-18 °C","pairingReason":"1-2 frasi concrete"}]}.';
 
                     const res = await fetchGeminiWithFallback({
                         model: chosenModel,
@@ -4777,30 +4973,12 @@
                         }
                     });
 
-                    const d = res.data || {};
-                    const stepsHtml = (Array.isArray(d.steps) ? d.steps : []).map(function (s) {
-                        return '<li>' + escapeHtml(s) + '</li>';
-                    }).join('');
-                    const matchedWine = d.wineId ? wines.find(function (x) { return String(x.id) === String(d.wineId); }) : null;
-
-                    out.innerHTML =
-                        '<div class="chef-result-card">' +
-                            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">' +
-                                '<div style="font-size:18px; font-weight:800; color:#FFFFFF; line-height:1.2;">🍽️ ' + escapeHtml(d.dishName || 'Piatto consigliato') + '</div>' +
-                                (d.prepTime ? '<span class="phase-pill" style="background:#3A3F47; border-color:#5A6270; color:#FDE68A; flex-shrink:0;">⏱️ ' + escapeHtml(d.prepTime) + '</span>' : '') +
-                            '</div>' +
-                            (d.usedIngredients ? '<div style="font-size:12.5px; color:#D1D5DB; margin-bottom:8px;"><strong>Ingredienti:</strong> ' + escapeHtml(d.usedIngredients) + '</div>' : '') +
-                            (stepsHtml ? '<div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#E6B07E; letter-spacing:0.04em;">Procedimento rapido</div><ol class="chef-steps">' + stepsHtml + '</ol>' : '') +
-                            '<div class="chef-wine-box">' +
-                                '<div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#E6B07E; letter-spacing:0.04em; margin-bottom:3px;">🍷 Abbinamento dalla cantina</div>' +
-                                '<div style="font-size:15.5px; font-weight:800; color:#FFFFFF;">' + escapeHtml(d.wineName || (matchedWine ? matchedWine.nome + ' ' + matchedWine.annata : 'Vino consigliato')) + '</div>' +
-                                (d.servingTemp ? '<div style="font-size:12.5px; color:#FDE68A; margin-top:2px;">Temperatura di servizio: ' + escapeHtml(d.servingTemp) + '</div>' : '') +
-                                (d.pairingReason ? '<div style="font-size:13px; color:#E5E7EB; margin-top:6px; line-height:1.45;">' + escapeHtml(d.pairingReason) + '</div>' : '') +
-                                (matchedWine ? '<button type="button" class="btn-primary" style="width:100%; margin-top:10px; padding:9px 14px; font-size:13px;" data-action="open-detail-from-sommelier" data-id="' + escapeHtml(matchedWine.id) + '">Apri scheda bottiglia ›</button>' : '') +
-                            '</div>' +
-                            '<div style="font-size:11px; color:#9CA3AF; text-align:center; margin-top:10px;">Creato con ' + escapeHtml(MODEL_LABELS[res.usedModel] || res.usedModel) + '</div>' +
-                        '</div>';
-                    out.classList.remove('hidden');
+                    const raw = res.data || {};
+                    chefDishes = Array.isArray(raw.dishes) ? raw.dishes : (raw.dishName ? [raw] : []);
+                    chefExpandedIdx = chefDishes.length === 1 ? 0 : -1;
+                    chefUsedModel = res.usedModel || '';
+                    if (chefDishes.length === 0) throw new Error('Nessun piatto generato, riprova.');
+                    renderChefMenu();
                 } catch (err) {
                     fb.className = 'gemini-feedback error';
                     fb.textContent = err.message === 'NO_API_KEY'
@@ -4809,7 +4987,7 @@
                     fb.classList.remove('hidden');
                 } finally {
                     btn.disabled = false;
-                    btn.textContent = '✨ Crea piatto & abbina dalla cantina';
+                    btn.textContent = '✨ Proponi menù di piatti & abbinamenti';
                 }
             }
 
@@ -5172,7 +5350,27 @@
                             savePantry(); renderPantryTags();
                             return;
                         }
+                        if (action === 'chef-toggle-dish') {
+                            const idx = Number(actionEl.getAttribute('data-idx'));
+                            chefExpandedIdx = (chefExpandedIdx === idx) ? -1 : idx;
+                            renderChefMenu();
+                            return;
+                        }
+                        if (action === 'chef-confirm-fs') {
+                            const idx = Number(actionEl.getAttribute('data-idx'));
+                            openChefFullscreen(idx);
+                            return;
+                        }
+                        if (action === 'chef-fs-back') {
+                            document.getElementById('chef-fullscreen-modal').classList.add('hidden');
+                            return;
+                        }
+                        if (action === 'chef-clear-menu') {
+                            clearChefMenu();
+                            return;
+                        }
                         if (action === 'open-detail-from-sommelier') {
+                            document.getElementById('chef-fullscreen-modal').classList.add('hidden');
                             document.getElementById('sommelier-modal').classList.add('hidden');
                             openDetailModal(id);
                             return;
@@ -5687,7 +5885,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.4', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.5', { scope: './' });
         }
     </script>
 </body>
