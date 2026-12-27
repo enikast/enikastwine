@@ -2024,7 +2024,7 @@
                 <div class="seg-bar">
                     <button type="button" class="seg-btn" data-wine-subtab="history">Stappati</button>
                     <button type="button" class="seg-btn active" data-wine-subtab="cellar">I miei vini</button>
-                    <button type="button" class="seg-btn" data-wine-subtab="wishlist">Da considerare</button>
+                    <button type="button" class="seg-btn" data-wine-subtab="wishlist">Preferiti</button>
                 </div>
 
                 <div class="search-row">
@@ -2186,7 +2186,7 @@
                         <label class="form-label" for="wine-status">Sezione</label>
                         <select id="wine-status" class="form-select">
                             <option value="cellar">I miei vini (In cantina)</option>
-                            <option value="wishlist">Da considerare</option>
+                            <option value="wishlist">Preferiti</option>
                             <option value="history">Stappati (Già bevuto)</option>
                         </select>
                     </div>
@@ -3664,13 +3664,13 @@
                     const emptyTitles = {
                         cellar: 'Nessuna bottiglia in cantina',
                         history: 'Nessun vino stappato',
-                        wishlist: 'Nessun vino da considerare'
+                        wishlist: 'Nessun vino nei preferiti'
                     };
                     listEl.innerHTML =
                         '<div class="empty-state">' +
                             '<div style="font-size:34px;">🍷</div>' +
                             '<h3>' + emptyTitles[activeWineSubtab] + '</h3>' +
-                            '<p>' + (activeWineSubtab === 'cellar' ? 'Tocca + in alto a destra per aggiungere un vino.' : (activeWineSubtab === 'history' ? 'Quando stappi l\'ultima bottiglia di un vino apparirà qui.' : 'Salva i vini che vorresti comprare scegliendo "Da considerare".')) + '</p>' +
+                            '<p>' + (activeWineSubtab === 'cellar' ? 'Tocca + in alto a destra per aggiungere un vino.' : (activeWineSubtab === 'history' ? 'Quando stappi l\'ultima bottiglia di un vino apparirà qui.' : 'Salva i vini che vorresti comprare scegliendo "Preferiti".')) + '</p>' +
                             (activeWineSubtab === 'cellar' && wines.length === 0 ? '<button type="button" class="btn-secondary" data-action="load-samples">🍷 Carica 3 vini di esempio</button>' : '') +
                         '</div>';
                     return;
@@ -4579,11 +4579,55 @@
                 document.getElementById('remove-wine-modal').classList.add('hidden');
             }
 
-            function transferScannedEntryToForm(entry) {
+            function extractCleanBottleLabelFromImage(dataUrl) {
+                return new Promise(function (resolve) {
+                    if (!isValidDataUrl(dataUrl)) { resolve(''); return; }
+                    const img = new Image();
+                    img.onload = function () {
+                        try {
+                            const w = img.naturalWidth || img.width || 0;
+                            const h = img.naturalHeight || img.height || 0;
+                            if (w < 40 || h < 40) { resolve(dataUrl); return; }
+                            const srcCanvas = document.createElement('canvas');
+                            srcCanvas.width = w; srcCanvas.height = h;
+                            const sctx = srcCanvas.getContext('2d');
+                            sctx.drawImage(img, 0, 0, w, h);
+
+                            // Ritaglia la zona centrale dell'etichetta sulla bottiglia scansionata (evitando bordi/sfondo)
+                            const cropX = Math.round(w * 0.16);
+                            const cropY = Math.round(h * 0.24);
+                            const cropW = Math.max(20, Math.round(w * 0.68));
+                            const cropH = Math.max(20, Math.round(h * 0.50));
+
+                            const out = document.createElement('canvas');
+                            const maxSide = 520;
+                            const scale = Math.min(1, maxSide / Math.max(cropW, cropH));
+                            out.width = Math.max(1, Math.round(cropW * scale));
+                            out.height = Math.max(1, Math.round(cropH * scale));
+                            const octx = out.getContext('2d');
+                            octx.fillStyle = '#FFFFFF';
+                            octx.fillRect(0, 0, out.width, out.height);
+                            octx.drawImage(srcCanvas, cropX, cropY, cropW, cropH, 0, 0, out.width, out.height);
+                            resolve(out.toDataURL('image/jpeg', 0.84));
+                        } catch (e) { resolve(dataUrl); }
+                    };
+                    img.onerror = function () { resolve(dataUrl); };
+                    img.src = dataUrl;
+                });
+            }
+
+            async function transferScannedEntryToForm(entry, targetStatus) {
                 const d = entry || {};
                 const p = d.profile || {};
+                const rawPhoto = (d.labelPhoto && isValidDataUrl(d.labelPhoto))
+                    ? d.labelPhoto
+                    : (d.photo && isValidDataUrl(d.photo) ? await extractCleanBottleLabelFromImage(d.photo) : '');
                 openFormModal(null);
-                if (d.photo && isValidDataUrl(d.photo)) updateFormPhotoPreview(d.photo, d.photo);
+                if (targetStatus) {
+                    const stEl = document.getElementById('wine-status');
+                    if (stEl) stEl.value = targetStatus;
+                }
+                if (rawPhoto && isValidDataUrl(rawPhoto)) updateFormPhotoPreview(rawPhoto, rawPhoto);
                 if (d.name) document.getElementById('wine-name').value = d.name;
                 if (d.producer) document.getElementById('wine-producer').value = d.producer;
                 if (d.vintage) { document.getElementById('wine-year').value = d.vintage; lastCalculatedVintage = parseInt(d.vintage, 10) || CURRENT_YEAR; }
@@ -4728,6 +4772,7 @@
                             '<div style="display:flex; gap:8px;">' +
                                 '<a href="' + pricesUrl + '" target="_blank" rel="noopener" class="btn-secondary" style="flex:1; text-decoration:none; background:#3A3F47; color:#FFFFFF; border-color:#5A6270;">💰 Prezzi e schede</a>' +
                                 '<button type="button" class="btn-primary" style="flex:1;" data-action="scanner-add-to-cellar">➕ Aggiungi in cantina</button>' +
+                                '<button type="button" class="btn-secondary" style="flex:1; background:#FBF4EE; color:#AE713F; border-color:#EDD5BF;" data-action="scanner-add-to-favorites">⭐ Aggiungi ai preferiti</button>' +
                             '</div>' +
                         '</div>' +
                         (usedModel ? '<div style="font-size:11px; color:#9CA3AF; text-align:center; margin-top:10px;">Riconosciuto con ' + escapeHtml(MODEL_LABELS[usedModel] || usedModel) + '</div>' : '') +
@@ -4773,10 +4818,12 @@
                     });
 
                     lastScannedData = res.data || {};
+                    const cleanLabelPhoto = await extractCleanBottleLabelFromImage(processed.full || processed.thumb || '');
                     const scannedEntry = Object.assign({}, lastScannedData, {
                         id: 'scan_' + Date.now(),
                         scannedAt: Date.now(),
-                        photo: processed.thumb || processed.full || ''
+                        photo: processed.thumb || processed.full || '',
+                        labelPhoto: cleanLabelPhoto || processed.thumb || processed.full || ''
                     });
                     scannedWines.unshift(scannedEntry);
                     saveScannedWines();
@@ -4800,14 +4847,21 @@
                 }
             }
 
-            function transferScannedToForm() {
+            async function transferScannedToForm(targetStatus) {
                 const d = lastScannedData || {};
                 const p = d.profile || {};
                 const photoCopy = lastScannedPhoto;
                 const thumbCopy = lastScannedThumb;
+                const cleanLabel = isValidDataUrl(photoCopy)
+                    ? await extractCleanBottleLabelFromImage(photoCopy)
+                    : (isValidDataUrl(thumbCopy) ? thumbCopy : '');
                 document.getElementById('scanner-modal').classList.add('hidden');
                 openFormModal(null);
-                if (isValidDataUrl(photoCopy)) updateFormPhotoPreview(photoCopy, thumbCopy);
+                if (targetStatus) {
+                    const stEl = document.getElementById('wine-status');
+                    if (stEl) stEl.value = targetStatus;
+                }
+                if (isValidDataUrl(cleanLabel)) updateFormPhotoPreview(cleanLabel, cleanLabel);
                 if (d.name) document.getElementById('wine-name').value = d.name;
                 if (d.producer) document.getElementById('wine-producer').value = d.producer;
                 if (d.vintage) { document.getElementById('wine-year').value = d.vintage; lastCalculatedVintage = parseInt(d.vintage, 10) || CURRENT_YEAR; }
@@ -5449,7 +5503,8 @@
                         }
                         if (action === 'open-add') { openFormModal(null); return; }
                         if (action === 'open-scanner') { openScannerModal(); return; }
-                        if (action === 'scanner-add-to-cellar') { transferScannedToForm(); return; }
+                        if (action === 'scanner-add-to-cellar') { transferScannedToForm('cellar'); return; }
+                        if (action === 'scanner-add-to-favorites') { transferScannedToForm('wishlist'); return; }
                         if (action === 'search-reviews-wine') {
                             const w = wines.find(function (x) { return String(x.id) === String(id); });
                             if (w) {
@@ -6041,7 +6096,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.9', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.0', { scope: './' });
         }
     </script>
 </body>
