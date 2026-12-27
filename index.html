@@ -1414,7 +1414,9 @@
         .detail-hero-box.zoomable { cursor: zoom-in; }
         .detail-hero-box img {
             position: relative; z-index: 2;
-            max-width: 84%; max-height: 262px; object-fit: contain;
+            width: 124px; height: 262px;
+            max-width: 84%; max-height: 262px;
+            object-fit: contain;
             background: #FFFFFF;
             padding: 6px;
             border-radius: 14px;
@@ -3281,12 +3283,43 @@
                 const tmp = document.createElement('canvas');
                 tmp.width = w; tmp.height = h;
                 const tctx = tmp.getContext('2d');
-                tctx.clearRect(0, 0, w, h);
-                tctx.drawImage(source, 0, 0, w, h);
-
-                tctx.globalCompositeOperation = 'destination-over';
                 tctx.fillStyle = '#FFFFFF';
                 tctx.fillRect(0, 0, w, h);
+                tctx.drawImage(source, 0, 0, w, h);
+
+                // Ritaglia automaticamente i margini bianchi laterali (es. foto quadrate) in un rettangolo verticale pulito
+                try {
+                    const imgData = tctx.getImageData(0, 0, w, h);
+                    const d = imgData.data;
+                    let minX = w, maxX = -1, minY = h, maxY = -1;
+                    for (let y = 0; y < h; y++) {
+                        for (let x = 0; x < w; x++) {
+                            const i = (y * w + x) * 4;
+                            if (d[i] < 242 || d[i + 1] < 242 || d[i + 2] < 242) {
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                    }
+                    const bw = maxX - minX + 1, bh = maxY - minY + 1;
+                    if (bw > 20 && bh > 20 && (bw < w * 0.88 || bh < h * 0.88)) {
+                        const padX = Math.max(8, Math.round(bw * 0.12));
+                        const padY = Math.max(8, Math.round(bh * 0.04));
+                        const outW = bw + padX * 2;
+                        const outH = bh + padY * 2;
+                        const out = document.createElement('canvas');
+                        out.width = outW;
+                        out.height = outH;
+                        const octx = out.getContext('2d');
+                        octx.fillStyle = '#FFFFFF';
+                        octx.fillRect(0, 0, outW, outH);
+                        octx.drawImage(tmp, minX, minY, bw, bh, padX, padY, bw, bh);
+                        return out.toDataURL('image/jpeg', quality);
+                    }
+                } catch (e) {}
+
                 return tmp.toDataURL('image/jpeg', quality);
             }
 
@@ -5885,7 +5918,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.5', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.6', { scope: './' });
         }
     </script>
 </body>
