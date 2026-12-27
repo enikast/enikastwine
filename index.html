@@ -368,90 +368,82 @@
         }
 
         .v-bottle-stage {
-            height: 162px;
+            height: 196px;
             display: flex;
-            align-items: flex-end;
+            align-items: center;
             justify-content: center;
             position: relative;
-            margin: 20px 6px 12px;
-            padding-bottom: 6px;
-            background: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.92);
+            margin: 6px 0 10px;
+            background: #2A2E35;
             border-radius: 14px;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
-            overflow: visible;
         }
 
         .v-bottle-circle {
-            width: 122px;
-            height: 122px;
+            width: 150px;
+            height: 150px;
             border-radius: 999px;
             position: absolute;
             top: 52%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
-            box-shadow: inset 0 7px 14px rgba(0, 0, 0, 0.28), inset 0 -4px 10px rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 7px 16px rgba(0, 0, 0, 0.24), inset 0 -4px 10px rgba(255, 255, 255, 0.22);
         }
 
         .v-bottle-media {
             position: relative;
-            z-index: 4;
+            z-index: 2;
             width: 116px;
-            height: 186px;
-            margin-top: -30px;
+            height: 192px;
             display: flex;
-            align-items: flex-end;
+            align-items: center;
             justify-content: center;
         }
 
         .v-bottle-media::after {
             content: '';
             position: absolute;
-            bottom: 0;
+            bottom: 2px;
             left: 50%;
             transform: translateX(-50%);
-            width: 62px;
+            width: 68px;
             height: 10px;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 72%);
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0) 72%);
             z-index: 1;
             pointer-events: none;
         }
 
-        .v-bottle-media svg,
-        .v-bottle-media img.bottle-3d {
+        .v-bottle-media img,
+        .v-bottle-media svg {
             position: relative;
-            z-index: 4;
-            width: auto !important;
-            max-width: 112px !important;
+            z-index: 2;
+            width: 108px !important;
             height: 184px !important;
+            min-width: 108px;
+            min-height: 184px;
+            max-width: 108px !important;
             max-height: 184px !important;
-            object-fit: contain !important;
-            object-position: center bottom !important;
-            background: transparent !important;
-            padding: 0 !important;
-            border: none !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
-            filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.55));
+            object-fit: contain;
+            background: #FFFFFF;
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.18);
             flex-shrink: 0;
+            transform: none !important;
         }
 
-        .v-bottle-media img.bottle-framed {
-            position: relative;
-            z-index: 3;
-            width: 104px !important;
-            height: 148px !important;
-            max-width: 104px !important;
-            max-height: 148px !important;
-            object-fit: contain !important;
+        .v-bottle-media img {
+            width: 112px !important;
+            height: 184px !important;
+            min-width: 112px;
+            min-height: 184px;
+            max-width: 112px !important;
+            max-height: 184px !important;
+            object-fit: cover !important;
             object-position: center center !important;
+            padding: 2px !important;
             background: #FFFFFF;
-            padding: 3px !important;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
-            flex-shrink: 0;
         }
 
         .v-card-meta {
@@ -661,71 +653,64 @@
         }
 
         .h-thumb-box {
-            width: 118px;
-            height: 158px;
-            margin-top: 12px;
+            width: 122px;
+            height: 176px;
             border-radius: 14px;
             position: relative;
             flex-shrink: 0;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            overflow: visible;
-            padding: 0 4px 6px;
-            background: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.92);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+            overflow: hidden;
+            padding: 28px 4px 6px;
+            background: #2A2E35;
+            border: 1px solid #3E444E;
         }
 
         .h-thumb-circle {
-            width: 94px;
-            height: 94px;
+            width: 104px;
+            height: 104px;
             border-radius: 999px;
             position: absolute;
-            top: 54%;
+            top: 57%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 1;
-            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.26), inset 0 -3px 8px rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.24), inset 0 -3px 8px rgba(255, 255, 255, 0.22);
         }
 
-        .h-thumb-box svg,
-        .h-thumb-box img.bottle-3d {
+        .h-thumb-box img,
+        .h-thumb-box svg {
             position: relative;
-            z-index: 4;
-            width: auto !important;
-            max-width: 96px !important;
-            height: 174px !important;
-            max-height: 174px !important;
-            margin-top: -22px;
-            object-fit: contain !important;
-            object-position: center bottom !important;
-            display: block;
-            background: transparent !important;
-            padding: 0 !important;
-            border: none !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
-            filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
-            flex-shrink: 0;
-        }
-
-        .h-thumb-box img.bottle-framed {
-            position: relative;
-            z-index: 3;
-            width: 92px !important;
-            height: 124px !important;
-            max-width: 92px !important;
-            max-height: 124px !important;
-            object-fit: contain !important;
-            object-position: center center !important;
+            z-index: 2;
+            width: 82px !important;
+            height: 142px !important;
+            min-width: 82px;
+            min-height: 142px;
+            max-width: 82px !important;
+            max-height: 142px !important;
+            object-fit: contain;
             display: block;
             background: #FFFFFF;
-            padding: 3px !important;
+            padding: 3px;
             border-radius: 10px;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
             flex-shrink: 0;
+            transform: none !important;
+        }
+
+        .h-thumb-box img {
+            width: 86px !important;
+            height: 142px !important;
+            min-width: 86px;
+            min-height: 142px;
+            max-width: 86px !important;
+            max-height: 142px !important;
+            object-fit: cover !important;
+            object-position: center center !important;
+            padding: 2px !important;
+            background: #FFFFFF;
         }
 
         .overlay-badge {
@@ -2851,21 +2836,6 @@
                 return false;
             }
 
-            function getWineDisplayMedia(w) {
-                const raw = getWinePhoto(w);
-                if (!isValidDataUrl(raw)) return { src: '', cls: 'bottle-3d' };
-                const key = String(w.id);
-                if (raw.startsWith('data:image/png')) return { src: raw, cls: 'bottle-3d' };
-                const cached = cutoutCache[key];
-                if (cached && cached !== 'pending' && cached.startsWith('data:image/png')) {
-                    return { src: cached, cls: 'bottle-3d' };
-                }
-                if (!cached && raw.startsWith('data:image/jpeg')) {
-                    scheduleExistingPhotoCutout(key, raw);
-                }
-                return { src: raw, cls: 'bottle-framed' };
-            }
-
             function getWinePhoto(wine) {
                 if (!wine) return '';
                 const key = String(wine.id);
@@ -2897,21 +2867,6 @@
                 if (type === 'Bollicine') return '#F4E8B0';
                 if (type === 'Rosato') return '#F4C6D0';
                 return '#E5E7EB';
-            }
-
-            function getWineNameColor(type, onLightBg) {
-                if (onLightBg) {
-                    if (type === 'Rosso') return '#9E2A2B';
-                    if (type === 'Bianco') return '#9A7B1C';
-                    if (type === 'Bollicine') return '#B08A1E';
-                    if (type === 'Rosato') return '#BE4B6A';
-                    return '#141416';
-                }
-                if (type === 'Rosso') return '#F87171';
-                if (type === 'Bianco') return '#FDE68A';
-                if (type === 'Bollicine') return '#FCD34D';
-                if (type === 'Rosato') return '#F9A8D4';
-                return '#FFFFFF';
             }
 
             function showToast(msg, type) {
@@ -3317,29 +3272,25 @@
             }
 
             function drawToJpeg(source, srcW, srcH, maxDim, quality) {
-                let w = srcW || 0, h = srcH || 0;
-                if (w < 1 || h < 1) throw new Error('Invalid dimensions');
-                if (w > maxDim || h > maxDim) {
-                    if (w >= h) { h = Math.max(1, Math.round(h * (maxDim / w))); w = maxDim; }
-                    else { w = Math.max(1, Math.round(w * (maxDim / h))); h = maxDim; }
-                }
+                const sw = srcW || 0, sh = srcH || 0;
+                if (sw < 1 || sh < 1) throw new Error('Invalid dimensions');
+                // Uniform portrait 3:5 canvas matching the card rectangle (112x184 / 86x142)
+                const outH = maxDim;
+                const outW = Math.max(1, Math.round(maxDim * 0.61));
                 const tmp = document.createElement('canvas');
-                tmp.width = w; tmp.height = h;
+                tmp.width = outW;
+                tmp.height = outH;
                 const tctx = tmp.getContext('2d');
-                tctx.clearRect(0, 0, w, h);
-                tctx.drawImage(source, 0, 0, w, h);
-
-                // Auto-cutout studio white background to transparent PNG for clean 3D foreground bottle
-                try {
-                    const cut = removeExteriorWhiteBg(tmp);
-                    if (cut.removed) {
-                        return cut.canvas.toDataURL('image/png');
-                    }
-                } catch (e) {}
-
-                tctx.globalCompositeOperation = 'destination-over';
                 tctx.fillStyle = '#FFFFFF';
-                tctx.fillRect(0, 0, w, h);
+                tctx.fillRect(0, 0, outW, outH);
+
+                // Cover-fit centered so every bottle fills the full height of the rectangle uniformly
+                const scale = Math.max(outW / sw, outH / sh);
+                const drawW = sw * scale;
+                const drawH = sh * scale;
+                const offsetX = (outW - drawW) / 2;
+                const offsetY = (outH - drawH) / 2;
+                tctx.drawImage(source, offsetX, offsetY, drawW, drawH);
                 return tmp.toDataURL('image/jpeg', quality);
             }
 
@@ -3529,13 +3480,12 @@
                RENDER: TAB 1 HOME
                ================================================================= */
             function buildVerticalCarouselCard(w) {
-                const disp = getWineDisplayMedia(w);
-                const photoSrc = disp.src;
+                const photoSrc = getWinePhoto(w);
                 const circleColor = getTypeCircleColor(w.tipologia);
                 const mat = getMaturationState(w);
                 const totalVal = Math.round(w.prezzo * Math.max(1, w.quantita));
                 const mediaHtml = isValidDataUrl(photoSrc)
-                    ? '<img class="' + disp.cls + '" src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '">'
+                    ? '<img src="' + photoSrc + '" width="108" height="184" alt="' + escapeHtml(w.nome) + '">'
                     : buildBottleSilhouetteSvg(w.tipologia, 184);
 
                 const hasRealPhoto = isValidDataUrl(photoSrc);
@@ -3546,11 +3496,12 @@
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
                         '<div class="v-bottle-stage">' +
+                            '<div class="v-bottle-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                             '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
                         '<div class="v-card-meta">' +
                             '<div class="v-card-prod">' + escapeHtml(w.produttore || w.tipologia) + '</div>' +
-                            '<div class="v-card-name" style="color:' + getWineNameColor(w.tipologia, false) + ';">' + escapeHtml(w.nome) + '</div>' +
+                            '<div class="v-card-name">' + escapeHtml(w.nome) + '</div>' +
                             '<div class="v-card-region">' + escapeHtml(w.regione || w.vitigni || 'Italia') + '</div>' +
                             '<span class="phase-pill ' + mat.cls + '">Fase: ' + mat.label + '</span>' +
                         '</div>' +
@@ -3651,27 +3602,27 @@
                 listEl.innerHTML = filtered.map(function (w) {
                     const mat = getMaturationState(w);
                     const exp = isExpiringSoon(w);
-                    const disp = getWineDisplayMedia(w);
-                    const photoSrc = disp.src;
+                    const photoSrc = getWinePhoto(w);
                     const cardBg = getTypeCardBg(w.tipologia);
                     const totalVal = Math.round(w.prezzo * Math.max(1, w.quantita));
 
                     const thumbInner = isValidDataUrl(photoSrc)
-                        ? '<img class="' + disp.cls + '" src="' + photoSrc + '" alt="">'
-                        : buildBottleSilhouetteSvg(w.tipologia, 174);
+                        ? '<img src="' + photoSrc + '" width="82" height="142" alt="">'
+                        : buildBottleSilhouetteSvg(w.tipologia, 142);
 
                     const hasRealPhoto = isValidDataUrl(photoSrc);
                     return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
                             '<div class="h-thumb-box"' + (w.status === 'history' ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;"' : '') + '>' +
-                                                                '<span class="overlay-badge left">' + w.annata + '</span>' +
+                                '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
+                                '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 '<span class="overlay-badge right">x' + w.quantita + '</span>' +
                                 thumbInner +
                             '</div>' +
                             '<div class="h-wine-body">' +
                                 '<div>' +
                                     '<div class="h-wine-prod">' + escapeHtml(w.produttore || w.tipologia) + '</div>' +
-                                    '<div class="h-wine-name" style="color:' + getWineNameColor(w.tipologia, false) + ';">' + escapeHtml(w.nome) + '</div>' +
+                                    '<div class="h-wine-name">' + escapeHtml(w.nome) + '</div>' +
                                     '<div class="h-wine-region">' + escapeHtml(w.regione || w.vitigni || 'Italia') + '</div>' +
                                 '</div>' +
                                 '<div class="h-wine-bottom-meta">' +
@@ -3745,10 +3696,9 @@
 
                 el.innerHTML = '<div class="wine-list">' + scannedWines.map(function (s, idx) {
                     const photoSrc = isValidDataUrl(s.photo) ? s.photo : '';
-                    const scanCls = photoSrc.startsWith('data:image/png') ? 'bottle-3d' : 'bottle-framed';
                     const media = photoSrc
-                        ? '<img class="' + scanCls + '" src="' + photoSrc + '" alt="">'
-                        : buildBottleSilhouetteSvg(s.type || 'Rosso', 174);
+                        ? '<img src="' + photoSrc + '" width="82" height="142" alt="">'
+                        : buildBottleSilhouetteSvg(s.type || 'Rosso', 142);
                     const scoreText = (s.estimatedScore != null && !isNaN(Number(s.estimatedScore)))
                         ? ('★ ' + Number(s.estimatedScore).toFixed(1))
                         : 'AI';
@@ -3756,15 +3706,16 @@
                     const reviewsUrl = buildOnlineReviewsUrl([s.producer, s.name].filter(Boolean).join(' '));
                     return '<div class="h-wine-card" style="cursor:default; background:linear-gradient(160deg, #252930 0%, #2D262B 100%); border-color:rgba(197,136,85,0.28);">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box">' +
-                                                                '<span class="overlay-badge left">' + escapeHtml(s.vintage || '—') + '</span>' +
+                            '<div class="h-thumb-box" style="background:rgba(20,22,26,0.55); border-color:rgba(255,255,255,0.08);">' +
+                                '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(s.type || 'Rosso') + ';"></div>' +
+                                '<span class="overlay-badge left">' + escapeHtml(s.vintage || '—') + '</span>' +
                                 '<span class="overlay-badge right" style="background:rgba(114,47,55,0.92); color:#FDE68A;">' + escapeHtml(scoreText) + '</span>' +
                                 media +
                             '</div>' +
                             '<div class="h-wine-body">' +
                                 '<div>' +
                                     '<div class="h-wine-prod">' + escapeHtml(s.producer || s.type || 'Vino scansionato') + '</div>' +
-                                    '<div class="h-wine-name" style="color:' + getWineNameColor(s.type || 'Rosso', false) + ';">' + escapeHtml(s.name || 'Etichetta') + '</div>' +
+                                    '<div class="h-wine-name">' + escapeHtml(s.name || 'Etichetta') + '</div>' +
                                     '<div class="h-wine-region">' + escapeHtml([s.region, s.grapes].filter(Boolean).join(' · ') || '—') + '</div>' +
                                 '</div>' +
                                 '<div style="font-size:12px; color:#E5E7EB; line-height:1.45; margin-top:4px;">' +
@@ -4095,7 +4046,8 @@
 
                 let html =
                     '<div class="detail-hero-box' + (hasPhoto ? ' zoomable' : '') + '"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
-                                                '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
+                        '<div class="detail-hero-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
+                        '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
                         '<span class="overlay-badge right" style="font-size:15px;">x' + w.quantita + '</span>' +
                         (hasPhoto ? '<img src="' + photoSrc + '" alt="' + escapeHtml(w.nome) + '"><span class="detail-hero-hint">🔍 Tocca per ingrandire</span>' : buildBottleSilhouetteSvg(w.tipologia, 210)) +
                     '</div>' +
@@ -4107,7 +4059,7 @@
                         (hasPhoto ? '<button type="button" id="detail-remove-photo" class="btn-danger">✕</button>' : '') +
                     '</div>' +
                     '<div style="margin-bottom:14px;">' +
-                        '<div style="font-size:23px; font-weight:800; line-height:1.2; color:' + getWineNameColor(w.tipologia, true) + ';">' + escapeHtml(w.nome) + '</div>' +
+                        '<div style="font-size:23px; font-weight:800; line-height:1.2;">' + escapeHtml(w.nome) + '</div>' +
                         '<div style="font-size:15px; color:var(--text-secondary); margin:4px 0 10px;">' + escapeHtml([w.produttore, w.regione].filter(Boolean).join(' · ') || w.tipologia) + '</div>' +
                         '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
                             '<span class="phase-pill ' + mat.cls + '">Fase: ' + mat.label + '</span>' +
@@ -5937,7 +5889,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.1', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.7', { scope: './' });
         }
     </script>
 </body>
