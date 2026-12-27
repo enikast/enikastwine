@@ -1996,8 +1996,14 @@
              =============================================================== -->
         <section id="tab-home">
             <div class="home-banner">
-                <div class="home-banner-row">
+                <div class="home-banner-row" style="position:relative;">
                     <h1 id="home-greeting">Ciao!</h1>
+                    <button type="button" data-action="open-settings" title="Impostazioni" aria-label="Impostazioni" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:32px; height:32px; border-radius:999px; border:1px solid rgba(255,255,255,0.24); background:rgba(255,255,255,0.10); color:#E6B07E; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(6px);">
+                        <svg viewBox="0 0 24 24" style="width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+                        </svg>
+                    </button>
                     <div style="display:flex; align-items:center; gap:10px;"><button type="button" id="home-avatar-btn" class="avatar-btn" data-action="open-settings" title="Profilo e Impostazioni">EW</button></div>
                 </div>
             </div>
@@ -2018,17 +2024,17 @@
                     <div class="home-section-title">Azioni rapide</div>
                 </div>
                 <div class="quick-grid">
-                    <button type="button" class="quick-btn" data-action="open-quick-drink">
-                        <span class="quick-icon">−</span>
-                        <span class="quick-label">Rimuovi una<br>bottiglia</span>
+                    <button type="button" class="quick-btn" data-action="open-taste">
+                        <span class="quick-icon">❤️</span>
+                        <span class="quick-label">Il mio<br>Gusto</span>
                     </button>
                     <button type="button" class="quick-btn" data-action="open-add">
                         <span class="quick-icon">+</span>
                         <span class="quick-label">Aggiungi<br>bottiglia</span>
                     </button>
-                    <button type="button" class="quick-btn" data-action="open-taste">
-                        <span class="quick-icon soft">❤️</span>
-                        <span class="quick-label">Il mio<br>Gusto</span>
+                    <button type="button" class="quick-btn" data-action="jump-stats">
+                        <span class="quick-icon soft">📊</span>
+                        <span class="quick-label">Statistiche</span>
                     </button>
                     <button type="button" class="quick-btn" data-action="open-scanned">
                         <span class="quick-icon soft">🔍</span>
@@ -2154,8 +2160,8 @@
                 <span>I miei vini</span>
             </button>
             <button type="button" class="nav-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni" style="color:#8B1E2E; position:relative; overflow:visible; padding-top:0;">
-                <span style="width:54px; height:54px; border-radius:999px; background:#FFFFFF; border:3.5px solid #8B1E2E; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(139,30,46,0.32); position:relative; top:-22px; margin-bottom:-18px;">
-                    <svg viewBox="0 0 24 24" style="width:25px; height:25px; fill:#8B1E2E; stroke:none;">
+                <span style="width:56px; height:56px; border-radius:999px; background:#FFFFFF; border:3.5px solid #8B1E2E; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px rgba(139,30,46,0.34); position:relative; top:-24px; margin-bottom:-20px;">
+                    <svg viewBox="0 0 24 24" style="width:26px; height:26px; fill:#8B1E2E; stroke:none;">
                         <path d="M9 4.5 7.6 6.5H5A2.5 2.5 0 0 0 2.5 9v8.5A2.5 2.5 0 0 0 5 20h14a2.5 2.5 0 0 0 2.5-2.5V9A2.5 2.5 0 0 0 19 6.5h-2.6L15 4.5H9Zm3 4.25a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2.1a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z"/>
                     </svg>
                 </span>
@@ -5688,6 +5694,7 @@
                         if (action === 'open-settings') { syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-privacy') { document.getElementById('privacy-modal').classList.remove('hidden'); return; }
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
+                        if (action === 'jump-stats') { switchTab('statistiche'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
                         if (action === 'open-favorites') { switchTab('preferiti'); return; }
                         if (action === 'open-scanned') { switchTab('cantina3d'); return; }
@@ -6280,7 +6287,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.17', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.19', { scope: './' });
         }
     </script>
 </body>
