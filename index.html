@@ -2875,7 +2875,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.27):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.30):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -5979,7 +5979,7 @@
                             "Quali territori o stili mi mancano?",
                             "Consigliami un rosso da invecchiamento in linea col mio gusto"
                         ],
-                        greeting: "Ciao! Parliamo liberamente della tua cantina, di territori, annate o nuove bottiglie da scoprire. Se ti propongo un vino che ti ispira, ti chiederò se vuoi salvarlo nei Preferiti."
+                        greeting: "Ciao! Parliamo liberamente della tua cantina, di territori, annate o nuove bottiglie da scoprire. Chiedimi pure senza filtri: ti darò pareri schietti."
                     };
                 }
                 if (mode === 'info') {
@@ -6002,7 +6002,7 @@
                         "3 bottiglie da acquistare sotto i 50€ in linea col mio gusto",
                         "Quali etichette bilanciano le mie giacenze attuali?"
                     ],
-                    greeting: "Possiamo proseguire dall'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini acquistare. Se ti piace un vino proposto, dimmi pure di salvarlo nei Preferiti!"
+                    greeting: "Possiamo proseguire dall'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini vale davvero la pena acquistare."
                 };
             }
 
@@ -6140,10 +6140,10 @@
                     : '[]';
 
                 const modeInstructions = profileSommelierMode === 'formale'
-                    ? 'Registro: naturale, amichevole e competente da sommelier di fiducia (dai del "tu", tono spontaneo e piacevole, tecnicamente accurato ma mai rigido o pomposo).'
+                    ? 'Registro: naturale, diretto e schietto da sommelier esperto (dai del "tu"). NON essere accondiscendente, adulatore o compiacente: se una scelta, un abbinamento o l\'equilibrio della cantina ha punti deboli, dillo chiaramente ma con garbo. Dai nozioni tecniche concrete e utili.'
                     : (profileSommelierMode === 'info'
-                        ? 'Registro: chiaro, naturale e sintetico, con riferimenti precisi a cantina, preferiti e recensioni.'
-                        : "Registro: naturale, consulenziale e pratico (dai del \"tu\"), focalizzato su consigli d'acquisto concreti (produttori, denominazioni, fasce di prezzo e coerenza col gusto).");
+                        ? 'Registro: chiaro, diretto e oggettivo (dai del "tu"), senza convenevoli né piaggeria, con riferimenti precisi a cantina, preferiti e recensioni.'
+                        : "Registro: naturale, diretto e schietto (dai del \"tu\"), mai accondiscendente. Focalizzati su consigli d'acquisto concreti e motivati (produttori, denominazioni, fasce di prezzo, pregi e limiti).");
 
                 return 'Sei un Sommelier AIS esperto integrato in EnikastWine. ' + modeInstructions + '\n' +
                     'PROFILO GUSTO (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.\n' +
@@ -6156,8 +6156,8 @@
                     'DOMANDA ATTUALE: "' + userQuestion + '"\n\n' +
                     'ISTRUZIONI OPERATIVE:\n' +
                     '1. Rispondi ESCLUSIVAMENTE con JSON valido: {"reply":"testo risposta in italiano senza markdown complesso","recommendedWines":[...],"saveToFavorites":[...]}.\n' +
-                    '2. Ogni volta che elenchi o consigli uno o più vini specifici, inseriscili SEMPRE in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings) E concludi SEMPRE la tua "reply" chiedendo in modo naturale se vuole che li salvi (o ne salvi qualcuno) nella lista dei Preferiti.\n' +
-                    '3. Se l\'utente nella DOMANDA ATTUALE risponde in modo affermativo (es. "sì", "ok", "volontieri", "vai", "aggiungili", "salvali", "salva il primo", "aggiungi ai preferiti") riferendosi ai vini proposti nel turno precedente, inserisci quei vini completi in "saveToFavorites" e conferma in "reply" di averli aggiunti ai Preferiti.\n' +
+                    '2. Quando consigli uno o più vini specifici, inseriscili in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings). NON chiedere né insistere per salvarli nei Preferiti: dai prima spiegazioni, contesto e nozioni soddisfacenti; sarà l\'utente a chiederti di salvarli se e quando vorrà.\n' +
+                    '3. SOLO se l\'utente nella DOMANDA ATTUALE chiede esplicitamente di salvare o aggiungere uno o più vini nei Preferiti (es. "salvalo nei preferiti", "aggiungili ai preferiti", "salva il primo"), inserisci quei vini completi in "saveToFavorites" e conferma brevemente in "reply".\n' +
                     '4. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
             }
 
@@ -6185,7 +6185,7 @@
                     }
 
                     let finalToSave = toSave;
-                    if (finalToSave.length === 0 && lastProfileRecommendedWines.length > 0 && /^(s[iì]|ok|okay|vai|certo|volentieri|perfetto|procedi|aggiungil[oi]|salval[oi]|mettili|mettilo|s[iì],?\s)/i.test(q)) {
+                    if (finalToSave.length === 0 && lastProfileRecommendedWines.length > 0 && /(salva|aggiungi|metti).*(preferit|lista)|^(aggiungil[oi]|salval[oi]|mettil[oi])$/i.test(q)) {
                         finalToSave = lastProfileRecommendedWines.slice();
                     }
 
@@ -6720,7 +6720,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.29', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.30', { scope: './' });
         }
     </script>
 </body>
