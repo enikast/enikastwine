@@ -1113,30 +1113,39 @@
         }
 
         .food-card {
-            height: 152px;
-            border-radius: 18px;
+            height: 162px;
+            border-radius: 22px;
             position: relative;
             overflow: hidden;
             cursor: pointer;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: flex-end;
-            padding: 12px;
-            box-shadow: var(--shadow-sm);
+            padding: 13px 11px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+        }
+
+        .food-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 22%, rgba(242, 200, 155, 0.18), transparent 62%);
+            pointer-events: none;
+            z-index: 1;
         }
 
         .food-card-icon {
             position: absolute;
-            top: 14px;
-            width: 80px;
-            height: 80px;
+            top: 13px;
+            width: 86px;
+            height: 86px;
             border-radius: 999px;
-            background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 70%, rgba(0, 0, 0, 0.14) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border: 1px solid rgba(230, 176, 126, 0.36);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 22px rgba(0, 0, 0, 0.34);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1145,10 +1154,10 @@
         }
 
         .food-card-icon svg {
-            width: 58px;
-            height: 58px;
+            width: 68px;
+            height: 68px;
             display: block;
-            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.32));
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.38));
         }
 
         .food-card:active .food-card-icon { transform: scale(1.06); }
@@ -1156,17 +1165,19 @@
         .food-card-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(0,0,0,0.04) 20%, rgba(0,0,0,0.68) 100%);
+            background: linear-gradient(180deg, rgba(0,0,0,0.06) 28%, rgba(12,14,18,0.84) 100%);
+            z-index: 1;
         }
 
         .food-card-title {
             position: relative;
             z-index: 2;
             color: #FFFFFF;
-            font-size: 14.5px;
+            font-size: 13.8px;
             font-weight: 800;
-            line-height: 1.2;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: -0.01em;
+            line-height: 1.22;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
         }
 
         /* =====================================================================
@@ -2809,20 +2820,20 @@
             const photoCache = Object.create(null);
 
             const FOOD_SVG_ICONS = {
-                'formaggio-morbido': '<svg viewBox="0 0 64 64"><path d="M10 38 L52 24 L56 38 L12 48 Z" fill="#F8E7B9"/><path d="M10 38 L44 16 C50 18 54 21 52 24 Z" fill="#FFF7DF"/><path d="M10 38 L12 48 L56 38 L56 44 L12 52 Z" fill="#E2C37E"/><ellipse cx="26" cy="40" rx="4" ry="2.5" fill="#E6C67A"/><ellipse cx="40" cy="36" rx="3" ry="2" fill="#E6C67A"/><ellipse cx="34" cy="43" rx="2.2" ry="1.5" fill="#DFBA68"/></svg>',
-                'formaggio-blu': '<svg viewBox="0 0 64 64"><path d="M12 42 L48 18 L54 32 L16 50 Z" fill="#F3EEDB"/><path d="M12 42 L44 14 C48 15 51 17 48 18 Z" fill="#FAF7EC"/><path d="M16 50 L54 32 L54 40 L16 54 Z" fill="#D5CCB1"/><path d="M24 38 Q28 34 32 37 T40 31" fill="none" stroke="#3B6E8C" stroke-width="2.4" stroke-linecap="round"/><path d="M30 43 Q36 39 42 40" fill="none" stroke="#2D5670" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="34" r="1.8" fill="#3B6E8C"/><circle cx="44" cy="28" r="1.5" fill="#2D5670"/></svg>',
-                'agnello': '<svg viewBox="0 0 64 64"><path d="M38 14 L52 10 L54 15 L40 21 Z" fill="#F3E6D3"/><circle cx="52" cy="12" r="3" fill="#E7D4B8"/><path d="M14 36 C12 24 26 16 39 19 C48 21 50 32 42 42 C34 51 16 49 14 36 Z" fill="#6E261A"/><path d="M18 35 C17 26 27 20 37 22 C44 24 45 32 39 39 C32 46 19 44 18 35 Z" fill="#9E3B2B"/><path d="M22 33 C23 27 30 24 36 26 C40 27 40 33 36 37 C31 41 22 39 22 33 Z" fill="#C96452"/><path d="M22 44 Q32 38 42 46" fill="none" stroke="#5A8F49" stroke-width="2.2" stroke-linecap="round"/><path d="M26 42 L24 38 M32 41 L32 37 M37 42 L40 39" stroke="#6BA858" stroke-width="1.8" stroke-linecap="round"/></svg>',
-                'piccante': '<svg viewBox="0 0 64 64"><path d="M38 14 C42 10 47 11 49 15" fill="none" stroke="#4D8B31" stroke-width="3" stroke-linecap="round"/><path d="M37 15 C30 18 28 28 24 38 C20 46 14 50 12 52 C20 54 32 49 39 38 C45 29 46 20 40 16 Z" fill="#C81E1E"/><path d="M36 18 C32 23 30 31 26 39 C23 44 19 47 16 49" fill="none" stroke="#F87171" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/><path d="M44 24 C47 22 50 23 51 26" fill="none" stroke="#4D8B31" stroke-width="2.2" stroke-linecap="round"/><path d="M43 26 C39 30 39 38 35 46 C32 51 28 53 26 54 C33 55 42 51 47 43 C51 36 51 29 46 26 Z" fill="#EA580C"/></svg>',
-                'pollame': '<svg viewBox="0 0 64 64"><path d="M42 22 L53 13 L56 17 L45 26 Z" fill="#F5E8D5"/><circle cx="53" cy="13" r="3.2" fill="#EAD6B7"/><circle cx="56" cy="17" r="3.2" fill="#EAD6B7"/><path d="M12 40 C10 28 22 18 35 20 C44 21 48 29 44 38 C39 48 16 52 12 40 Z" fill="#B45309"/><path d="M16 38 C15 29 24 22 34 23 C41 24 43 30 40 36 C36 44 18 46 16 38 Z" fill="#D97706"/><path d="M21 31 C25 27 31 26 36 28" fill="none" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/></svg>',
-                'dolci': '<svg viewBox="0 0 64 64"><path d="M12 32 L52 24 L52 46 L12 52 Z" fill="#5C2D16"/><path d="M12 39 L52 32 L52 37 L12 44 Z" fill="#FDE8C8"/><path d="M12 32 L46 16 L52 24 L12 32 Z" fill="#FFF7EB"/><path d="M12 32 Q18 37 24 31 Q30 36 36 29 Q43 34 52 24 L46 16 L12 32 Z" fill="#9E2A2B"/><circle cx="32" cy="18" r="5" fill="#DC2626"/><circle cx="30" cy="16" r="1.4" fill="#FCA5A5"/><path d="M36 15 Q41 11 43 16 Q38 18 36 15 Z" fill="#4D8B31"/></svg>',
-                'salumi': '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="24" ry="15" fill="#8C5A32"/><ellipse cx="32" cy="35" rx="21" ry="12" fill="#A87042"/><ellipse cx="24" cy="34" rx="10" ry="7" fill="#A62B2B"/><ellipse cx="24" cy="34" rx="8" ry="5" fill="#C94A4A"/><circle cx="21" cy="33" r="1.3" fill="#FDE8E8"/><circle cx="26" cy="35" r="1.5" fill="#FDE8E8"/><ellipse cx="38" cy="36" rx="10" ry="7" fill="#991B1B"/><ellipse cx="38" cy="36" rx="8" ry="5" fill="#B93838"/><circle cx="35" cy="35" r="1.3" fill="#FDE8E8"/><circle cx="41" cy="37" r="1.4" fill="#FDE8E8"/><path d="M22 24 Q32 20 42 25" fill="none" stroke="#F5D0C5" stroke-width="2.5" stroke-linecap="round"/></svg>',
-                'formaggio-capra': '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="20" ry="9" fill="#E5E1D3"/><rect x="12" y="24" width="40" height="18" fill="#F6F3E8"/><ellipse cx="32" cy="24" rx="20" ry="9" fill="#FFFDF7"/><ellipse cx="32" cy="24" rx="17" ry="6.5" fill="none" stroke="#D1CBB8" stroke-width="1.5"/><path d="M24 23 Q32 19 40 24" fill="none" stroke="#5A8F49" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="25" r="1.2" fill="#5A8F49"/><circle cx="36" cy="22" r="1.2" fill="#5A8F49"/></svg>',
-                'funghi': '<svg viewBox="0 0 64 64"><path d="M22 36 C21 44 20 50 26 52 C32 52 33 44 31 36 Z" fill="#EFE4CE"/><path d="M12 36 C12 22 20 15 27 15 C34 15 41 22 41 36 Z" fill="#7C4A27"/><path d="M14 36 C20 38 34 38 39 36 C36 33 18 33 14 36 Z" fill="#D9C39E"/><path d="M40 40 C39 46 39 50 44 51 C49 51 49 46 48 40 Z" fill="#EFE4CE"/><path d="M33 40 C33 30 39 25 44 25 C49 25 55 30 55 40 Z" fill="#63391D"/><path d="M19 23 C22 19 27 18 31 20" fill="none" stroke="#B07A52" stroke-width="2" stroke-linecap="round" opacity="0.6"/></svg>',
-                'maiale': '<svg viewBox="0 0 64 64"><path d="M14 38 C12 26 24 18 38 20 C48 22 54 31 50 40 C46 49 18 50 14 38 Z" fill="#7C2D12"/><path d="M18 37 C17 28 26 22 37 24 C45 25 49 32 46 38 C43 45 20 46 18 37 Z" fill="#B45309"/><path d="M24 27 L34 41 M32 25 L41 38 M20 32 L27 42" stroke="#5C1D0C" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/></svg>',
-                'pesce': '<svg viewBox="0 0 64 64"><path d="M10 34 C18 20 36 18 48 30 L56 22 L54 34 L56 46 L48 38 C36 50 18 48 10 34 Z" fill="#CBD5E1"/><path d="M12 34 C19 23 34 21 46 31 C34 27 21 28 12 34 Z" fill="#64748B"/><path d="M14 34 C22 43 36 44 46 36 C35 39 23 39 14 34 Z" fill="#F8FAFC"/><circle cx="20" cy="31" r="2.2" fill="#0F172A"/><path d="M27 28 Q30 34 27 40" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round"/><path d="M28 48 A10 10 0 0 0 44 48 Z" fill="#FACC15"/></svg>',
-                'pasta': '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="22" ry="11" fill="#F8FAFC"/><ellipse cx="32" cy="40" rx="18" ry="8" fill="#E2E8F0"/><path d="M18 36 C20 26 44 26 46 36 C42 42 22 42 18 36 Z" fill="#F5C55B"/><path d="M20 34 Q32 28 44 34 M22 37 Q32 32 42 37 M24 31 Q32 26 40 31" fill="none" stroke="#D99B26" stroke-width="2" stroke-linecap="round"/><ellipse cx="32" cy="31" rx="8" ry="4" fill="#B91C1C"/><path d="M30 27 Q34 21 38 26 Q34 29 30 27 Z" fill="#4D8B31"/></svg>',
-                'manzo': '<svg viewBox="0 0 64 64"><path d="M12 36 C12 22 26 16 40 19 C50 21 54 32 48 42 C42 50 14 48 12 36 Z" fill="#59151B"/><path d="M16 35 C16 25 27 20 39 22 C46 24 49 32 44 39 C39 45 18 44 16 35 Z" fill="#8C232C"/><path d="M22 34 C23 28 30 25 37 27 C41 28 42 33 38 37 C34 40 22 39 22 34 Z" fill="#B83B44"/><path d="M24 28 L34 39 M32 25 L41 35" stroke="#450A0A" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/></svg>',
-                'pizza': '<svg viewBox="0 0 64 64"><path d="M14 20 Q32 10 50 20 L32 54 Z" fill="#F4C97A"/><path d="M12 20 Q32 8 52 20 L48 25 Q32 15 16 25 Z" fill="#C68642"/><path d="M18 24 Q32 17 46 24 L32 49 Z" fill="#C81E1E"/><circle cx="28" cy="29" r="4" fill="#FFFBEB"/><circle cx="37" cy="32" r="3.8" fill="#FFFBEB"/><circle cx="31" cy="39" r="3.2" fill="#FFFBEB"/><path d="M32 24 Q36 20 38 25 Q34 27 32 24 Z" fill="#3F7D20"/></svg>'
+                'formaggio-morbido': '<svg viewBox="0 0 72 72"><defs><linearGradient id="fmTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFDF7"/><stop offset="100%" stop-color="#F2DFAC"/></linearGradient><linearGradient id="fmSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E7C97E"/><stop offset="100%" stop-color="#C99E49"/></linearGradient></defs><path d="M12 43 L56 26 L62 41 L16 56 Z" fill="url(#fmSide)"/><path d="M12 43 L48 18 L56 26 Z" fill="url(#fmTop)"/><path d="M12 43 L16 56 L62 41 L62 47 L16 61 Z" fill="#B58937"/><circle cx="29" cy="46" r="3.4" fill="#D5AE5D"/><circle cx="44" cy="41" r="2.6" fill="#D5AE5D"/><circle cx="36" cy="50" r="2.1" fill="#C99E49"/></svg>',
+                'formaggio-blu': '<svg viewBox="0 0 72 72"><defs><linearGradient id="fbTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F9F6EC"/><stop offset="100%" stop-color="#DFD7C1"/></linearGradient></defs><path d="M14 48 L52 21 L60 37 L20 58 Z" fill="#D3C9AE"/><path d="M14 48 L47 16 L52 21 Z" fill="url(#fbTop)"/><path d="M24 44 Q31 38 36 42 T48 33" fill="none" stroke="#366E91" stroke-width="2.6" stroke-linecap="round"/><path d="M32 50 Q40 44 50 43" fill="none" stroke="#244E69" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="39" r="1.8" fill="#366E91"/></svg>',
+                'agnello': '<svg viewBox="0 0 72 72"><defs><linearGradient id="agMeat" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B84A39"/><stop offset="100%" stop-color="#691F16"/></linearGradient></defs><path d="M43 18 L59 12 L61 18 L45 25 Z" fill="#F4E7D4"/><circle cx="59" cy="15" r="3.6" fill="#E8D4B7"/><path d="M14 42 C13 27 29 18 44 22 C54 25 56 38 46 49 C37 59 16 56 14 42 Z" fill="url(#agMeat)"/><path d="M20 41 C19 31 30 25 41 27 C48 29 49 38 42 45 C35 52 21 50 20 41 Z" fill="#D47463"/><path d="M23 51 Q35 45 48 53" fill="none" stroke="#84B86E" stroke-width="2.6" stroke-linecap="round"/></svg>',
+                'piccante': '<svg viewBox="0 0 72 72"><defs><linearGradient id="pkRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#991B1B"/></linearGradient><linearGradient id="pkOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#C2410C"/></linearGradient></defs><path d="M42 15 C46 11 52 12 54 16" fill="none" stroke="#65A30D" stroke-width="3.2" stroke-linecap="round"/><path d="M41 16 C33 20 31 32 26 43 C22 52 15 56 12 58 C22 61 36 55 44 43 C51 32 51 22 44 17 Z" fill="url(#pkRed)"/><path d="M49 27 C53 25 56 26 57 30" fill="none" stroke="#65A30D" stroke-width="2.5" stroke-linecap="round"/><path d="M48 29 C43 34 43 43 39 52 C36 57 31 60 29 61 C37 62 48 57 53 48 C58 40 58 32 51 29 Z" fill="url(#pkOr)"/></svg>',
+                'pollame': '<svg viewBox="0 0 72 72"><defs><linearGradient id="poGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#92400E"/></linearGradient></defs><path d="M47 25 L60 14 L63 19 L50 30 Z" fill="#F5E8D5"/><circle cx="60" cy="14" r="3.6" fill="#EAD6B7"/><circle cx="63" cy="19" r="3.6" fill="#EAD6B7"/><path d="M13 46 C11 31 25 20 40 22 C51 24 55 34 50 44 C44 56 18 60 13 46 Z" fill="url(#poGold)"/><path d="M22 36 C28 31 36 30 43 33" fill="none" stroke="#FDE68A" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/></svg>',
+                'dolci': '<svg viewBox="0 0 72 72"><path d="M13 36 L58 27 L58 52 L13 59 Z" fill="#5D2E17"/><path d="M13 44 L58 36 L58 42 L13 50 Z" fill="#FDE8C8"/><path d="M13 36 L51 17 L58 27 Z" fill="#FFF8EE"/><path d="M13 36 Q20 42 27 35 Q34 41 41 33 Q49 39 58 27 L51 17 Z" fill="#B5333A"/><circle cx="36" cy="19" r="5.6" fill="#DC2626"/><path d="M40 16 Q46 12 48 17 Q43 20 40 16 Z" fill="#4D9E3E"/></svg>',
+                'salumi': '<svg viewBox="0 0 72 72"><ellipse cx="36" cy="40" rx="26" ry="16" fill="#9A6438"/><ellipse cx="36" cy="39" rx="22" ry="13" fill="#B97E4B"/><ellipse cx="26" cy="38" rx="10.5" ry="7.2" fill="#B32D2D"/><ellipse cx="26" cy="38" rx="7.5" ry="4.8" fill="#D45757"/><ellipse cx="43" cy="41" rx="10.5" ry="7.2" fill="#991B1B"/><ellipse cx="43" cy="41" rx="7.5" ry="4.8" fill="#C24141"/><path d="M23 26 Q36 21 49 27" fill="none" stroke="#F6D5CA" stroke-width="2.6" stroke-linecap="round"/></svg>',
+                'formaggio-capra': '<svg viewBox="0 0 72 72"><ellipse cx="36" cy="48" rx="22" ry="9.5" fill="#DDD6C3"/><rect x="14" y="27" width="44" height="21" fill="#F5F1E6"/><ellipse cx="36" cy="27" rx="22" ry="9.5" fill="#FFFDF8"/><ellipse cx="36" cy="27" rx="18" ry="6.8" fill="none" stroke="#C8BE9E" stroke-width="1.6"/><path d="M26 26 Q36 21 46 27" fill="none" stroke="#689F53" stroke-width="2.2" stroke-linecap="round"/></svg>',
+                'funghi': '<svg viewBox="0 0 72 72"><path d="M24 41 C23 50 22 57 29 59 C36 59 37 50 35 41 Z" fill="#EFE4CE"/><path d="M13 41 C13 25 22 17 30 17 C38 17 46 25 46 41 Z" fill="#8A522B"/><path d="M45 45 C44 52 44 57 50 58 C56 58 56 52 55 45 Z" fill="#E6D8BE"/><path d="M37 45 C37 34 44 28 50 28 C56 28 63 34 63 45 Z" fill="#6D3F20"/></svg>',
+                'maiale': '<svg viewBox="0 0 72 72"><defs><linearGradient id="maGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C2591C"/><stop offset="100%" stop-color="#6B240D"/></linearGradient></defs><path d="M14 43 C12 29 26 19 42 22 C54 24 60 34 56 45 C51 56 19 57 14 43 Z" fill="url(#maGrad)"/><path d="M25 31 L37 47 M35 28 L46 43 M21 37 L29 48" stroke="#451506" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/></svg>',
+                'pesce': '<svg viewBox="0 0 72 72"><defs><linearGradient id="peBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748B"/><stop offset="55%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#F8FAFC"/></linearGradient></defs><path d="M10 38 C20 22 40 20 54 34 L63 25 L61 38 L63 51 L54 42 C40 56 20 54 10 38 Z" fill="url(#peBody)"/><circle cx="22" cy="35" r="2.5" fill="#0F172A"/><path d="M30 31 Q34 38 30 45" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/><path d="M31 53 A11 11 0 0 0 49 53 Z" fill="#FACC15"/></svg>',
+                'pasta': '<svg viewBox="0 0 72 72"><ellipse cx="36" cy="48" rx="25" ry="12" fill="#F8FAFC"/><ellipse cx="36" cy="46" rx="20" ry="8.5" fill="#E2E8F0"/><path d="M19 41 C22 29 50 29 53 41 C48 48 24 48 19 41 Z" fill="#F5C55B"/><ellipse cx="36" cy="35" rx="9.5" ry="4.6" fill="#B91C1C"/><path d="M34 30 Q39 23 43 29 Q39 33 34 30 Z" fill="#4D9E3E"/></svg>',
+                'manzo': '<svg viewBox="0 0 72 72"><defs><linearGradient id="mnGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A62C37"/><stop offset="100%" stop-color="#4A1016"/></linearGradient></defs><path d="M13 41 C13 25 29 18 45 21 C56 24 61 36 54 47 C47 57 15 55 13 41 Z" fill="url(#mnGrad)"/><path d="M25 32 L38 45 M36 28 L47 40" stroke="#F5D0D5" stroke-width="2" stroke-linecap="round" opacity="0.45"/></svg>',
+                'pizza': '<svg viewBox="0 0 72 72"><path d="M15 22 Q36 10 57 22 L36 61 Z" fill="#F5CC7E"/><path d="M13 22 Q36 8 59 22 L54 28 Q36 17 18 28 Z" fill="#C4823F"/><path d="M20 27 Q36 19 52 27 L36 55 Z" fill="#C82828"/><circle cx="31" cy="33" r="4.5" fill="#FFFBEB"/><circle cx="42" cy="36" r="4.2" fill="#FFFBEB"/><circle cx="35" cy="44" r="3.6" fill="#FFFBEB"/><path d="M36 27 Q41 22 43 28 Q38 30 36 27 Z" fill="#4D9E3E"/></svg>'
             };
 
             const FOOD_CATEGORIES = [
@@ -6277,7 +6288,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.21', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.22', { scope: './' });
         }
     </script>
 </body>
