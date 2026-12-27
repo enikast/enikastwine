@@ -1559,6 +1559,65 @@
             font-weight: 600;
         }
 
+
+        .chef-pantry-box {
+            background: var(--bg-soft-2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .pantry-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .pantry-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #FFFFFF;
+            border: 1px solid var(--caramel-border);
+            color: var(--text-primary);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .pantry-tag button {
+            border: none;
+            background: transparent;
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 2px;
+        }
+        .chef-result-card {
+            background: #2A2E35;
+            border: 1px solid #3E444E;
+            border-radius: 18px;
+            padding: 15px;
+            color: #FFFFFF;
+            margin-top: 10px;
+        }
+        .chef-steps {
+            margin: 8px 0 12px 18px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #E5E7EB;
+        }
+        .chef-steps li { margin-bottom: 4px; }
+        .chef-wine-box {
+            background: #3A3F47;
+            border: 1px solid rgba(197, 136, 85, 0.45);
+            border-radius: 14px;
+            padding: 12px;
+            margin-top: 8px;
+        }
+
         .tech-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -2512,6 +2571,11 @@
                 <button type="button" class="icon-close-btn" data-close-modal="sommelier">✕</button>
             </div>
             <div class="modal-body" style="display:flex; flex-direction:column;">
+                <div class="seg-bar" style="grid-template-columns: 1fr 1fr; margin-bottom:12px;">
+                    <button type="button" class="seg-btn active" data-sommelier-mode="chat">💬 Chat Sommelier</button>
+                    <button type="button" class="seg-btn" data-sommelier-mode="chef">🍳 Crea Piatto &amp; Abbina</button>
+                </div>
+
                 <div class="form-group" style="margin-bottom:10px;">
                     <label class="form-label" for="sommelier-model-select" style="font-size:12px;">Modello Gemini AI</label>
                     <select id="sommelier-model-select" class="form-select" style="padding:8px 10px; font-size:13.5px;">
@@ -2521,12 +2585,38 @@
                     </select>
                 </div>
 
-                <div class="sommelier-chips" id="sommelier-chips"></div>
-                <div class="chat-log" id="sommelier-chat-log"></div>
+                <div id="sommelier-panel-chat" style="display:flex; flex-direction:column; flex:1;">
+                    <div class="sommelier-chips" id="sommelier-chips"></div>
+                    <div class="chat-log" id="sommelier-chat-log"></div>
 
-                <div style="display:flex; gap:8px; margin-top:auto;">
-                    <input type="text" id="sommelier-input" class="form-input" style="flex:1; font-size:14.5px;" placeholder="Chiedi al sommelier (abbinamenti, servizio, cantina...)">
-                    <button type="button" id="sommelier-send-btn" class="btn-primary" style="padding:10px 16px;">Invia</button>
+                    <div style="display:flex; gap:8px; margin-top:auto;">
+                        <input type="text" id="sommelier-input" class="form-input" style="flex:1; font-size:14.5px;" placeholder="Chiedi al sommelier (abbinamenti, servizio, cantina...)">
+                        <button type="button" id="sommelier-send-btn" class="btn-primary" style="padding:10px 16px;">Invia</button>
+                    </div>
+                </div>
+
+                <div id="sommelier-panel-chef" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+                    <div class="chef-pantry-box">
+                        <label class="form-label" for="chef-ingredient-input" style="margin-bottom:6px;">Ingredienti che hai in casa</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="chef-ingredient-input" class="form-input" style="flex:1; font-size:14px; padding:9px 11px;" placeholder="es. pasta, guanciale, funghi, parmigiano...">
+                            <button type="button" id="chef-add-ing-btn" class="btn-secondary" style="padding:9px 14px;">+ Aggiungi</button>
+                        </div>
+                        <div class="form-helper">Puoi scrivere anche più ingredienti separati da virgola e premere Invio.</div>
+                        <div class="pantry-tags" id="chef-pantry-tags"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;">
+                            <select id="chef-time-select" class="form-select" style="flex:1; padding:8px 10px; font-size:13px;">
+                                <option value="veloce (15-20 min)">⏱️ Piatto veloce (15-20 min)</option>
+                                <option value="normale (30-40 min)">⏱️ Normale (30-40 min)</option>
+                                <option value="elaborato (anche 1 ora+)">⏱️ Anche elaborato</option>
+                            </select>
+                            <button type="button" id="chef-clear-ing-btn" class="btn-secondary" style="padding:8px 10px; font-size:12px;">Svuota</button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="chef-generate-btn" class="btn-primary" style="width:100%;">✨ Crea piatto &amp; abbina dalla cantina</button>
+                    <div id="chef-feedback" class="gemini-feedback hidden"></div>
+                    <div id="chef-result" class="hidden"></div>
                 </div>
             </div>
         </div>
@@ -4575,7 +4665,153 @@
             /* =================================================================
                VIRTUAL SOMMELIER AI
                ================================================================= */
+            const KEY_PANTRY = 'enikastwine_pantry_v1';
             let sommelierWineContext = null;
+            let sommelierMode = 'chat';
+            let pantryItems = [];
+
+            function loadPantry() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(KEY_PANTRY) || '[]');
+                    if (Array.isArray(raw)) pantryItems = raw.filter(Boolean);
+                } catch (e) { pantryItems = []; }
+            }
+
+            function savePantry() {
+                try { localStorage.setItem(KEY_PANTRY, JSON.stringify(pantryItems)); } catch (e) {}
+            }
+
+            function renderPantryTags() {
+                const wrap = document.getElementById('chef-pantry-tags');
+                if (!wrap) return;
+                if (pantryItems.length === 0) {
+                    wrap.innerHTML = '<span style="font-size:12px; color:var(--text-secondary);">Nessun ingrediente inserito. Aggiungi cosa hai in frigo o dispensa.</span>';
+                    return;
+                }
+                wrap.innerHTML = pantryItems.map(function (item, idx) {
+                    return '<span class="pantry-tag">' + escapeHtml(item) +
+                        '<button type="button" data-action="chef-remove-ing" data-idx="' + idx + '" title="Rimuovi">×</button></span>';
+                }).join('');
+            }
+
+            function addPantryIngredientsFromInput() {
+                const inp = document.getElementById('chef-ingredient-input');
+                if (!inp) return;
+                const raw = inp.value.trim();
+                if (!raw) return;
+                raw.split(/[,;\n]+/).forEach(function (part) {
+                    const clean = part.trim();
+                    if (clean && !pantryItems.some(function (x) { return x.toLowerCase() === clean.toLowerCase(); })) {
+                        pantryItems.push(clean);
+                    }
+                });
+                inp.value = '';
+                savePantry();
+                renderPantryTags();
+            }
+
+            function setSommelierMode(mode) {
+                sommelierMode = mode === 'chef' ? 'chef' : 'chat';
+                document.querySelectorAll('[data-sommelier-mode]').forEach(function (btn) {
+                    btn.classList.toggle('active', btn.getAttribute('data-sommelier-mode') === sommelierMode);
+                });
+                const chatPanel = document.getElementById('sommelier-panel-chat');
+                const chefPanel = document.getElementById('sommelier-panel-chef');
+                if (chatPanel) chatPanel.classList.toggle('hidden', sommelierMode !== 'chat');
+                if (chefPanel) chefPanel.classList.toggle('hidden', sommelierMode !== 'chef');
+                if (sommelierMode === 'chef') renderPantryTags();
+            }
+
+            async function generateChefDishAndPairing() {
+                addPantryIngredientsFromInput();
+                const fb = document.getElementById('chef-feedback');
+                const out = document.getElementById('chef-result');
+                const btn = document.getElementById('chef-generate-btn');
+
+                if (pantryItems.length === 0) {
+                    fb.className = 'gemini-feedback error';
+                    fb.textContent = 'Inserisci almeno 1 o 2 ingredienti che hai in casa.';
+                    fb.classList.remove('hidden');
+                    return;
+                }
+
+                const cellar = getActiveCellarWines();
+                const timePref = (document.getElementById('chef-time-select') && document.getElementById('chef-time-select').value) || 'veloce (15-20 min)';
+                const chosenModel = (document.getElementById('sommelier-model-select') && document.getElementById('sommelier-model-select').value) || getSelectedModel();
+                setSelectedModel(chosenModel);
+
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span> Creo piatto e scelgo il vino...';
+                fb.classList.add('hidden');
+                out.classList.add('hidden');
+
+                try {
+                    let wineContext = '';
+                    if (sommelierWineContext) {
+                        const w = sommelierWineContext;
+                        wineContext = 'VINO DA ABBINARE OBBLIGATORIAMENTE: ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', ' + w.vitigni + ').';
+                    } else if (cellar.length > 0) {
+                        const listTxt = cellar.slice(0, 35).map(function (w) {
+                            return '- [ID:' + w.id + '] ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', fase:' + getMaturationState(w).label + ')';
+                        }).join('\n');
+                        wineContext = 'CANTINA DISPONIBILE (scegli il miglior vino da questa lista):\n' + listTxt;
+                    } else {
+                        wineContext = 'La cantina è vuota: suggerisci una tipologia di vino ideale da acquistare.';
+                    }
+
+                    const prompt = 'Sei uno chef italiano pratico e sommelier AIS. ' +
+                        'INGREDIENTI DISPONIBILI IN CASA: ' + pantryItems.join(', ') + ' (puoi assumere sale, olio, pepe, aglio/cipolla base). ' +
+                        'TEMPO DESIDERATO: ' + timePref + '. ' +
+                        wineContext + ' ' +
+                        'Crea UNA ricetta concreta, gustosa e realizzabile subito con questi ingredienti, e abbinala al vino migliore della cantina. ' +
+                        'Rispondi SOLO con JSON valido in italiano, sintetico e diretto: ' +
+                        '{"dishName":"","prepTime":"es. 20 min","usedIngredients":"elenco breve","steps":["passo 1","passo 2","passo 3","passo 4"],"wineId":"ID numerico se presente nella lista altrimenti stringa vuota","wineName":"Nome vino e annata","servingTemp":"es. 16-18 °C","pairingReason":"1-2 frasi concrete sul perché sta bene con il piatto"}.';
+
+                    const res = await fetchGeminiWithFallback({
+                        model: chosenModel,
+                        prompt: prompt,
+                        onFallback: function (f, n) {
+                            fb.className = 'gemini-feedback info';
+                            fb.textContent = '⏳ Provo automaticamente ' + (MODEL_LABELS[n] || n) + '...';
+                            fb.classList.remove('hidden');
+                        }
+                    });
+
+                    const d = res.data || {};
+                    const stepsHtml = (Array.isArray(d.steps) ? d.steps : []).map(function (s) {
+                        return '<li>' + escapeHtml(s) + '</li>';
+                    }).join('');
+                    const matchedWine = d.wineId ? wines.find(function (x) { return String(x.id) === String(d.wineId); }) : null;
+
+                    out.innerHTML =
+                        '<div class="chef-result-card">' +
+                            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">' +
+                                '<div style="font-size:18px; font-weight:800; color:#FFFFFF; line-height:1.2;">🍽️ ' + escapeHtml(d.dishName || 'Piatto consigliato') + '</div>' +
+                                (d.prepTime ? '<span class="phase-pill" style="background:#3A3F47; border-color:#5A6270; color:#FDE68A; flex-shrink:0;">⏱️ ' + escapeHtml(d.prepTime) + '</span>' : '') +
+                            '</div>' +
+                            (d.usedIngredients ? '<div style="font-size:12.5px; color:#D1D5DB; margin-bottom:8px;"><strong>Ingredienti:</strong> ' + escapeHtml(d.usedIngredients) + '</div>' : '') +
+                            (stepsHtml ? '<div style="font-size:12px; font-weight:800; text-transform:uppercase; color:#E6B07E; letter-spacing:0.04em;">Procedimento rapido</div><ol class="chef-steps">' + stepsHtml + '</ol>' : '') +
+                            '<div class="chef-wine-box">' +
+                                '<div style="font-size:11px; font-weight:800; text-transform:uppercase; color:#E6B07E; letter-spacing:0.04em; margin-bottom:3px;">🍷 Abbinamento dalla cantina</div>' +
+                                '<div style="font-size:15.5px; font-weight:800; color:#FFFFFF;">' + escapeHtml(d.wineName || (matchedWine ? matchedWine.nome + ' ' + matchedWine.annata : 'Vino consigliato')) + '</div>' +
+                                (d.servingTemp ? '<div style="font-size:12.5px; color:#FDE68A; margin-top:2px;">Temperatura di servizio: ' + escapeHtml(d.servingTemp) + '</div>' : '') +
+                                (d.pairingReason ? '<div style="font-size:13px; color:#E5E7EB; margin-top:6px; line-height:1.45;">' + escapeHtml(d.pairingReason) + '</div>' : '') +
+                                (matchedWine ? '<button type="button" class="btn-primary" style="width:100%; margin-top:10px; padding:9px 14px; font-size:13px;" data-action="open-detail-from-sommelier" data-id="' + escapeHtml(matchedWine.id) + '">Apri scheda bottiglia ›</button>' : '') +
+                            '</div>' +
+                            '<div style="font-size:11px; color:#9CA3AF; text-align:center; margin-top:10px;">Creato con ' + escapeHtml(MODEL_LABELS[res.usedModel] || res.usedModel) + '</div>' +
+                        '</div>';
+                    out.classList.remove('hidden');
+                } catch (err) {
+                    fb.className = 'gemini-feedback error';
+                    fb.textContent = err.message === 'NO_API_KEY'
+                        ? 'Inserisci prima la tua chiave API Gemini nelle Impostazioni.'
+                        : 'Errore Gemini: ' + err.message;
+                    fb.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = '✨ Crea piatto & abbina dalla cantina';
+                }
+            }
 
             function appendSommelierBubble(role, text, metaText) {
                 const log = document.getElementById('sommelier-chat-log');
@@ -4629,6 +4865,8 @@
                 }
 
                 document.getElementById('sommelier-input').value = '';
+                renderPantryTags();
+                setSommelierMode('chat');
                 document.getElementById('sommelier-modal').classList.remove('hidden');
             }
 
@@ -4798,6 +5036,9 @@
                     const statSub = e.target.closest('[data-stat-subtab]');
                     if (statSub) { activeStatSubtab = statSub.getAttribute('data-stat-subtab'); renderStats(); return; }
 
+                    const sommModeBtn = e.target.closest('[data-sommelier-mode]');
+                    if (sommModeBtn) { setSommelierMode(sommModeBtn.getAttribute('data-sommelier-mode')); return; }
+
                     const filterBtn = e.target.closest('.pill-btn[data-filter]');
                     if (filterBtn) { activeFilter = filterBtn.getAttribute('data-filter'); renderVini(); return; }
 
@@ -4925,6 +5166,17 @@
                         if (action === 'open-sommelier') { openSommelierModal(null); return; }
                         if (action === 'open-sommelier-wine') { closeDetailModal(); openSommelierModal(id); return; }
                         if (action === 'sommelier-chip') { sendSommelierQuestion(actionEl.getAttribute('data-q')); return; }
+                        if (action === 'chef-remove-ing') {
+                            const idx = Number(actionEl.getAttribute('data-idx'));
+                            pantryItems.splice(idx, 1);
+                            savePantry(); renderPantryTags();
+                            return;
+                        }
+                        if (action === 'open-detail-from-sommelier') {
+                            document.getElementById('sommelier-modal').classList.add('hidden');
+                            openDetailModal(id);
+                            return;
+                        }
                         if (action === 'open-settings') { syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-privacy') { document.getElementById('privacy-modal').classList.remove('hidden'); return; }
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
@@ -5020,6 +5272,10 @@
             safeOn('sommelier-send-btn', 'click', function () { sendSommelierQuestion(null); });
             safeOn('sommelier-model-select', 'change', function (e) { setSelectedModel(e.target.value); });
             safeOn('sommelier-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendSommelierQuestion(null); } });
+            safeOn('chef-add-ing-btn', 'click', addPantryIngredientsFromInput);
+            safeOn('chef-ingredient-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addPantryIngredientsFromInput(); } });
+            safeOn('chef-clear-ing-btn', 'click', function () { pantryItems = []; savePantry(); renderPantryTags(); });
+            safeOn('chef-generate-btn', 'click', generateChefDishAndPairing);
 
             safeOn('toggle-filters-btn', 'click', function () {
                 const row = document.getElementById('filter-row');
@@ -5415,6 +5671,7 @@
                 if (Array.isArray(rawScanned)) scannedWines = rawScanned;
             } catch (e) { scannedWines = []; }
 
+            loadPantry();
             loadCachedModels();
             syncUserNameUI();
             syncTasteUI();
@@ -5430,7 +5687,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.3', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.4', { scope: './' });
         }
     </script>
 </body>
