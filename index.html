@@ -2412,12 +2412,15 @@
                 <button type="button" class="icon-close-btn" data-close-modal="taste">✕</button>
             </div>
             <div class="modal-body">
-                <p style="font-size:14px; color:var(--text-secondary); margin-bottom:16px;">Regola le tue preferenze: ogni bottiglia calcolerà automaticamente la percentuale di affinità con il tuo palato.</p>
-                <div class="slider-row"><div class="slider-header"><span>Corpo (Leggero → Strutturato)</span><span id="val-taste-corpo">65</span></div><input type="range" id="taste-corpo" min="0" max="100" value="65"></div>
-                <div class="slider-row"><div class="slider-header"><span>Tannino (Morbido → Tannico)</span><span id="val-taste-tannino">60</span></div><input type="range" id="taste-tannino" min="0" max="100" value="60"></div>
-                <div class="slider-row"><div class="slider-header"><span>Secchezza (Secco → Dolce)</span><span id="val-taste-secchezza">20</span></div><input type="range" id="taste-secchezza" min="0" max="100" value="20"></div>
-                <div class="slider-row"><div class="slider-header"><span>Acidità (Morbido → Fresco)</span><span id="val-taste-acidita">55</span></div><input type="range" id="taste-acidita" min="0" max="100" value="55"></div>
-                <div class="slider-row" style="margin-bottom:0;"><div class="slider-header"><span>Bollicine (Fermo → Vivace)</span><span id="val-taste-bollicine">45</span></div><input type="range" id="taste-bollicine" min="0" max="100" value="45"></div>
+                <div id="taste-source-banner" class="gemini-feedback info" style="margin-top:0; margin-bottom:14px;">Il tuo profilo di gusto nasce esclusivamente dai punteggi che assegni ai vini bevuti e recensiti (le scansioni non lo influenzano).</div>
+                <div id="taste-bars-wrap"></div>
+                <div class="stat-card" style="box-shadow:none; padding:14px; margin-top:16px; margin-bottom:0; border-color:var(--caramel-border); background:var(--caramel-soft);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                        <strong style="font-size:14.5px;">✨ Giudizio AI sulla tua cantina</strong>
+                        <button type="button" id="taste-ai-btn" class="btn-primary" style="padding:7px 13px; font-size:12.5px;">✨ Analizza cantina</button>
+                    </div>
+                    <div id="taste-ai-output" style="font-size:13.5px; color:var(--text-primary); line-height:1.5; white-space:pre-line;">Premi "Analizza cantina" per ricevere un giudizio del Sommelier AI basato sui vini presenti e sulle tue giacenze attuali.</div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn-primary" data-close-modal="taste">Fatto</button>
@@ -2740,6 +2743,8 @@
             const KEY_RACK = 'enikastwine_rack_v1';
             const KEY_SCANNED = 'enikastwine_scanned_v1';
             const KEY_USERNAME = 'enikastwine_user_name_v1';
+            const KEY_NAV_STATE = 'enikastwine_nav_state_v1';
+            const KEY_TASTE_AI_VERDICT = 'enikastwine_taste_ai_verdict_v1';
 
             const KEY_MODELS_CACHE = 'enikastwine_available_models_v1';
             let DEFAULT_MODEL = 'gemini-2.5-flash-lite';
@@ -3401,7 +3406,50 @@
                 return { code: 'ready', label: 'Maturo', cls: 'peak' };
             }
 
+            function getRatedDrunkWines() {
+                return wines.filter(function (w) {
+                    return w.status === 'history' && w.userRating != null && !isNaN(Number(w.userRating)) && Number(w.userRating) > 0;
+                });
+            }
+
+            function recomputeTasteProfileFromReviews() {
+                const rated = getRatedDrunkWines();
+                if (rated.length === 0) return false;
+
+                const highRated = rated.filter(function (w) { return Number(w.userRating) >= 3.5; });
+                const sourceList = highRated.length > 0 ? highRated : rated;
+
+                function weightedAvg(list, field, fallback) {
+                    let sumW = 0, sumV = 0;
+                    list.forEach(function (w) {
+                        const r = Number(w.userRating) || 3;
+                        const weight = r >= 3.5 ? Math.pow(r - 2.5, 2) : Math.max(0.4, r / 3);
+                        const val = Number(w[field]);
+                        if (!isNaN(val)) {
+                            sumV += val * weight;
+                            sumW += weight;
+                        }
+                    });
+                    return sumW > 0 ? clamp(Math.round(sumV / sumW), 0, 100, fallback) : fallback;
+                }
+
+                const redSource = sourceList.filter(function (w) { return w.tipologia === 'Rosso'; });
+                tasteProfile = {
+                    corpo: weightedAvg(sourceList, 'corpo', 65),
+                    tannino: weightedAvg(redSource.length > 0 ? redSource : sourceList, 'tannino', 60),
+                    secchezza: weightedAvg(sourceList, 'secchezza', 20),
+                    acidita: weightedAvg(sourceList, 'acidita', 55),
+                    bollicine: weightedAvg(sourceList, 'bollicine', 25)
+                };
+                saveTasteProfile();
+                return true;
+            }
+
             function computeTasteMatch(w) {
+                const rated = getRatedDrunkWines();
+                if (rated.length === 0) {
+                    return { score: null, reason: 'Recensisci i vini che hai bevuto per calcolare l\'affinità con il tuo palato.' };
+                }
                 const diffs = [
                     Math.abs(w.corpo - tasteProfile.corpo),
                     Math.abs(w.secchezza - tasteProfile.secchezza),
@@ -3411,10 +3459,10 @@
                 if (w.tipologia === 'Bollicine' || w.bollicine > 0) diffs.push(Math.abs(w.bollicine - tasteProfile.bollicine));
                 const avgDiff = diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length;
                 const score = clamp(Math.round(100 - avgDiff * 0.95), 15, 99, 70);
-                let reason = 'Profilo equilibrato rispetto alle tue preferenze.';
-                if (score >= 82) reason = 'Ottima sintonia con il tuo palato per struttura, freschezza ed equilibrio.';
-                else if (score >= 65) reason = 'Buona compatibilità con il tuo profilo di gusto.';
-                else reason = 'Stile diverso dalle tue preferenze abituali: interessante per sperimentare.';
+                let reason = 'Profilo equilibrato rispetto ai vini che hai valutato positivamente.';
+                if (score >= 82) reason = 'Ottima sintonia con i vini che hai recensito con i punteggi più alti.';
+                else if (score >= 65) reason = 'Buona compatibilità con il tuo profilo di gusto ricavato dalle tue recensioni.';
+                else reason = 'Stile diverso dai vini che hai valutato meglio finora: interessante per sperimentare.';
                 return { score: score, reason: reason };
             }
 
@@ -4094,7 +4142,7 @@
                             '<span class="phase-pill ' + mat.cls + '">Fase: ' + mat.label + '</span>' +
                             (exp ? '<span class="phase-pill warn">⚠️ Entro ' + w.anno_fine + '</span>' : '') +
                                         (w.status === 'history' && w.userRating != null ? '<span class="phase-pill peak">★ ' + w.userRating.toFixed(1) + '/5</span>' : '') +
-                            '<span class="phase-pill">' + match.score + '% Gusto</span>' +
+                            '<span class="phase-pill">' + (match.score != null ? (match.score + '% Gusto') : 'Gusto: valuta vini bevuti') + '</span>' +
                         '</div>' +
                     '</div>' +
                     '<div class="home-kpi-card" style="box-shadow:none; border:1px solid var(--border); margin-bottom:14px;">' +
@@ -5128,26 +5176,61 @@
             /* =================================================================
                NAVIGATION, SETTINGS, SAMPLES & RENDER ALL
                ================================================================= */
-            function switchTab(tabName) {
-                activeTab = tabName;
-                ['home', 'vini', 'cantina3d', 'statistiche', 'cibo'].forEach(function (t) {
+            function saveNavState() {
+                try {
+                    localStorage.setItem(KEY_NAV_STATE, JSON.stringify({
+                        tab: activeTab,
+                        wineSubtab: activeWineSubtab,
+                        statSubtab: activeStatSubtab
+                    }));
+                } catch (e) {}
+            }
+
+            function switchTab(tabName, skipScroll) {
+                const validTabs = ['home', 'vini', 'cantina3d', 'statistiche', 'cibo'];
+                activeTab = validTabs.indexOf(tabName) !== -1 ? tabName : 'home';
+                saveNavState();
+                validTabs.forEach(function (t) {
                     const sec = document.getElementById('tab-' + t);
-                    if (sec) sec.classList.toggle('hidden', t !== tabName);
+                    if (sec) sec.classList.toggle('hidden', t !== activeTab);
                 });
                 document.querySelectorAll('.nav-btn').forEach(function (btn) {
-                    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+                    btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
                 });
-                window.scrollTo(0, 0);
+                if (!skipScroll) window.scrollTo(0, 0);
                 renderAll();
             }
 
             function syncTasteUI() {
-                ['corpo', 'tannino', 'secchezza', 'acidita', 'bollicine'].forEach(function (k) {
-                    const inp = document.getElementById('taste-' + k);
-                    const lbl = document.getElementById('val-taste-' + k);
-                    if (inp) inp.value = tasteProfile[k];
-                    if (lbl) lbl.textContent = tasteProfile[k];
-                });
+                recomputeTasteProfileFromReviews();
+                const rated = getRatedDrunkWines();
+                const banner = document.getElementById('taste-source-banner');
+                const wrap = document.getElementById('taste-bars-wrap');
+                if (!banner || !wrap) return;
+
+                const aiOut = document.getElementById('taste-ai-output');
+                if (aiOut) {
+                    const savedVerdict = (localStorage.getItem(KEY_TASTE_AI_VERDICT) || '').trim();
+                    aiOut.textContent = savedVerdict || 'Premi "Analizza cantina" per ricevere un giudizio del Sommelier AI basato sui vini presenti e sulle tue giacenze attuali.';
+                }
+
+                if (rated.length === 0) {
+                    banner.className = 'gemini-feedback info';
+                    banner.textContent = 'Il tuo profilo di gusto non dipende dalle scansioni: si costruisce solo dai punteggi ★ che assegni ai vini bevuti e recensiti in "Stappati". Qui sotto puoi comunque chiedere all\'AI un giudizio sulla tua cantina attuale e sulle giacenze.';
+                    wrap.innerHTML = '<p style="font-size:13.5px; color:var(--text-secondary); text-align:center; padding:8px 0 4px;">Stappa e valuta il tuo primo vino per attivare le barre del tuo palato.</p>';
+                    return;
+                }
+
+                const avgRating = (rated.reduce(function (s, w) { return s + Number(w.userRating || 0); }, 0) / rated.length).toFixed(1);
+                banner.className = 'gemini-feedback success';
+                banner.textContent = '✓ Profilo ricavato esclusivamente da ' + rated.length + (rated.length === 1 ? ' vino bevuto e recensito' : ' vini bevuti e recensiti') + ' (media voti: ' + avgRating + ' ★). Le scansioni non alterano il tuo gusto.';
+
+                wrap.innerHTML =
+                    buildTasteBar('Corpo: Leggero', 'Strutturato (' + tasteProfile.corpo + ')', tasteProfile.corpo) +
+                    buildTasteBar('Tannino: Morbido', 'Tannico (' + tasteProfile.tannino + ')', tasteProfile.tannino) +
+                    buildTasteBar('Secchezza: Secco', 'Dolce (' + tasteProfile.secchezza + ')', tasteProfile.secchezza) +
+                    buildTasteBar('Acidità: Morbido', 'Fresco (' + tasteProfile.acidita + ')', tasteProfile.acidita) +
+                    buildTasteBar('Bollicine: Fermo', 'Vivace (' + tasteProfile.bollicine + ')', tasteProfile.bollicine);
             }
 
             function getUserName() {
@@ -5226,6 +5309,7 @@
             }
 
             function renderAll() {
+                recomputeTasteProfileFromReviews();
                 renderHome();
                 renderVini();
                 renderRack3D();
@@ -5242,10 +5326,10 @@
                     if (navBtn) { switchTab(navBtn.getAttribute('data-tab')); return; }
 
                     const wineSub = e.target.closest('[data-wine-subtab]');
-                    if (wineSub) { activeWineSubtab = wineSub.getAttribute('data-wine-subtab'); renderVini(); return; }
+                    if (wineSub) { activeWineSubtab = wineSub.getAttribute('data-wine-subtab'); saveNavState(); renderVini(); return; }
 
                     const statSub = e.target.closest('[data-stat-subtab]');
-                    if (statSub) { activeStatSubtab = statSub.getAttribute('data-stat-subtab'); renderStats(); return; }
+                    if (statSub) { activeStatSubtab = statSub.getAttribute('data-stat-subtab'); saveNavState(); renderStats(); return; }
 
                     const sommModeBtn = e.target.closest('[data-sommelier-mode]');
                     if (sommModeBtn) { setSommelierMode(sommModeBtn.getAttribute('data-sommelier-mode')); return; }
@@ -5501,6 +5585,36 @@
             });
 
             safeOn('sommelier-send-btn', 'click', function () { sendSommelierQuestion(null); });
+            safeOn('taste-ai-btn', 'click', async function () {
+                const btn = document.getElementById('taste-ai-btn');
+                const out = document.getElementById('taste-ai-output');
+                const cellar = getActiveCellarWines();
+                if (cellar.length === 0) {
+                    out.textContent = 'La tua cantina è vuota: aggiungi almeno una bottiglia per ricevere un giudizio AI sulle tue giacenze.';
+                    return;
+                }
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span> Analisi...';
+                try {
+                    const totalBottles = cellar.reduce(function (s, w) { return s + w.quantita; }, 0);
+                    const listTxt = cellar.slice(0, 45).map(function (w) {
+                        return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + (w.regione || 'N/D') + ', giacenza: x' + w.quantita + ', fase: ' + getMaturationState(w).label + ', entro ' + w.anno_fine + ')';
+                    }).join('\n');
+                    const prompt = 'Sei un Sommelier AIS italiano. Esprimi un giudizio sintetico, concreto e diretto (max 6-7 righe, senza convenevoli o saluti) sulla cantina dell\'utente basandoti ESCLUSIVAMENTE sui vini presenti e sulle loro giacenze (' + cellar.length + ' etichette, ' + totalBottles + ' bottiglie totali):\n' + listTxt + '\nCommenta: stile prevalente della cantina, equilibrio tra tipologie/giacenze, punto di forza e un consiglio pratico sui prossimi acquisti o bevute.';
+                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: true });
+                    const verdict = res.data;
+                    try { localStorage.setItem(KEY_TASTE_AI_VERDICT, verdict); } catch (e) {}
+                    out.textContent = verdict;
+                    showToast('Giudizio AI aggiornato ✓', 'success');
+                } catch (err) {
+                    out.textContent = err.message === 'NO_API_KEY'
+                        ? 'Inserisci prima la tua chiave API Gemini nelle Impostazioni per ottenere il giudizio AI sulla cantina.'
+                        : 'Errore Gemini: ' + err.message;
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = '✨ Analizza cantina';
+                }
+            });
             safeOn('sommelier-model-select', 'change', function (e) { setSelectedModel(e.target.value); });
             safeOn('sommelier-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendSommelierQuestion(null); } });
             safeOn('chef-add-ing-btn', 'click', addPantryIngredientsFromInput);
@@ -5902,12 +6016,21 @@
                 if (Array.isArray(rawScanned)) scannedWines = rawScanned;
             } catch (e) { scannedWines = []; }
 
+            try {
+                const navSaved = JSON.parse(localStorage.getItem(KEY_NAV_STATE) || 'null');
+                if (navSaved && typeof navSaved === 'object') {
+                    if (['home', 'vini', 'cantina3d', 'statistiche', 'cibo'].indexOf(navSaved.tab) !== -1) activeTab = navSaved.tab;
+                    if (['history', 'cellar', 'wishlist'].indexOf(navSaved.wineSubtab) !== -1) activeWineSubtab = navSaved.wineSubtab;
+                    if (['composizione', 'finanze', 'evoluzione'].indexOf(navSaved.statSubtab) !== -1) activeStatSubtab = navSaved.statSubtab;
+                }
+            } catch (e) {}
+
             loadPantry();
             loadCachedModels();
             syncUserNameUI();
             syncTasteUI();
             syncSettingsUI();
-            renderAll();
+            switchTab(activeTab, true);
             loadPhotosInBackground();
             try {
                 if (localStorage.getItem(KEY_USERNAME) === null) {
@@ -5918,7 +6041,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.6', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.9', { scope: './' });
         }
     </script>
 </body>
