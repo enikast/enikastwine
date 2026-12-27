@@ -378,16 +378,10 @@
             border-radius: 14px;
         }
 
-        .v-bottle-circle {
-            width: 150px;
-            height: 150px;
-            border-radius: 999px;
-            position: absolute;
-            top: 52%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 1;
-            box-shadow: inset 0 7px 16px rgba(0, 0, 0, 0.24), inset 0 -4px 10px rgba(255, 255, 255, 0.22);
+        .v-bottle-circle,
+        .h-thumb-circle,
+        .detail-hero-circle {
+            display: none !important;
         }
 
         .v-bottle-media {
@@ -2026,7 +2020,7 @@
 
                 <div class="home-section-head">
                     <div class="home-section-title">Vini pronti da bere <span class="check-circle">✓</span></div>
-                    <button type="button" class="lens-banner-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni" style="background:rgba(185,28,28,0.14); border-color:#EF4444; color:#DC2626; width:38px; height:38px;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button>
+                    <button type="button" class="lens-banner-btn" data-action="open-scanner" title="Scansiona etichetta e recensioni" style="background:rgba(185,28,28,0.14); border-color:#EF4444; color:#DC2626; width:38px; height:38px; margin-right:38px;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></button>
                 </div>
                 <div class="h-carousel" id="home-ready-carousel"></div>
 
@@ -2905,6 +2899,14 @@
                 return '#E5E7EB';
             }
 
+            function getTypeThinBorderColor(type) {
+                if (type === 'Rosso') return 'rgba(220, 38, 38, 0.72)';
+                if (type === 'Bianco') return 'rgba(234, 179, 8, 0.78)';
+                if (type === 'Bollicine') return 'rgba(217, 119, 6, 0.72)';
+                if (type === 'Rosato') return 'rgba(244, 114, 182, 0.75)';
+                return 'rgba(255, 255, 255, 0.45)';
+            }
+
             function showToast(msg, type) {
                 const el = document.getElementById('toast');
                 if (!el) return;
@@ -3615,13 +3617,14 @@
                     : buildBottleSilhouetteSvg(w.tipologia, 184);
 
                 const hasRealPhoto = isValidDataUrl(photoSrc);
-                return '<div class="v-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
+                const thinBorder = getTypeThinBorderColor(w.tipologia);
+                return '<div class="v-wine-card" style="border-color:' + thinBorder + ';" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                     '<div>' +
                         '<div class="v-card-top">' +
                             '<span class="v-card-year">' + w.annata + '</span>' +
                             '<div class="v-card-qty-wrap"><span class="v-card-qty">x' + w.quantita + '</span><span class="v-card-vol">75cl</span></div>' +
                         '</div>' +
-                        '<div class="v-bottle-stage">' +
+                        '<div class="v-bottle-stage" style="background:#FFFFFF; border:1px solid ' + thinBorder + ';">' +
                             '<div class="v-bottle-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                             '<div class="v-bottle-media">' + mediaHtml + '</div>' +
                         '</div>' +
@@ -3737,9 +3740,10 @@
                         : buildBottleSilhouetteSvg(w.tipologia, 142);
 
                     const hasRealPhoto = isValidDataUrl(photoSrc);
-                    return '<div class="h-wine-card" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
+                    const thinBorder = getTypeThinBorderColor(w.tipologia);
+                    return '<div class="h-wine-card" style="border-color:' + thinBorder + ';" data-action="open-detail" data-id="' + escapeHtml(w.id) + '">' +
                         '<div class="h-wine-main">' +
-                            '<div class="h-thumb-box"' + ((w.status === 'history' || w.status === 'wishlist') ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;"' : '') + '>' +
+                            '<div class="h-thumb-box"' + ((w.status === 'history' || w.status === 'wishlist') ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; background:#FFFFFF; border:1px solid ' + thinBorder + ';"' : ' style="background:#FFFFFF; border:1px solid ' + thinBorder + ';"') + '>' +
                                 '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
                                 (w.noStockBadge ? '' : '<span class="overlay-badge right">x' + w.quantita + '</span>') +
@@ -4180,7 +4184,7 @@
                 const showBubbles = w.tipologia === 'Bollicine' || w.bollicine > 0;
 
                 let html =
-                    '<div class="detail-hero-box' + (hasPhoto ? ' zoomable' : '') + '"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
+                    '<div class="detail-hero-box' + (hasPhoto ? ' zoomable' : '') + '" style="border-color:' + getTypeThinBorderColor(w.tipologia) + ';"' + (hasPhoto ? ' data-action="open-lightbox"' : '') + '>' +
                         '<div class="detail-hero-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                         '<span class="overlay-badge left" style="font-size:15px;">' + w.annata + '</span>' +
                         '<span class="overlay-badge right" style="font-size:15px;">x' + w.quantita + '</span>' +
@@ -6247,7 +6251,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.7', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.8', { scope: './' });
         }
     </script>
 </body>
