@@ -1177,14 +1177,14 @@
             max-width: 720px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 2px;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1px;
         }
 
         .nav-btn {
             background: transparent;
             border: none;
-            padding: 6px 2px;
+            padding: 6px 1px;
             border-radius: 12px;
             display: flex;
             flex-direction: column;
@@ -1193,8 +1193,9 @@
             gap: 3px;
             cursor: pointer;
             color: #9CA3AF;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
+            min-width: 0;
         }
 
         .nav-btn svg {
@@ -2132,6 +2133,10 @@
                 <svg viewBox="0 0 24 24"><path d="M7 3h2v3l1.5 2.5V21h-5V8.5L7 6V3Z"/><path d="M15 3h2v3l1.5 2.5V21h-5V8.5L15 6V3Z"/></svg>
                 <span>I miei vini</span>
             </button>
+            <button type="button" class="nav-btn" data-tab="preferiti">
+                <svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
+                <span>Preferiti</span>
+            </button>
             <button type="button" class="nav-btn" data-tab="cantina3d">
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M11 8v6M8 11h6" stroke-width="1.6"/></svg>
                 <span>Scansionati</span>
@@ -2983,7 +2988,8 @@
                     thumb: (typeof w.thumb === 'string' && w.thumb.startsWith('data:image/') && w.thumb.length > 200) ? w.thumb : '',
                     userRating: (w.userRating != null && !isNaN(Number(w.userRating))) ? Number(w.userRating) : null,
                     drunkNote: String(w.drunkNote || '').trim(),
-                    drunkDate: w.drunkDate || null
+                    drunkDate: w.drunkDate || null,
+                    noStockBadge: Boolean(w.noStockBadge)
                 };
             }
 
@@ -3735,7 +3741,7 @@
                             '<div class="h-thumb-box"' + ((w.status === 'history' || w.status === 'wishlist') ? ' data-history-thumb="1" data-id="' + escapeHtml(w.id) + '" style="user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;"' : '') + '>' +
                                 '<div class="h-thumb-circle" style="background:' + getTypeCircleGradient(w.tipologia) + ';"></div>' +
                                 '<span class="overlay-badge left">' + w.annata + '</span>' +
-                                '<span class="overlay-badge right">x' + w.quantita + '</span>' +
+                                (w.noStockBadge ? '' : '<span class="overlay-badge right">x' + w.quantita + '</span>') +
                                 thumbInner +
                             '</div>' +
                             '<div class="h-wine-body">' +
@@ -3761,11 +3767,13 @@
                                 const isFav = isWineInFavorites(w);
                                 return '<button type="button" class="fav-star-btn' + (isFav ? ' active' : '') + '" data-action="toggle-favorite" data-id="' + escapeHtml(w.id) + '" title="' + (isFav ? 'Rimuovi dai Preferiti' : 'Salva tra i Preferiti') + '">' + (isFav ? '★' : '☆') + '</button>';
                             })() +
-                            '<div class="qty-stepper">' +
-                                '<button type="button" data-action="qty-dec" data-id="' + escapeHtml(w.id) + '">−</button>' +
-                                '<span>' + w.quantita + '</span>' +
-                                '<button type="button" data-action="qty-inc" data-id="' + escapeHtml(w.id) + '">+</button>' +
-                            '</div>' +
+                            (w.noStockBadge ? '' : (
+                                '<div class="qty-stepper">' +
+                                    '<button type="button" data-action="qty-dec" data-id="' + escapeHtml(w.id) + '">−</button>' +
+                                    '<span>' + w.quantita + '</span>' +
+                                    '<button type="button" data-action="qty-inc" data-id="' + escapeHtml(w.id) + '">+</button>' +
+                                '</div>'
+                            )) +
                             '</div>' +
                         '</div>' +
                     '</div>';
@@ -5289,17 +5297,31 @@
                 } catch (e) {}
             }
 
+            function syncBottomNavActive() {
+                const effectiveNavTab = (activeTab === 'vini' && activeWineSubtab === 'wishlist') ? 'preferiti' : activeTab;
+                document.querySelectorAll('.nav-btn').forEach(function (btn) {
+                    btn.classList.toggle('active', btn.getAttribute('data-tab') === effectiveNavTab);
+                });
+            }
+
             function switchTab(tabName, skipScroll) {
-                const validTabs = ['home', 'vini', 'cantina3d', 'statistiche', 'cibo'];
-                activeTab = validTabs.indexOf(tabName) !== -1 ? tabName : 'home';
+                const validTabs = ['home', 'vini', 'preferiti', 'cantina3d', 'statistiche', 'cibo'];
+                const requested = validTabs.indexOf(tabName) !== -1 ? tabName : 'home';
+                if (requested === 'preferiti') {
+                    activeTab = 'vini';
+                    activeWineSubtab = 'wishlist';
+                } else {
+                    activeTab = requested;
+                    if (requested === 'vini' && activeWineSubtab === 'wishlist') {
+                        activeWineSubtab = 'cellar';
+                    }
+                }
                 saveNavState();
-                validTabs.forEach(function (t) {
+                ['home', 'vini', 'cantina3d', 'statistiche', 'cibo'].forEach(function (t) {
                     const sec = document.getElementById('tab-' + t);
                     if (sec) sec.classList.toggle('hidden', t !== activeTab);
                 });
-                document.querySelectorAll('.nav-btn').forEach(function (btn) {
-                    btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
-                });
+                syncBottomNavActive();
                 if (!skipScroll) window.scrollTo(0, 0);
                 renderAll();
             }
@@ -5429,7 +5451,7 @@
                     if (navBtn) { switchTab(navBtn.getAttribute('data-tab')); return; }
 
                     const wineSub = e.target.closest('[data-wine-subtab]');
-                    if (wineSub) { activeWineSubtab = wineSub.getAttribute('data-wine-subtab'); saveNavState(); renderVini(); return; }
+                    if (wineSub) { activeWineSubtab = wineSub.getAttribute('data-wine-subtab'); saveNavState(); syncBottomNavActive(); renderVini(); return; }
 
                     const statSub = e.target.closest('[data-stat-subtab]');
                     if (statSub) { activeStatSubtab = statSub.getAttribute('data-stat-subtab'); saveNavState(); renderStats(); return; }
@@ -5633,7 +5655,7 @@
                         if (action === 'open-privacy') { document.getElementById('privacy-modal').classList.remove('hidden'); return; }
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
-                        if (action === 'open-favorites') { activeWineSubtab = 'wishlist'; saveNavState(); switchTab('vini'); return; }
+                        if (action === 'open-favorites') { switchTab('preferiti'); return; }
                         if (action === 'toggle-favorite') {
                             e.stopPropagation();
                             const w = wines.find(function (x) { return String(x.id) === String(id); });
@@ -5662,6 +5684,7 @@
                                 id: String(Date.now()) + '_' + Math.floor(Math.random() * 1000),
                                 status: 'wishlist',
                                 quantita: 0,
+                                noStockBadge: true,
                                 prezzo: Number(w.prezzo || 0),
                                 createdAt: Date.now(),
                                 updatedAt: Date.now()
@@ -6200,7 +6223,7 @@
             try {
                 const navSaved = JSON.parse(localStorage.getItem(KEY_NAV_STATE) || 'null');
                 if (navSaved && typeof navSaved === 'object') {
-                    if (['home', 'vini', 'cantina3d', 'statistiche', 'cibo'].indexOf(navSaved.tab) !== -1) activeTab = navSaved.tab;
+                    if (['home', 'vini', 'preferiti', 'cantina3d', 'statistiche', 'cibo'].indexOf(navSaved.tab) !== -1) activeTab = navSaved.tab;
                     if (['history', 'cellar', 'wishlist'].indexOf(navSaved.wineSubtab) !== -1) activeWineSubtab = navSaved.wineSubtab;
                     if (['composizione', 'finanze', 'evoluzione'].indexOf(navSaved.statSubtab) !== -1) activeStatSubtab = navSaved.statSubtab;
                 }
@@ -6222,7 +6245,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.4', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.5', { scope: './' });
         }
     </script>
 </body>
