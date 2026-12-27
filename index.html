@@ -440,9 +440,9 @@
             min-height: 184px;
             max-width: 112px !important;
             max-height: 184px !important;
-            object-fit: cover !important;
+            object-fit: contain !important;
             object-position: center center !important;
-            padding: 2px !important;
+            padding: 6px !important;
             background: #FFFFFF;
         }
 
@@ -707,9 +707,9 @@
             min-height: 142px;
             max-width: 86px !important;
             max-height: 142px !important;
-            object-fit: cover !important;
+            object-fit: contain !important;
             object-position: center center !important;
-            padding: 2px !important;
+            padding: 4px !important;
             background: #FFFFFF;
         }
 
@@ -3272,25 +3272,21 @@
             }
 
             function drawToJpeg(source, srcW, srcH, maxDim, quality) {
-                const sw = srcW || 0, sh = srcH || 0;
-                if (sw < 1 || sh < 1) throw new Error('Invalid dimensions');
-                // Uniform portrait 3:5 canvas matching the card rectangle (112x184 / 86x142)
-                const outH = maxDim;
-                const outW = Math.max(1, Math.round(maxDim * 0.61));
+                let w = srcW || 0, h = srcH || 0;
+                if (w < 1 || h < 1) throw new Error('Invalid dimensions');
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) { h = Math.max(1, Math.round(h * (maxDim / w))); w = maxDim; }
+                    else { w = Math.max(1, Math.round(w * (maxDim / h))); h = maxDim; }
+                }
                 const tmp = document.createElement('canvas');
-                tmp.width = outW;
-                tmp.height = outH;
+                tmp.width = w; tmp.height = h;
                 const tctx = tmp.getContext('2d');
-                tctx.fillStyle = '#FFFFFF';
-                tctx.fillRect(0, 0, outW, outH);
+                tctx.clearRect(0, 0, w, h);
+                tctx.drawImage(source, 0, 0, w, h);
 
-                // Cover-fit centered so every bottle fills the full height of the rectangle uniformly
-                const scale = Math.max(outW / sw, outH / sh);
-                const drawW = sw * scale;
-                const drawH = sh * scale;
-                const offsetX = (outW - drawW) / 2;
-                const offsetY = (outH - drawH) / 2;
-                tctx.drawImage(source, offsetX, offsetY, drawW, drawH);
+                tctx.globalCompositeOperation = 'destination-over';
+                tctx.fillStyle = '#FFFFFF';
+                tctx.fillRect(0, 0, w, h);
                 return tmp.toDataURL('image/jpeg', quality);
             }
 
@@ -5889,7 +5885,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=7.7', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=7.5', { scope: './' });
         }
     </script>
 </body>
