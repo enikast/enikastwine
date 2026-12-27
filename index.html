@@ -1608,53 +1608,6 @@
             font-weight: 600;
         }
 
-        .profile-sommelier-box {
-            margin-top: 16px;
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 14px;
-            box-shadow: var(--shadow-xs);
-        }
-        .profile-sommelier-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-        .profile-mode-row {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-        .profile-mode-chip {
-            padding: 6px 11px;
-            border-radius: 999px;
-            border: 1px solid var(--border-strong);
-            background: var(--bg-soft-2);
-            color: var(--text-primary);
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .profile-mode-chip.active {
-            background: #722F37;
-            border-color: #722F37;
-            color: #FFFFFF;
-        }
-        .profile-chat-log {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-height: 250px;
-            overflow-y: auto;
-            padding: 4px 2px 8px;
-            margin-bottom: 10px;
-        }
-
 
         .chef-pantry-box {
             background: var(--bg-soft-2);
@@ -2518,7 +2471,7 @@
                 <button type="button" class="icon-close-btn" data-close-modal="taste">✕</button>
             </div>
             <div class="modal-body">
-
+                <div id="taste-source-banner" class="gemini-feedback info" style="margin-top:0; margin-bottom:14px;">Il tuo profilo di gusto nasce esclusivamente dai punteggi che assegni ai vini bevuti e recensiti (le scansioni non lo influenzano).</div>
                 <div id="taste-bars-wrap"></div>
                 <div class="stat-card" style="box-shadow:none; padding:14px; margin-top:16px; margin-bottom:0; border-color:var(--caramel-border); background:var(--caramel-soft);">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
@@ -2526,24 +2479,6 @@
                         <button type="button" id="taste-ai-btn" class="btn-primary" style="padding:7px 13px; font-size:12.5px;">✨ Analizza cantina</button>
                     </div>
                     <div id="taste-ai-output" style="font-size:13.5px; color:var(--text-primary); line-height:1.5; white-space:pre-line;">Premi "Analizza cantina" per ricevere un giudizio del Sommelier AI basato sui vini presenti e sulle tue giacenze attuali.</div>
-                </div>
-
-                <div class="profile-sommelier-box" id="profile-sommelier-box">
-                    <div class="profile-sommelier-head">
-                        <strong style="font-size:15px;">🍷 Dialoga con il Sommelier</strong>
-                        <button type="button" id="profile-sommelier-reset-btn" class="btn-secondary" style="padding:5px 10px; font-size:11.5px;">Nuovo dialogo</button>
-                    </div>
-                    <div class="profile-mode-row" id="profile-sommelier-modes">
-                        <button type="button" class="profile-mode-chip active" data-profile-mode="acquisto">🛒 Consigli acquisto</button>
-                        <button type="button" class="profile-mode-chip" data-profile-mode="formale">🎩 Colloquio formale</button>
-                        <button type="button" class="profile-mode-chip" data-profile-mode="info">ℹ️ Info cantina &amp; gusto</button>
-                    </div>
-                    <div class="sommelier-chips" id="profile-sommelier-chips"></div>
-                    <div class="profile-chat-log" id="profile-sommelier-log"></div>
-                    <div style="display:flex; gap:8px;">
-                        <input type="text" id="profile-sommelier-input" class="form-input" style="flex:1; font-size:14px; padding:10px 12px;" placeholder="Chiedi consigli d'acquisto o approfondisci l'analisi...">
-                        <button type="button" id="profile-sommelier-send-btn" class="btn-primary" style="padding:10px 16px;">Invia</button>
-                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -3566,71 +3501,32 @@
 
             function recomputeTasteProfileFromReviews() {
                 const rated = getRatedDrunkWines();
-                const cellar = getActiveCellarWines();
-                const favorites = wines.filter(function (w) { return w.status === 'wishlist'; });
+                if (rated.length === 0) return false;
 
-                const pools = [];
-                if (rated.length > 0) {
-                    const highRated = rated.filter(function (w) { return Number(w.userRating) >= 3.5; });
-                    const src = highRated.length > 0 ? highRated : rated;
-                    pools.push({
-                        list: src,
-                        poolWeight: 0.50,
-                        itemWeightFn: function (w) {
-                            const r = Number(w.userRating) || 3;
-                            return r >= 3.5 ? Math.pow(r - 2.5, 2) : Math.max(0.4, r / 3);
-                        }
-                    });
-                }
-                if (cellar.length > 0) {
-                    pools.push({
-                        list: cellar,
-                        poolWeight: 0.30,
-                        itemWeightFn: function (w) { return Math.max(1, Number(w.quantita || 1)); }
-                    });
-                }
-                if (favorites.length > 0) {
-                    pools.push({
-                        list: favorites,
-                        poolWeight: 0.20,
-                        itemWeightFn: function () { return 1; }
-                    });
-                }
+                const highRated = rated.filter(function (w) { return Number(w.userRating) >= 3.5; });
+                const sourceList = highRated.length > 0 ? highRated : rated;
 
-                if (pools.length === 0) return false;
-
-                const totalPoolW = pools.reduce(function (s, p) { return s + p.poolWeight; }, 0);
-
-                function blendedField(field, fallback, filterFn) {
+                function weightedAvg(list, field, fallback) {
                     let sumW = 0, sumV = 0;
-                    pools.forEach(function (p) {
-                        const filtered = filterFn ? p.list.filter(filterFn) : p.list;
-                        const activeList = filtered.length > 0 ? filtered : p.list;
-                        let pSumW = 0, pSumV = 0;
-                        activeList.forEach(function (w) {
-                            const iw = p.itemWeightFn(w);
-                            const val = Number(w[field]);
-                            if (!isNaN(val)) {
-                                pSumV += val * iw;
-                                pSumW += iw;
-                            }
-                        });
-                        if (pSumW > 0) {
-                            const normPoolW = p.poolWeight / totalPoolW;
-                            sumV += (pSumV / pSumW) * normPoolW;
-                            sumW += normPoolW;
+                    list.forEach(function (w) {
+                        const r = Number(w.userRating) || 3;
+                        const weight = r >= 3.5 ? Math.pow(r - 2.5, 2) : Math.max(0.4, r / 3);
+                        const val = Number(w[field]);
+                        if (!isNaN(val)) {
+                            sumV += val * weight;
+                            sumW += weight;
                         }
                     });
                     return sumW > 0 ? clamp(Math.round(sumV / sumW), 0, 100, fallback) : fallback;
                 }
 
-                const isRed = function (w) { return w.tipologia === 'Rosso'; };
+                const redSource = sourceList.filter(function (w) { return w.tipologia === 'Rosso'; });
                 tasteProfile = {
-                    corpo: blendedField('corpo', 65, null),
-                    tannino: blendedField('tannino', 60, isRed),
-                    secchezza: blendedField('secchezza', 20, null),
-                    acidita: blendedField('acidita', 55, null),
-                    bollicine: blendedField('bollicine', 25, null)
+                    corpo: weightedAvg(sourceList, 'corpo', 65),
+                    tannino: weightedAvg(redSource.length > 0 ? redSource : sourceList, 'tannino', 60),
+                    secchezza: weightedAvg(sourceList, 'secchezza', 20),
+                    acidita: weightedAvg(sourceList, 'acidita', 55),
+                    bollicine: weightedAvg(sourceList, 'bollicine', 25)
                 };
                 saveTasteProfile();
                 return true;
@@ -5472,9 +5368,11 @@
             }
 
             function syncTasteUI() {
-                const hasSources = recomputeTasteProfileFromReviews();
+                recomputeTasteProfileFromReviews();
+                const rated = getRatedDrunkWines();
+                const banner = document.getElementById('taste-source-banner');
                 const wrap = document.getElementById('taste-bars-wrap');
-                if (!wrap) return;
+                if (!banner || !wrap) return;
 
                 const aiOut = document.getElementById('taste-ai-output');
                 if (aiOut) {
@@ -5482,10 +5380,16 @@
                     aiOut.textContent = savedVerdict || 'Premi "Analizza cantina" per ricevere un giudizio del Sommelier AI basato sui vini presenti e sulle tue giacenze attuali.';
                 }
 
-                if (!hasSources) {
-                    wrap.innerHTML = '<p style="font-size:13.5px; color:var(--text-secondary); text-align:center; padding:8px 0 4px;">Aggiungi vini in cantina, nei preferiti o valuta i vini bevuti per attivare le barre del tuo palato.</p>';
+                if (rated.length === 0) {
+                    banner.className = 'gemini-feedback info';
+                    banner.textContent = 'Il tuo profilo di gusto non dipende dalle scansioni: si costruisce solo dai punteggi ★ che assegni ai vini bevuti e recensiti in "Stappati". Qui sotto puoi comunque chiedere all\'AI un giudizio sulla tua cantina attuale e sulle giacenze.';
+                    wrap.innerHTML = '<p style="font-size:13.5px; color:var(--text-secondary); text-align:center; padding:8px 0 4px;">Stappa e valuta il tuo primo vino per attivare le barre del tuo palato.</p>';
                     return;
                 }
+
+                const avgRating = (rated.reduce(function (s, w) { return s + Number(w.userRating || 0); }, 0) / rated.length).toFixed(1);
+                banner.className = 'gemini-feedback success';
+                banner.textContent = '✓ Profilo ricavato esclusivamente da ' + rated.length + (rated.length === 1 ? ' vino bevuto e recensito' : ' vini bevuti e recensiti') + ' (media voti: ' + avgRating + ' ★). Le scansioni non alterano il tuo gusto.';
 
                 wrap.innerHTML =
                     buildTasteBar('Corpo: Leggero', 'Strutturato (' + tasteProfile.corpo + ')', tasteProfile.corpo) +
@@ -5493,7 +5397,6 @@
                     buildTasteBar('Secchezza: Secco', 'Dolce (' + tasteProfile.secchezza + ')', tasteProfile.secchezza) +
                     buildTasteBar('Acidità: Morbido', 'Fresco (' + tasteProfile.acidita + ')', tasteProfile.acidita) +
                     buildTasteBar('Bollicine: Fermo', 'Vivace (' + tasteProfile.bollicine + ')', tasteProfile.bollicine);
-                syncProfileSommelierUI(false);
             }
 
             function getUserName() {
@@ -5929,177 +5832,6 @@
             });
 
             safeOn('sommelier-send-btn', 'click', function () { sendSommelierQuestion(null); });
-            let profileSommelierMode = 'acquisto';
-            let profileSommelierHistory = [];
-            let lastTasteAnalysisSummary = '';
-
-            function getProfileModeMeta(mode) {
-                if (mode === 'formale') {
-                    return {
-                        label: 'Colloquio formale',
-                        placeholder: 'Poni un quesito formale su denominazioni, annate o servizio...',
-                        chips: [
-                            'Valutiamo l'architettura enologica della mia cantina',
-                            'Quali lacune territoriali rileva nel mio assortimento?',
-                            'Prospettive evolutive dei miei rossi da invecchiamento'
-                        ],
-                        greeting: 'Buongiorno. Possiamo condurre un esame formale della sua cantina e del suo profilo gustativo, con valutazioni tecniche su denominazioni, affinamenti e prospettive d\'acquisto.'
-                    };
-                }
-                if (mode === 'info') {
-                    return {
-                        label: 'Info cantina & gusto',
-                        placeholder: 'Chiedi informazioni su giacenze, apici o equilibrio...',
-                        chips: [
-                            'Come si è formato il mio profilo di gusto?',
-                            'Quali bottiglie dovrei bere prima?',
-                            'Quanta percentuale ho tra rossi, bianchi e bollicine?'
-                        ],
-                        greeting: 'Sono a disposizione per chiarire qualsiasi dettaglio su giacenze, finestre di maturazione e coerenza tra il tuo gusto e la cantina.'
-                    };
-                }
-                return {
-                    label: 'Consigli acquisto',
-                    placeholder: 'Chiedi che bottiglie comprare, budget o etichette...',
-                    chips: [
-                        'Cosa mi consigli di comprare ora per completare la cantina?',
-                        '3 bottiglie da acquistare sotto i 50€ in linea col mio gusto',
-                        'Quali etichette bilanciano le mie giacenze attuali?'
-                    ],
-                    greeting: 'Possiamo proseguire dall\'analisi appena fatta: dimmi budget, occasioni o tipologie e ti indico quali vini acquistare per valorizzare cantina e gusto.'
-                };
-            }
-
-            function renderProfileSommelierChips() {
-                const chipsEl = document.getElementById('profile-sommelier-chips');
-                if (!chipsEl) return;
-                const meta = getProfileModeMeta(profileSommelierMode);
-                chipsEl.innerHTML = meta.chips.map(function (c) {
-                    return '<button type="button" class="sommelier-chip" data-action="profile-sommelier-chip" data-q="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
-                }).join('');
-            }
-
-            function appendProfileSommelierBubble(role, text, metaText) {
-                const log = document.getElementById('profile-sommelier-log');
-                if (!log) return;
-                const div = document.createElement('div');
-                div.className = 'chat-bubble ' + role;
-                div.textContent = text;
-                if (metaText) {
-                    const m = document.createElement('div');
-                    m.className = 'chat-bubble ai-meta';
-                    m.textContent = metaText;
-                    div.appendChild(m);
-                }
-                log.appendChild(div);
-                log.scrollTop = log.scrollHeight;
-            }
-
-            function syncProfileSommelierUI(resetLog) {
-                document.querySelectorAll('[data-profile-mode]').forEach(function (btn) {
-                    btn.classList.toggle('active', btn.getAttribute('data-profile-mode') === profileSommelierMode);
-                });
-                const meta = getProfileModeMeta(profileSommelierMode);
-                const inp = document.getElementById('profile-sommelier-input');
-                if (inp) inp.placeholder = meta.placeholder;
-                renderProfileSommelierChips();
-
-                const log = document.getElementById('profile-sommelier-log');
-                if (!log) return;
-                if (resetLog || profileSommelierHistory.length === 0) {
-                    profileSommelierHistory = [{ role: 'ai', text: meta.greeting, meta: meta.label }];
-                    log.innerHTML = '';
-                    appendProfileSommelierBubble('ai', meta.greeting, meta.label);
-                }
-            }
-
-            function buildProfileContextPrompt(userQuestion) {
-                const cellar = getActiveCellarWines();
-                const favorites = wines.filter(function (w) { return w.status === 'wishlist'; });
-                const rated = getRatedDrunkWines();
-                const totalBottles = cellar.reduce(function (s, w) { return s + w.quantita; }, 0);
-
-                const cellarTxt = cellar.slice(0, 35).map(function (w) {
-                    return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + (w.regione || 'N/D') + ', x' + w.quantita + ', €' + Math.round(w.prezzo || 0) + ')';
-                }).join('\n');
-
-                const favTxt = favorites.slice(0, 20).map(function (w) {
-                    return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + (w.regione || 'N/D') + ')';
-                }).join('\n');
-
-                const ratedTxt = rated.slice(0, 20).map(function (w) {
-                    return '- ' + w.nome + ' ' + w.annata + ' (voto ' + Number(w.userRating).toFixed(1) + '/5)';
-                }).join('\n');
-
-                const recentHistory = profileSommelierHistory.slice(-6).map(function (m) {
-                    return (m.role === 'user' ? 'Utente' : 'Sommelier') + ': ' + m.text;
-                }).join('\n');
-
-                const modeInstructions = profileSommelierMode === 'formale'
-                    ? 'Registro: formale, autorevole e rigoroso da Sommelier AIS/Master of Wine (usa il "Lei", lessico tecnico preciso, zero colloquialismi).'
-                    : (profileSommelierMode === 'info'
-                        ? 'Registro: chiaro, informativo e sintetico, con riferimenti precisi a cantina, preferiti e recensioni.'
-                        : 'Registro: consulenziale e pratico, focalizzato su consigli d\'acquisto concreti (produttori, denominazioni, fasce di prezzo e coerenza col gusto).');
-
-                return 'Sei un Sommelier AIS esperto. ' + modeInstructions + '\n' +
-                    'PROFILO GUSTO (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.\n' +
-                    (lastTasteAnalysisSummary ? 'ULTIMA ANALISI CANTINA/GUSTO: ' + lastTasteAnalysisSummary + '\n' : '') +
-                    'CANTINA (' + cellar.length + ' etichette, ' + totalBottles + ' bottiglie):\n' + (cellarTxt || '(Vuota)') + '\n' +
-                    'PREFERITI (' + favorites.length + '):\n' + (favTxt || '(Nessuno)') + '\n' +
-                    'STAPPATI VALUTATI (' + rated.length + '):\n' + (ratedTxt || '(Nessuno)') + '\n' +
-                    'DIALOGO PRECEDENTE:\n' + (recentHistory || '(Inizio)') + '\n' +
-                    'DOMANDA ATTUALE: "' + userQuestion + '"\nRispondi in italiano senza markdown complesso.';
-            }
-
-            async function sendProfileSommelierMessage(customText) {
-                const inp = document.getElementById('profile-sommelier-input');
-                const btn = document.getElementById('profile-sommelier-send-btn');
-                const q = (customText != null ? customText : (inp ? inp.value : '')).trim();
-                if (!q) return;
-                if (customText == null && inp) inp.value = '';
-
-                appendProfileSommelierBubble('user', q);
-                profileSommelierHistory.push({ role: 'user', text: q });
-
-                if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
-                try {
-                    const prompt = buildProfileContextPrompt(q);
-                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: true });
-                    const meta = getProfileModeMeta(profileSommelierMode).label + ' · ' + (MODEL_LABELS[res.usedModel] || res.usedModel);
-                    appendProfileSommelierBubble('ai', res.data, meta);
-                    profileSommelierHistory.push({ role: 'ai', text: res.data, meta: meta });
-                } catch (err) {
-                    const msg = err.message === 'NO_API_KEY'
-                        ? 'Chiave API Gemini mancante: inseriscila dalle Impostazioni.'
-                        : 'Errore Gemini: ' + err.message;
-                    appendProfileSommelierBubble('ai', msg);
-                } finally {
-                    if (btn) { btn.disabled = false; btn.textContent = 'Invia'; }
-                }
-            }
-
-            document.addEventListener('click', function (e) {
-                const modeChip = e.target.closest('[data-profile-mode]');
-                if (modeChip) {
-                    profileSommelierMode = modeChip.getAttribute('data-profile-mode') || 'acquisto';
-                    syncProfileSommelierUI(true);
-                    return;
-                }
-                const pChip = e.target.closest('[data-action="profile-sommelier-chip"]');
-                if (pChip) {
-                    sendProfileSommelierMessage(pChip.getAttribute('data-q'));
-                }
-            });
-
-            safeOn('profile-sommelier-send-btn', 'click', function () { sendProfileSommelierMessage(null); });
-            safeOn('profile-sommelier-input', 'keydown', function (e) {
-                if (e.key === 'Enter') { e.preventDefault(); sendProfileSommelierMessage(null); }
-            });
-            safeOn('profile-sommelier-reset-btn', 'click', function () {
-                profileSommelierHistory = [];
-                syncProfileSommelierUI(true);
-            });
-
             safeOn('taste-ai-btn', 'click', async function () {
                 const btn = document.getElementById('taste-ai-btn');
                 const out = document.getElementById('taste-ai-output');
@@ -6119,8 +5851,6 @@
                     const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: true });
                     const verdict = res.data;
                     try { localStorage.setItem(KEY_TASTE_AI_VERDICT, verdict); } catch (e) {}
-                    lastTasteAnalysisSummary = verdict;
-                    syncProfileSommelierUI(false);
                     out.textContent = verdict;
                     showToast('Giudizio AI aggiornato ✓', 'success');
                 } catch (err) {
@@ -6558,7 +6288,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.25', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.22', { scope: './' });
         }
     </script>
 </body>
