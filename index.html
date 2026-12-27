@@ -3451,7 +3451,7 @@
                ENOLOGY & GEMINI AUTO-FALLBACK
                ================================================================= */
             function isExpiringSoon(w) {
-                return w.status === 'cellar' && w.quantita > 0 && (w.anno_fine - CURRENT_YEAR) <= 2;
+                return w.status === 'cellar' && w.quantita > 0 && (w.anno_fine - CURRENT_YEAR) <= 1;
             }
 
             function getMaturationState(w) {
@@ -3996,7 +3996,7 @@
                         '<div class="home-kpi-card">' +
                             '<div class="home-kpi-box"><div class="home-kpi-label">Valore Totale</div><div class="home-kpi-val caramel">€' + Math.round(totalVal).toLocaleString('it-IT') + '</div></div>' +
                             '<div class="home-kpi-box"><div class="home-kpi-label">Prezzo Medio</div><div class="home-kpi-val">€' + avgPrice + '</div></div>' +
-                            '<div class="home-kpi-box"><div class="home-kpi-label">Valore a Rischio (≤2a)</div><div class="home-kpi-val" style="color:#B45309;">€' + Math.round(riskVal).toLocaleString('it-IT') + '</div></div>' +
+                            '<div class="home-kpi-box"><div class="home-kpi-label">Valore a Rischio (≤1a)</div><div class="home-kpi-val" style="color:#B45309;">€' + Math.round(riskVal).toLocaleString('it-IT') + '</div></div>' +
                             '<div class="home-kpi-box"><div class="home-kpi-label">Bottiglie Attive</div><div class="home-kpi-val">' + totalBottles + '</div></div>' +
                         '</div>' +
                         '<div class="stat-card">' +
@@ -4026,7 +4026,7 @@
                             }).join('') +
                         '</div>' +
                         '<div class="stat-card">' +
-                            '<div class="stat-card-title">Vini in Scadenza (≤2 anni)</div>' +
+                            '<div class="stat-card-title">Vini in Scadenza (≤1 anno)</div>' +
                             (expiring.length === 0
                                 ? '<p style="font-size:14px; color:var(--text-secondary);">Nessun vino in scadenza imminente.</p>'
                                 : expiring.map(function (w) {
@@ -6255,7 +6255,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.13', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.14', { scope: './' });
         }
     </script>
 </body>
