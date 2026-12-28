@@ -2282,6 +2282,7 @@
         <section id="tab-cibo" class="hidden">
             <div class="page-header">
                 <h1>Cibo &amp; vino</h1>
+                <button type="button" class="header-pill-add-btn" id="open-pantry-btn" data-action="open-pantry" title="Gestisci gli ingredienti in dispensa"><span>🧺</span><span>Aggiungi in dispensa</span><span id="pantry-count-badge" class="hidden" style="background:rgba(255,255,255,0.24); padding:1px 7px; border-radius:999px; font-size:11.5px;">0</span></button>
             </div>
             <div class="page-content">
                 <div class="search-row">
@@ -2667,6 +2668,40 @@
         </div>
     </div>
 
+
+    <!-- ===================================================================
+         MODALE DISPENSA (CIBO & VINO)
+         =================================================================== -->
+    <div id="pantry-modal" class="modal-backdrop hidden">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <div>
+                    <h2>🧺 La mia Dispensa</h2>
+                    <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">Il Sommelier AI usa questi alimenti in tutte le chat per creare 3 piatti abbinati</div>
+                </div>
+                <button type="button" class="icon-close-btn" data-close-modal="pantry">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="chef-pantry-box" style="margin-bottom:14px;">
+                    <label class="form-label" for="pantry-modal-input" style="margin-bottom:6px;">Aggiungi alimenti in dispensa o frigo</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="pantry-modal-input" class="form-input" style="flex:1; font-size:14.5px; padding:10px 12px;" placeholder="es. pasta, funghi, parmigiano, manzo, zucchine...">
+                        <button type="button" id="pantry-modal-add-btn" class="btn-primary" style="padding:10px 16px;">+ Aggiungi</button>
+                    </div>
+                    <div class="form-helper">Puoi scrivere anche più alimenti separati da virgola e premere Invio.</div>
+                    <div class="pantry-tags" id="pantry-modal-tags" style="margin-top:12px;"></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="pantry-open-chef-btn" class="btn-primary" style="flex:1;">🍳 Crea 3 piatti con il Sommelier</button>
+                    <button type="button" id="pantry-modal-clear-btn" class="btn-danger">🗑️ Svuota</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-primary" data-close-modal="pantry">Fatto</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===================================================================
          MODALE LENTE ETICHETTE & RECENSIONI (v6.0)
          =================================================================== -->
@@ -2952,7 +2987,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.31):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.32):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -5219,32 +5254,44 @@
             }
 
             function renderPantryTags() {
-                const wrap = document.getElementById('chef-pantry-tags');
-                if (!wrap) return;
-                if (pantryItems.length === 0) {
-                    wrap.innerHTML = '<span style="font-size:12px; color:var(--text-secondary);">Nessun ingrediente inserito. Aggiungi cosa hai in frigo o dispensa.</span>';
-                    return;
+                const badge = document.getElementById('pantry-count-badge');
+                if (badge) {
+                    badge.textContent = String(pantryItems.length);
+                    badge.classList.toggle('hidden', pantryItems.length === 0);
                 }
-                wrap.innerHTML = pantryItems.map(function (item, idx) {
-                    return '<span class="pantry-tag">' + escapeHtml(item) +
-                        '<button type="button" data-action="chef-remove-ing" data-idx="' + idx + '" title="Rimuovi">×</button></span>';
-                }).join('');
+                ['chef-pantry-tags', 'pantry-modal-tags'].forEach(function (wrapId) {
+                    const wrap = document.getElementById(wrapId);
+                    if (!wrap) return;
+                    if (pantryItems.length === 0) {
+                        wrap.innerHTML = '<span style="font-size:12px; color:var(--text-secondary);">Nessun alimento in dispensa. Aggiungi cosa hai in frigo o dispensa.</span>';
+                        return;
+                    }
+                    wrap.innerHTML = pantryItems.map(function (item, idx) {
+                        return '<span class="pantry-tag">' + escapeHtml(item) +
+                            '<button type="button" data-action="chef-remove-ing" data-idx="' + idx + '" title="Rimuovi">×</button></span>';
+                    }).join('');
+                });
             }
 
-            function addPantryIngredientsFromInput() {
-                const inp = document.getElementById('chef-ingredient-input');
+            function addPantryIngredientsFromInput(inputId) {
+                const inp = document.getElementById(inputId || 'chef-ingredient-input');
                 if (!inp) return;
                 const raw = inp.value.trim();
                 if (!raw) return;
+                let addedCount = 0;
                 raw.split(/[,;\n]+/).forEach(function (part) {
                     const clean = part.trim();
                     if (clean && !pantryItems.some(function (x) { return x.toLowerCase() === clean.toLowerCase(); })) {
                         pantryItems.push(clean);
+                        addedCount++;
                     }
                 });
                 inp.value = '';
                 savePantry();
                 renderPantryTags();
+                if (addedCount > 0 && inputId === 'pantry-modal-input') {
+                    showToast('Aggiunti ' + addedCount + ' alimenti in dispensa ✓', 'success');
+                }
             }
 
             function setSommelierMode(mode) {
@@ -5397,10 +5444,14 @@
                         const w = sommelierWineContext;
                         wineContext = 'VINO DA ABBINARE OBBLIGATORIAMENTE A TUTTI I PIATTI: ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', ' + w.vitigni + ').';
                     } else if (cellar.length > 0) {
+                        const favs = wines.filter(function (w) { return w.status === 'wishlist'; });
                         const listTxt = cellar.slice(0, 35).map(function (w) {
                             return '- [ID:' + w.id + '] ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', fase:' + getMaturationState(w).label + ')';
                         }).join('\n');
-                        wineContext = 'CANTINA DISPONIBILE (scegli per ogni piatto il miglior vino da questa lista):\n' + listTxt;
+                        const favTxt = favs.slice(0, 15).map(function (w) {
+                            return '- [ID:' + w.id + '] ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + (w.regione || 'N/D') + ')';
+                        }).join('\n');
+                        wineContext = 'CANTINA DISPONIBILE (scegli preferibilmente da questa lista):\n' + listTxt + (favTxt ? '\nPREFERITI DELL\'UTENTE:\n' + favTxt : '');
                     } else {
                         wineContext = 'La cantina è vuota: suggerisci per ogni piatto una tipologia di vino ideale.';
                     }
@@ -5512,23 +5563,30 @@
                 btn.innerHTML = '<span class="spinner"></span>';
 
                 try {
+                    const pantryTxt = pantryItems.length > 0 ? pantryItems.join(', ') : '(Nessun alimento salvato in dispensa)';
+                    const favList = wines.filter(function (w) { return w.status === 'wishlist'; });
+                    const favTxt = favList.slice(0, 20).map(function (w) {
+                        return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + (w.regione || 'N/D') + ')';
+                    }).join('\n');
+
                     let contextStr = '';
                     if (sommelierWineContext) {
                         const w = sommelierWineContext;
-                        contextStr = 'VINO IN ESAME: ' + w.nome + ' ' + w.annata + ' (produttore: ' + w.produttore + ', tipologia: ' + w.tipologia + ', regione: ' + w.regione + ', vitigni: ' + w.vitigni + ', finestra: ' + w.anno_inizio + '-' + w.anno_apice + '-' + w.anno_fine + ', note: ' + w.note + ').';
+                        contextStr = 'VINO IN ESAME: ' + w.nome + ' ' + w.annata + ' (produttore: ' + w.produttore + ', tipologia: ' + w.tipologia + ', regione: ' + w.regione + ', vitigni: ' + w.vitigni + ', finestra: ' + w.anno_inizio + '-' + w.anno_apice + '-' + w.anno_fine + ', note: ' + w.note + ').\nDISPENSA DELL\'UTENTE: ' + pantryTxt + '.';
                     } else {
                         const cellar = getActiveCellarWines();
                         const listTxt = cellar.slice(0, 40).map(function (w) {
                             return '- ' + w.nome + ' ' + w.annata + ' (' + w.tipologia + ', ' + w.regione + ', x' + w.quantita + ', fase: ' + getMaturationState(w).label + ', entro ' + w.anno_fine + ')';
                         }).join('\n');
-                        contextStr = 'CANTINA DELL\'UTENTE (' + cellar.length + ' etichette):\n' + (listTxt || '(Cantina vuota)') + '\nPROFILO GUSTO UTENTE (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.';
+                        contextStr = 'CANTINA DELL\'UTENTE (' + cellar.length + ' etichette):\n' + (listTxt || '(Cantina vuota)') + '\nPREFERITI DELL\'UTENTE (' + favList.length + '):\n' + (favTxt || '(Nessuno)') + '\nDISPENSA DELL\'UTENTE: ' + pantryTxt + '\nPROFILO GUSTO UTENTE (0-100): Corpo ' + tasteProfile.corpo + ', Tannino ' + tasteProfile.tannino + ', Secchezza ' + tasteProfile.secchezza + ', Acidità ' + tasteProfile.acidita + ', Bollicine ' + tasteProfile.bollicine + '.';
                     }
 
                     const isContinuing = document.querySelectorAll('#sommelier-chat-log .chat-bubble').length > 1;
                     const styleRule = isContinuing
                         ? 'La conversazione è già avviata: NON usare saluti, convenevoli o frasi tipo "è un piacere conversare con te", vai dritto alla risposta.'
                         : 'Sii concreto e diretto, evita convenevoli superflui o frasi tipo "è un piacere conversare con te".';
-                    const prompt = 'Sei un Sommelier AIS italiano concreto ed esperto. ' + styleRule + ' ' + contextStr + '\n\nDOMANDA DELL\'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
+                    const dishRule = 'REGOLA PIATTI E DISPENSA: Se l\'utente chiede di creare o proporre un piatto da abbinare a un vino (della cantina, dei preferiti o appena suggerito), usa SEMPRE i prodotti presenti in DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla) e proponi ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve preparazione passo-passo e motivo dell\'abbinamento con temperatura di servizio.';
+                    const prompt = 'Sei un Sommelier AIS italiano concreto, schietto ed esperto. ' + styleRule + ' ' + dishRule + '\n' + contextStr + '\n\nDOMANDA DELL\'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
                     const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
                     appendSommelierBubble('ai', res.data, 'Risposta generata con ' + (MODEL_LABELS[res.usedModel] || res.usedModel));
                 } catch (err) {
@@ -5727,6 +5785,7 @@
                         else if (which === 'lightbox') document.getElementById('lightbox-modal').classList.add('hidden');
                         else if (which === 'scanner') document.getElementById('scanner-modal').classList.add('hidden');
                         else if (which === 'privacy') document.getElementById('privacy-modal').classList.add('hidden');
+                        else if (which === 'pantry') document.getElementById('pantry-modal').classList.add('hidden');
                         else if (which === 'remove-wine') closeRemoveWineModal();
                         else if (which === 'stappati-delete') { pendingStappatiDeleteId = null; document.getElementById('stappati-delete-modal').classList.add('hidden'); }
                         return;
@@ -5905,6 +5964,7 @@
                         }
                         if (action === 'open-settings') { syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'open-privacy') { document.getElementById('privacy-modal').classList.remove('hidden'); return; }
+                        if (action === 'open-pantry') { renderPantryTags(); document.getElementById('pantry-modal').classList.remove('hidden'); return; }
                         if (action === 'goto-settings') { closeFormModal(); syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); return; }
                         if (action === 'jump-stats') { switchTab('statistiche'); return; }
                         if (action === 'open-taste') { syncTasteUI(); document.getElementById('taste-modal').classList.remove('hidden'); return; }
@@ -6362,6 +6422,7 @@
                     'CANTINA (' + cellar.length + ' etichette, ' + totalBottles + ' bottiglie):\n' + (cellarTxt || '(Vuota)') + '\n' +
                     'PREFERITI (' + favorites.length + '):\n' + (favTxt || '(Nessuno)') + '\n' +
                     'STAPPATI VALUTATI (' + rated.length + '):\n' + (ratedTxt || '(Nessuno)') + '\n' +
+                    'DISPENSA DELL\'UTENTE: ' + (pantryItems.length > 0 ? pantryItems.join(', ') : '(Nessun alimento salvato in dispensa)') + '\n' +
                     'VINI PROPOSTI NEL TURNO PRECEDENTE (JSON): ' + lastRecsTxt + '\n' +
                     'DIALOGO PRECEDENTE:\n' + (recentHistory || '(Inizio)') + '\n' +
                     'DOMANDA ATTUALE: "' + userQuestion + '"\n\n' +
@@ -6369,7 +6430,8 @@
                     '1. Rispondi ESCLUSIVAMENTE con JSON valido: {"reply":"testo risposta in italiano senza markdown complesso","recommendedWines":[...],"saveToFavorites":[...]}.\n' +
                     '2. Quando consigli uno o più vini specifici, inseriscili in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings). NON chiedere né insistere per salvarli nei Preferiti: dai prima spiegazioni, contesto e nozioni soddisfacenti; sarà l\'utente a chiederti di salvarli se e quando vorrà.\n' +
                     '3. SOLO se l\'utente nella DOMANDA ATTUALE chiede esplicitamente di salvare o aggiungere uno o più vini nei Preferiti (es. "salvalo nei preferiti", "aggiungili ai preferiti", "salva il primo"), inserisci quei vini completi in "saveToFavorites" e conferma brevemente in "reply".\n' +
-                    '4. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
+                    '4. Se l\'utente chiede di creare o proporre un piatto da abbinare a un vino (della cantina, dei preferiti o da te proposto), consulta SEMPRE la DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla) e proponi nella "reply" ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve procedimento passo-passo e motivo dell\'abbinamento.\n' +
+                    '5. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
             }
 
             async function sendProfileSommelierMessage(customText) {
@@ -6538,9 +6600,17 @@
             });
             safeOn('sommelier-model-select', 'change', function (e) { setSelectedModel(e.target.value); });
             safeOn('sommelier-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendSommelierQuestion(null); } });
-            safeOn('chef-add-ing-btn', 'click', addPantryIngredientsFromInput);
-            safeOn('chef-ingredient-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addPantryIngredientsFromInput(); } });
+            safeOn('chef-add-ing-btn', 'click', function () { addPantryIngredientsFromInput('chef-ingredient-input'); });
+            safeOn('chef-ingredient-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addPantryIngredientsFromInput('chef-ingredient-input'); } });
             safeOn('chef-clear-ing-btn', 'click', function () { pantryItems = []; savePantry(); renderPantryTags(); });
+            safeOn('pantry-modal-add-btn', 'click', function () { addPantryIngredientsFromInput('pantry-modal-input'); });
+            safeOn('pantry-modal-input', 'keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addPantryIngredientsFromInput('pantry-modal-input'); } });
+            safeOn('pantry-modal-clear-btn', 'click', function () { pantryItems = []; savePantry(); renderPantryTags(); showToast('Dispensa svuotata.'); });
+            safeOn('pantry-open-chef-btn', 'click', function () {
+                document.getElementById('pantry-modal').classList.add('hidden');
+                openSommelierModal(null);
+                setSommelierMode('chef');
+            });
             safeOn('chef-generate-btn', 'click', generateChefDishAndPairing);
 
             safeOn('toggle-filters-btn', 'click', function () {
@@ -6947,6 +7017,7 @@
             } catch (e) {}
 
             loadPantry();
+            renderPantryTags();
             loadProfileSommelierSessions();
             loadCachedModels();
             syncUserNameUI();
@@ -6963,7 +7034,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.31', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.32', { scope: './' });
         }
     </script>
 </body>
