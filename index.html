@@ -2965,6 +2965,16 @@
                             </select>
                             <button type="button" id="chef-clear-ing-btn" class="btn-secondary" style="padding:8px 10px; font-size:12px;">Svuota</button>
                         </div>
+                        <div style="margin-top:8px;">
+                            <select id="chef-site-select" class="form-select" style="width:100%; padding:8px 10px; font-size:13px;">
+                                <option value="">🌐 Fonte ricette: Libera (Sommelier AI)</option>
+                                <option value="giallozafferano.it">🟡 GialloZafferano</option>
+                                <option value="cucchiaio.it">🥄 Il Cucchiaio d'Argento</option>
+                                <option value="lacucinaitaliana.it">🍝 La Cucina Italiana</option>
+                                <option value="fattoincasadabenedetta.it">🏡 Fatto in casa da Benedetta</option>
+                                <option value="misya.info">🍳 Misya</option>
+                            </select>
+                        </div>
                     </div>
 
                     <button type="button" id="chef-generate-btn" class="btn-primary" style="width:100%;">✨ Proponi menù di piatti &amp; abbinamenti</button>
@@ -2987,7 +2997,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.32):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.33):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -3835,7 +3845,11 @@
 
                     try {
                         const bodyObj = { contents: [{ parts: parts }] };
-                        if (!options.plainText) bodyObj.generationConfig = { responseMimeType: 'application/json' };
+                        if (options.useSearch) {
+                            bodyObj.tools = [{ google_search: {} }];
+                        } else if (!options.plainText) {
+                            bodyObj.generationConfig = { responseMimeType: 'application/json' };
+                        }
                         const res = await fetch(url, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -3846,6 +3860,9 @@
 
                         if (!res.ok) {
                             const errMsg = (json.error && json.error.message) || ('Errore HTTP ' + res.status);
+                            if (options.useSearch) {
+                                return await fetchGeminiWithFallback(Object.assign({}, options, { useSearch: false }));
+                            }
                             lastErr = errMsg;
                             if (nextModel && isRetryableError(res.status, errMsg)) {
                                 if (options.onFallback) options.onFallback(model, nextModel);
@@ -3857,10 +3874,18 @@
 
                         let txt = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
                         if (!txt) throw new Error('Risposta vuota da Gemini');
-                        if (options.plainText) return { data: txt.trim(), usedModel: model };
+                        if (options.plainText) return { data: txt.trim(), usedModel: model, grounded: Boolean(options.useSearch) };
                         txt = txt.replace(/```json|```/g, '').trim();
-                        return { data: JSON.parse(txt), usedModel: model };
+                        const firstBrace = txt.indexOf('{');
+                        const lastBrace = txt.lastIndexOf('}');
+                        if (firstBrace !== -1 && lastBrace > firstBrace) {
+                            txt = txt.slice(firstBrace, lastBrace + 1);
+                        }
+                        return { data: JSON.parse(txt), usedModel: model, grounded: Boolean(options.useSearch) };
                     } catch (err) {
+                        if (options.useSearch) {
+                            return await fetchGeminiWithFallback(Object.assign({}, options, { useSearch: false }));
+                        }
                         lastErr = err.message || 'Errore di rete';
                         if (nextModel && isRetryableError(0, lastErr)) {
                             if (options.onFallback) options.onFallback(model, nextModel);
@@ -4407,7 +4432,8 @@
                         const prompt = 'Sei un sommelier italiano. L\'utente vuole abbinare questo piatto: "' + dishTitle + '". Ecco le bottiglie disponibili nella sua cantina:\n' + listTxt + '\nScegli la MIGLIORE bottiglia della sua cantina (e una seconda alternativa se utile), spiega brevemente perché si abbina bene e indica la temperatura di servizio. Risposta breve, chiara e diretta in italiano.';
                         const chosenModel = (document.getElementById('food-gemini-model') && document.getElementById('food-gemini-model').value) || getSelectedModel();
                         setSelectedModel(chosenModel);
-                        const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
+                        const detectedSite = detectRecipeSiteInText(q);
+                    const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true, useSearch: Boolean(detectedSite) });
                         out.className = 'gemini-feedback success';
                         out.textContent = res.data;
                         out.classList.remove('hidden');
@@ -5306,9 +5332,39 @@
                 if (sommelierMode === 'chef') renderPantryTags();
             }
 
+            const RECIPE_SITES = {
+                'giallozafferano.it': 'GialloZafferano',
+                'cucchiaio.it': "Il Cucchiaio d'Argento",
+                'lacucinaitaliana.it': 'La Cucina Italiana',
+                'fattoincasadabenedetta.it': 'Fatto in casa da Benedetta',
+                'misya.info': 'Misya'
+            };
+
+            function getRecipeSiteLabel(domain) {
+                return RECIPE_SITES[domain] || domain || '';
+            }
+
+            function detectRecipeSiteInText(text) {
+                const t = String(text || '').toLowerCase();
+                if (/giallo\s?zafferano/i.test(t)) return 'giallozafferano.it';
+                if (/cucchiaio\s+d['’]?\s*argento|cucchiaio\.it/i.test(t)) return 'cucchiaio.it';
+                if (/la\s+cucina\s+italiana|lacucinaitaliana/i.test(t)) return 'lacucinaitaliana.it';
+                if (/benedetta|fatto\s+in\s+casa/i.test(t)) return 'fattoincasadabenedetta.it';
+                if (/misya/i.test(t)) return 'misya.info';
+                const m = t.match(/([a-z0-9-]+\.(?:it|com|org|net|info))/i);
+                return m ? m[1].toLowerCase() : '';
+            }
+
+            function buildRecipeSiteSearchUrl(dishName, siteDomain) {
+                const base = String(dishName || '').trim();
+                const q = siteDomain ? ('site:' + siteDomain + ' ' + base) : (base + ' ricetta');
+                return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+            }
+
             let chefDishes = [];
             let chefExpandedIdx = -1;
             let chefUsedModel = '';
+            let chefSelectedSite = '';
 
             function clearChefMenu() {
                 chefDishes = [];
@@ -5367,8 +5423,9 @@
                                     (d.servingTemp ? '<div style="font-size:12px; color:#FDE68A; margin-top:2px;">Servizio: ' + escapeHtml(d.servingTemp) + '</div>' : '') +
                                     (d.pairingReason ? '<div style="font-size:12.5px; color:#E5E7EB; margin-top:4px; line-height:1.4;">' + escapeHtml(d.pairingReason) + '</div>' : '') +
                                 '</div>' +
-                                '<div style="display:flex; gap:8px; margin-top:12px;">' +
-                                    '<button type="button" class="btn-primary" style="flex:1; padding:10px 12px; font-size:13.5px;" data-action="chef-confirm-fs" data-idx="' + idx + '">✓ Conferma e apri a schermo intero</button>' +
+                                '<div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">' +
+                                    '<a href="' + buildRecipeSiteSearchUrl(d.dishName, chefSelectedSite) + '" target="_blank" rel="noopener" class="btn-secondary" style="flex:1; min-width:130px; padding:10px 12px; font-size:12.5px; text-decoration:none; background:#3A3F47; color:#FFFFFF; border-color:#5A6270;">🔗 ' + escapeHtml(chefSelectedSite ? ('Vedi su ' + getRecipeSiteLabel(chefSelectedSite)) : 'Cerca ricetta online') + '</a>' +
+                                    '<button type="button" class="btn-primary" style="flex:1; min-width:150px; padding:10px 12px; font-size:13px;" data-action="chef-confirm-fs" data-idx="' + idx + '">✓ Apri a schermo intero</button>' +
                                 '</div>' +
                               '</div>'
                             : '') +
@@ -5409,7 +5466,8 @@
                         '<div style="font-size:19px; font-weight:800; color:#FFFFFF;">' + escapeHtml(wineTitle) + '</div>' +
                         (d.servingTemp ? '<div style="font-size:14px; color:#FDE68A; margin-top:4px; font-weight:700;">Temperatura di servizio: ' + escapeHtml(d.servingTemp) + '</div>' : '') +
                         (d.pairingReason ? '<div style="font-size:14px; color:#E5E7EB; margin-top:8px; line-height:1.5;">' + escapeHtml(d.pairingReason) + '</div>' : '') +
-                        (matchedWine ? '<button type="button" class="btn-primary" style="width:100%; margin-top:12px; padding:11px 16px;" data-action="open-detail-from-sommelier" data-id="' + escapeHtml(matchedWine.id) + '">Apri scheda bottiglia ›</button>' : '') +
+                        '<a href="' + buildRecipeSiteSearchUrl(d.dishName, chefSelectedSite) + '" target="_blank" rel="noopener" class="btn-secondary" style="width:100%; margin-top:12px; padding:10px 14px; text-decoration:none; background:#2A2E35; color:#FFFFFF; border-color:#5A6270;">🔗 ' + escapeHtml(chefSelectedSite ? ('Apri ricetta su ' + getRecipeSiteLabel(chefSelectedSite)) : 'Cerca ricetta originale online') + '</a>' +
+                        (matchedWine ? '<button type="button" class="btn-primary" style="width:100%; margin-top:8px; padding:11px 16px;" data-action="open-detail-from-sommelier" data-id="' + escapeHtml(matchedWine.id) + '">Apri scheda bottiglia ›</button>' : '') +
                     '</div>';
 
                 document.getElementById('chef-fullscreen-modal').classList.remove('hidden');
@@ -5430,6 +5488,8 @@
 
                 const cellar = getActiveCellarWines();
                 const timePref = (document.getElementById('chef-time-select') && document.getElementById('chef-time-select').value) || 'veloce (15-20 min)';
+                chefSelectedSite = (document.getElementById('chef-site-select') && document.getElementById('chef-site-select').value) || '';
+                const siteLabel = getRecipeSiteLabel(chefSelectedSite);
                 const chosenModel = (document.getElementById('sommelier-model-select') && document.getElementById('sommelier-model-select').value) || getSelectedModel();
                 setSelectedModel(chosenModel);
 
@@ -5456,7 +5516,11 @@
                         wineContext = 'La cantina è vuota: suggerisci per ogni piatto una tipologia di vino ideale.';
                     }
 
+                    const siteRule = chefSelectedSite
+                        ? ('FONTE RICETTE RICHIESTA: basati sulle ricette reali e sullo stile del sito ' + siteLabel + ' (' + chefSelectedSite + '), adattandole agli ingredienti in casa. ')
+                        : '';
                     const prompt = 'Sei uno chef italiano pratico e sommelier AIS. ' +
+                        siteRule +
                         'INGREDIENTI DISPONIBILI IN CASA: ' + pantryItems.join(', ') + ' (puoi assumere sale, olio, pepe, aglio/cipolla base). ' +
                         'TEMPO DESIDERATO: ' + timePref + '. ' +
                         wineContext + ' ' +
@@ -5467,6 +5531,7 @@
                     const res = await fetchGeminiWithFallback({
                         model: chosenModel,
                         prompt: prompt,
+                        useSearch: Boolean(chefSelectedSite),
                         onFallback: function (f, n) {
                             fb.className = 'gemini-feedback info';
                             fb.textContent = '⏳ Provo automaticamente ' + (MODEL_LABELS[n] || n) + '...';
@@ -6454,7 +6519,8 @@
                 if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
                 try {
                     const prompt = buildProfileContextPrompt(q);
-                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: false });
+                    const detectedSite = detectRecipeSiteInText(q);
+                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: false, useSearch: Boolean(detectedSite) });
                     const data = (res && res.data && typeof res.data === 'object') ? res.data : {};
                     const replyText = String(data.reply || 'Ecco il mio consiglio.').trim();
                     const recWines = Array.isArray(data.recommendedWines) ? data.recommendedWines.filter(function (x) { return x && x.name; }) : [];
@@ -7034,7 +7100,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.32', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.33', { scope: './' });
         }
     </script>
 </body>
