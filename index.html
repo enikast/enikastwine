@@ -2997,7 +2997,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.34):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.35):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -5362,7 +5362,7 @@
 
             let chefDishes = [];
             let chefExpandedIdx = -1;
-            let chefUsedModel = ''; chefGrounded = false; chefLastDishNames = [];
+            let chefUsedModel = '';
             let chefSelectedSite = '';
             let chefGrounded = false;
             let chefLastDishNames = [];
@@ -5371,6 +5371,8 @@
                 chefDishes = [];
                 chefExpandedIdx = -1;
                 chefUsedModel = '';
+                chefGrounded = false;
+                chefLastDishNames = [];
                 const out = document.getElementById('chef-result');
                 const fb = document.getElementById('chef-feedback');
                 const fs = document.getElementById('chef-fullscreen-modal');
@@ -7112,7 +7114,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.34', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.35', { scope: './' });
         }
     </script>
 </body>
