@@ -2997,7 +2997,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.33):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.34):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -4432,8 +4432,7 @@
                         const prompt = 'Sei un sommelier italiano. L\'utente vuole abbinare questo piatto: "' + dishTitle + '". Ecco le bottiglie disponibili nella sua cantina:\n' + listTxt + '\nScegli la MIGLIORE bottiglia della sua cantina (e una seconda alternativa se utile), spiega brevemente perché si abbina bene e indica la temperatura di servizio. Risposta breve, chiara e diretta in italiano.';
                         const chosenModel = (document.getElementById('food-gemini-model') && document.getElementById('food-gemini-model').value) || getSelectedModel();
                         setSelectedModel(chosenModel);
-                        const detectedSite = detectRecipeSiteInText(q);
-                    const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true, useSearch: Boolean(detectedSite) });
+                        const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
                         out.className = 'gemini-feedback success';
                         out.textContent = res.data;
                         out.classList.remove('hidden');
@@ -5363,8 +5362,10 @@
 
             let chefDishes = [];
             let chefExpandedIdx = -1;
-            let chefUsedModel = '';
+            let chefUsedModel = ''; chefGrounded = false; chefLastDishNames = [];
             let chefSelectedSite = '';
+            let chefGrounded = false;
+            let chefLastDishNames = [];
 
             function clearChefMenu() {
                 chefDishes = [];
@@ -5434,7 +5435,10 @@
 
                 html += '</div>';
                 if (chefUsedModel) {
-                    html += '<div style="font-size:11px; color:var(--text-secondary); text-align:center; margin-top:10px;">Proposto con ' + escapeHtml(MODEL_LABELS[chefUsedModel] || chefUsedModel) + ' · Tocca un piatto per leggere la preparazione</div>';
+                    const srcBadge = chefSelectedSite
+                        ? (chefGrounded ? ('🌐 Ricerca live su ' + getRecipeSiteLabel(chefSelectedSite)) : ('✨ Stile ' + getRecipeSiteLabel(chefSelectedSite)))
+                        : '✨ Sommelier AI';
+                    html += '<div style="font-size:11px; color:var(--text-secondary); text-align:center; margin-top:10px;">' + escapeHtml(srcBadge) + ' · ' + escapeHtml(MODEL_LABELS[chefUsedModel] || chefUsedModel) + ' · Tocca un piatto per leggere la preparazione</div>';
                 }
 
                 out.innerHTML = html;
@@ -5517,10 +5521,14 @@
                     }
 
                     const siteRule = chefSelectedSite
-                        ? ('FONTE RICETTE RICHIESTA: basati sulle ricette reali e sullo stile del sito ' + siteLabel + ' (' + chefSelectedSite + '), adattandole agli ingredienti in casa. ')
+                        ? ('CERCA ESCLUSIVAMENTE RICETTE REALI PUBBLICATE SU ' + chefSelectedSite + ' (' + siteLabel + ') usando query "site:' + chefSelectedSite + '" con questi ingredienti. Riporta i titoli reali delle ricette di ' + siteLabel + ' (non titoli generici uguali a quelli di altri siti). ')
+                        : '';
+                    const avoidRule = chefLastDishNames.length > 0
+                        ? ('EVITA ASSOLUTAMENTE di riproporre questi piatti già mostrati prima: ' + chefLastDishNames.join(', ') + '. Proponi 3 ricette COMPLETAMENTE DIVERSE. ')
                         : '';
                     const prompt = 'Sei uno chef italiano pratico e sommelier AIS. ' +
                         siteRule +
+                        avoidRule +
                         'INGREDIENTI DISPONIBILI IN CASA: ' + pantryItems.join(', ') + ' (puoi assumere sale, olio, pepe, aglio/cipolla base). ' +
                         'TEMPO DESIDERATO: ' + timePref + '. ' +
                         wineContext + ' ' +
@@ -5543,6 +5551,8 @@
                     chefDishes = Array.isArray(raw.dishes) ? raw.dishes : (raw.dishName ? [raw] : []);
                     chefExpandedIdx = chefDishes.length === 1 ? 0 : -1;
                     chefUsedModel = res.usedModel || '';
+                    chefGrounded = Boolean(res.grounded);
+                    chefLastDishNames = chefDishes.map(function (x) { return x && x.dishName; }).filter(Boolean);
                     if (chefDishes.length === 0) throw new Error('Nessun piatto generato, riprova.');
                     renderChefMenu();
                 } catch (err) {
@@ -5652,8 +5662,10 @@
                         : 'Sii concreto e diretto, evita convenevoli superflui o frasi tipo "è un piacere conversare con te".';
                     const dishRule = 'REGOLA PIATTI E DISPENSA: Se l\'utente chiede di creare o proporre un piatto da abbinare a un vino (della cantina, dei preferiti o appena suggerito), usa SEMPRE i prodotti presenti in DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla) e proponi ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve preparazione passo-passo e motivo dell\'abbinamento con temperatura di servizio.';
                     const prompt = 'Sei un Sommelier AIS italiano concreto, schietto ed esperto. ' + styleRule + ' ' + dishRule + '\n' + contextStr + '\n\nDOMANDA DELL\'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
-                    const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true });
-                    appendSommelierBubble('ai', res.data, 'Risposta generata con ' + (MODEL_LABELS[res.usedModel] || res.usedModel));
+                    const detectedSite = detectRecipeSiteInText(q);
+                    const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true, useSearch: Boolean(detectedSite) });
+                    const metaInfo = (res.grounded ? '🌐 Ricerca web · ' : '') + (MODEL_LABELS[res.usedModel] || res.usedModel);
+                    appendSommelierBubble('ai', res.data, 'Risposta generata con ' + metaInfo);
                 } catch (err) {
                     const msg = err.message === 'NO_API_KEY'
                         ? 'Chiave API Gemini mancante: inseriscila dal tasto EN in alto a destra.'
@@ -7100,7 +7112,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.33', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.34', { scope: './' });
         }
     </script>
 </body>
