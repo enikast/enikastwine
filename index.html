@@ -2637,6 +2637,10 @@
                         <button type="button" class="profile-mode-chip" data-profile-mode="formale">🍷 Dialogo sommelier</button>
                         <button type="button" class="profile-mode-chip" data-profile-mode="info">ℹ️ Info cantina &amp; gusto</button>
                     </div>
+                    <div style="margin-bottom:10px; display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--caramel-dark); background:var(--caramel-soft); border:1px solid var(--caramel-border); border-radius:10px; padding:6px 10px;">
+                        <span>🟡</span>
+                        <span>Preparazione piatti: GialloZafferano (in ultima scelta AI)</span>
+                    </div>
                     <div class="profile-sessions-wrap hidden" id="profile-sommelier-sessions-wrap">
                         <div class="profile-sessions-label" id="profile-sommelier-sessions-label">Conversazioni</div>
                         <div class="profile-sessions-list" id="profile-sommelier-sessions"></div>
@@ -2991,7 +2995,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.36):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.37):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -5355,7 +5359,7 @@
             }
 
             function isDishOrRecipeRequest(text) {
-                return /(piatt[oi]|ricett[ae]|cucinar|preparar|mangiar|abbinar|abbinament|men[uù]|cen[ae]|pranz|cosa.*abbino|cosa.*mangio|cosa.*cucino)/i.test(String(text || ''));
+                return /(piatt[oi]|ricett[ae]|cucinar|preparar|preparazion|procediment|come\s+si\s+fa|come\s+faccio|ingredient|dispensa|mangiar|abbinar|abbinament|men[uù]|cen[ae]|pranz|primo|secondo|antipast|dolc[ei]|cosa.*abbino|cosa.*mangio|cosa.*cucino)/i.test(String(text || ''));
             }
 
             let chefDishes = [];
@@ -5571,6 +5575,24 @@
                 const div = document.createElement('div');
                 div.className = 'chat-bubble ' + role;
                 div.textContent = text;
+                if (Array.isArray(recDishes) && recDishes.length > 0) {
+                    const dishWrap = document.createElement('div');
+                    dishWrap.className = 'profile-rec-actions';
+                    recDishes.forEach(function (dishName) {
+                        const cleanName = String(dishName || '').trim();
+                        if (!cleanName) return;
+                        const a = document.createElement('a');
+                        a.className = 'profile-rec-btn';
+                        a.style.textDecoration = 'none';
+                        a.href = buildRecipeSiteSearchUrl(cleanName, 'giallozafferano.it');
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        a.textContent = '🟡 ' + cleanName + ' (GialloZafferano)';
+                        dishWrap.appendChild(a);
+                    });
+                    if (dishWrap.children.length > 0) div.appendChild(dishWrap);
+                }
+
                 if (metaText) {
                     const m = document.createElement('div');
                     m.className = 'chat-bubble ai-meta';
@@ -6369,7 +6391,7 @@
                 }).join('');
             }
 
-            function appendProfileSommelierBubble(role, text, metaText, recWines, savedNames) {
+            function appendProfileSommelierBubble(role, text, metaText, recWines, savedNames, recDishes) {
                 const log = document.getElementById('profile-sommelier-log');
                 if (!log) return;
                 const div = document.createElement('div');
@@ -6425,7 +6447,7 @@
                 lastProfileRecommendedWines = Array.isArray(sess.recommendedWines) ? sess.recommendedWines.slice() : [];
                 log.innerHTML = '';
                 sess.messages.forEach(function (m) {
-                    appendProfileSommelierBubble(m.role, m.text, m.meta, m.recWines, m.savedNames);
+                    appendProfileSommelierBubble(m.role, m.text, m.meta, m.recWines, m.savedNames, m.recDishes);
                 });
             }
 
@@ -6502,11 +6524,11 @@
                     'DIALOGO PRECEDENTE:\n' + (recentHistory || '(Inizio)') + '\n' +
                     'DOMANDA ATTUALE: "' + userQuestion + '"\n\n' +
                     'ISTRUZIONI OPERATIVE:\n' +
-                    '1. Rispondi ESCLUSIVAMENTE con JSON valido: {"reply":"testo risposta in italiano senza markdown complesso","recommendedWines":[...],"saveToFavorites":[...]}.\n' +
+                    '1. Rispondi ESCLUSIVAMENTE con JSON valido: {"reply":"testo risposta in italiano senza markdown complesso","recommendedWines":[...],"saveToFavorites":[...],"recommendedDishes":[...]}.\n' +
                     '2. Quando consigli uno o più vini specifici, inseriscili in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings). NON chiedere né insistere per salvarli nei Preferiti: dai prima spiegazioni, contesto e nozioni soddisfacenti; sarà l\'utente a chiederti di salvarli se e quando vorrà.\n' +
                     '3. SOLO se l\'utente nella DOMANDA ATTUALE chiede esplicitamente di salvare o aggiungere uno o più vini nei Preferiti (es. "salvalo nei preferiti", "aggiungili ai preferiti", "salva il primo"), inserisci quei vini completi in "saveToFavorites" e conferma brevemente in "reply".\n' +
-                    '4. Se l\'utente chiede di creare o proporre piatti da abbinare a un vino (della cantina, dei preferiti o da te proposto), consulta SEMPRE la DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla), basati PRIMA su ricette reali di GialloZafferano (site:giallozafferano.it) e solo in ultima scelta elaborale con la tua conoscenza AI. Proponi nella "reply" ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve procedimento passo-passo e motivo dell\'abbinamento.\n' +
-                    '5. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
+                    '4. MOTORE RICERCA PIATTI (GIALLOZAFFERANO): se l\'utente chiede di creare, proporre o preparare piatti da abbinare a un vino (della cantina, dei preferiti o da te proposto), consulta SEMPRE la DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla) e usa GialloZafferano (site:giallozafferano.it) come motore di ricerca principale per ricavare ricette reali e procedimenti di preparazione; solo in ultima scelta, se non disponibile, elabora la ricetta tramite IA. Proponi nella "reply" ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome reale del piatto, tempo stimato, ingredienti usati dalla dispensa, breve procedimento passo-passo e motivo dell\'abbinamento, e inserisci i 3 nomi esatti dei piatti in "recommendedDishes": ["Piatto 1","Piatto 2","Piatto 3"].\n' +
+                    '5. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se non hai proposto piatti lascia "recommendedDishes": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
             }
 
             async function sendProfileSommelierMessage(customText) {
@@ -6535,6 +6557,7 @@
                     const replyText = String(data.reply || 'Ecco il mio consiglio.').trim();
                     const recWines = Array.isArray(data.recommendedWines) ? data.recommendedWines.filter(function (x) { return x && x.name; }) : [];
                     const toSave = Array.isArray(data.saveToFavorites) ? data.saveToFavorites.filter(function (x) { return x && x.name; }) : [];
+                    const recDishes = Array.isArray(data.recommendedDishes) ? data.recommendedDishes.map(function (d) { return typeof d === 'string' ? d.trim() : (d && d.name ? String(d.name).trim() : ''); }).filter(Boolean) : [];
 
                     if (recWines.length > 0) {
                         lastProfileRecommendedWines = recWines;
@@ -6560,9 +6583,9 @@
 
                     const meta = getProfileModeMeta(profileSommelierMode).label + (res.grounded ? ' · 🟡 GialloZafferano' : '') + ' · ' + (MODEL_LABELS[res.usedModel] || res.usedModel);
                     const showButtons = finalToSave.length === 0 ? recWines : [];
-                    sess.messages.push({ role: 'ai', text: replyText, meta: meta, recWines: showButtons, savedNames: savedNames });
+                    sess.messages.push({ role: 'ai', text: replyText, meta: meta, recWines: showButtons, savedNames: savedNames, recDishes: recDishes });
                     saveProfileSommelierSessions();
-                    appendProfileSommelierBubble('ai', replyText, meta, showButtons, savedNames);
+                    appendProfileSommelierBubble('ai', replyText, meta, showButtons, savedNames, recDishes);
                 } catch (err) {
                     const msg = err.message === 'NO_API_KEY'
                         ? 'Chiave API Gemini mancante: inseriscila dalle Impostazioni.'
@@ -7110,7 +7133,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.36', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.37', { scope: './' });
         }
     </script>
 </body>
