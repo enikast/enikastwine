@@ -2965,15 +2965,9 @@
                             </select>
                             <button type="button" id="chef-clear-ing-btn" class="btn-secondary" style="padding:8px 10px; font-size:12px;">Svuota</button>
                         </div>
-                        <div style="margin-top:8px;">
-                            <select id="chef-site-select" class="form-select" style="width:100%; padding:8px 10px; font-size:13px;">
-                                <option value="">🌐 Fonte ricette: Libera (Sommelier AI)</option>
-                                <option value="giallozafferano.it">🟡 GialloZafferano</option>
-                                <option value="cucchiaio.it">🥄 Il Cucchiaio d'Argento</option>
-                                <option value="lacucinaitaliana.it">🍝 La Cucina Italiana</option>
-                                <option value="fattoincasadabenedetta.it">🏡 Fatto in casa da Benedetta</option>
-                                <option value="misya.info">🍳 Misya</option>
-                            </select>
+                        <div style="margin-top:8px; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--caramel-dark); background:#FFFFFF; border:1px solid var(--caramel-border); border-radius:10px; padding:7px 10px;">
+                            <span>🟡</span>
+                            <span>Fonte ricette: GialloZafferano (in ultima scelta AI)</span>
                         </div>
                     </div>
 
@@ -2997,7 +2991,7 @@
                     box.style.cssText = 'position:fixed;inset:16px;z-index:9999;background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:16px;padding:18px;font-family:sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:auto;';
                     document.body.appendChild(box);
                 }
-                box.innerHTML = '<strong>Errore JS (v8.35):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
+                box.innerHTML = '<strong>Errore JS (v8.36):</strong><br>' + (ev.message || 'Errore sconosciuto') + ' (riga ' + (ev.lineno || '?') + ')<br><button onclick="this.parentNode.remove()" style="margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer;">Chiudi</button>';
             });
             document.addEventListener('DOMContentLoaded', function () {
             'use strict';
@@ -5360,6 +5354,10 @@
                 return 'https://www.google.com/search?q=' + encodeURIComponent(q);
             }
 
+            function isDishOrRecipeRequest(text) {
+                return /(piatt[oi]|ricett[ae]|cucinar|preparar|mangiar|abbinar|abbinament|men[uù]|cen[ae]|pranz|cosa.*abbino|cosa.*mangio|cosa.*cucino)/i.test(String(text || ''));
+            }
+
             let chefDishes = [];
             let chefExpandedIdx = -1;
             let chefUsedModel = '';
@@ -5437,9 +5435,9 @@
 
                 html += '</div>';
                 if (chefUsedModel) {
-                    const srcBadge = chefSelectedSite
-                        ? (chefGrounded ? ('🌐 Ricerca live su ' + getRecipeSiteLabel(chefSelectedSite)) : ('✨ Stile ' + getRecipeSiteLabel(chefSelectedSite)))
-                        : '✨ Sommelier AI';
+                    const srcBadge = chefGrounded
+                        ? '🟡 Ricette da GialloZafferano'
+                        : '✨ Ricette elaborate con AI (GialloZafferano non disponibile)';
                     html += '<div style="font-size:11px; color:var(--text-secondary); text-align:center; margin-top:10px;">' + escapeHtml(srcBadge) + ' · ' + escapeHtml(MODEL_LABELS[chefUsedModel] || chefUsedModel) + ' · Tocca un piatto per leggere la preparazione</div>';
                 }
 
@@ -5494,7 +5492,7 @@
 
                 const cellar = getActiveCellarWines();
                 const timePref = (document.getElementById('chef-time-select') && document.getElementById('chef-time-select').value) || 'veloce (15-20 min)';
-                chefSelectedSite = (document.getElementById('chef-site-select') && document.getElementById('chef-site-select').value) || '';
+                chefSelectedSite = 'giallozafferano.it';
                 const siteLabel = getRecipeSiteLabel(chefSelectedSite);
                 const chosenModel = (document.getElementById('sommelier-model-select') && document.getElementById('sommelier-model-select').value) || getSelectedModel();
                 setSelectedModel(chosenModel);
@@ -5522,9 +5520,7 @@
                         wineContext = 'La cantina è vuota: suggerisci per ogni piatto una tipologia di vino ideale.';
                     }
 
-                    const siteRule = chefSelectedSite
-                        ? ('CERCA ESCLUSIVAMENTE RICETTE REALI PUBBLICATE SU ' + chefSelectedSite + ' (' + siteLabel + ') usando query "site:' + chefSelectedSite + '" con questi ingredienti. Riporta i titoli reali delle ricette di ' + siteLabel + ' (non titoli generici uguali a quelli di altri siti). ')
-                        : '';
+                    const siteRule = 'FONTE RICETTE: cerca prima ricette reali pubblicate su GialloZafferano (site:giallozafferano.it) compatibili con questi ingredienti, riportando i titoli reali. Solo se non trovi ricette adatte su GialloZafferano, elabora le ricette con la tua conoscenza AI. ';
                     const avoidRule = chefLastDishNames.length > 0
                         ? ('EVITA ASSOLUTAMENTE di riproporre questi piatti già mostrati prima: ' + chefLastDishNames.join(', ') + '. Proponi 3 ricette COMPLETAMENTE DIVERSE. ')
                         : '';
@@ -5662,11 +5658,11 @@
                     const styleRule = isContinuing
                         ? 'La conversazione è già avviata: NON usare saluti, convenevoli o frasi tipo "è un piacere conversare con te", vai dritto alla risposta.'
                         : 'Sii concreto e diretto, evita convenevoli superflui o frasi tipo "è un piacere conversare con te".';
-                    const dishRule = 'REGOLA PIATTI E DISPENSA: Se l\'utente chiede di creare o proporre un piatto da abbinare a un vino (della cantina, dei preferiti o appena suggerito), usa SEMPRE i prodotti presenti in DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla) e proponi ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve preparazione passo-passo e motivo dell\'abbinamento con temperatura di servizio.';
+                    const dishRule = 'REGOLA PIATTI E DISPENSA: Se l\'utente chiede di creare o proporre piatti da abbinare a un vino (della cantina, dei preferiti o appena suggerito), usa SEMPRE i prodotti presenti in DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla), basati PRIMA su ricette reali di GialloZafferano (site:giallozafferano.it) e solo in ultima scelta elaborale con la tua conoscenza AI. Proponi ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve preparazione passo-passo e motivo dell\'abbinamento con temperatura di servizio.';
                     const prompt = 'Sei un Sommelier AIS italiano concreto, schietto ed esperto. ' + styleRule + ' ' + dishRule + '\n' + contextStr + '\n\nDOMANDA DELL\'UTENTE: "' + q + '"\nRispondi in italiano in modo chiaro, pratico e ben strutturato (senza markdown complesso, usa elenchi semplici).';
-                    const detectedSite = detectRecipeSiteInText(q);
-                    const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true, useSearch: Boolean(detectedSite) });
-                    const metaInfo = (res.grounded ? '🌐 Ricerca web · ' : '') + (MODEL_LABELS[res.usedModel] || res.usedModel);
+                    const wantSearch = Boolean(detectRecipeSiteInText(q)) || isDishOrRecipeRequest(q);
+                    const res = await fetchGeminiWithFallback({ model: chosenModel, prompt: prompt, plainText: true, useSearch: wantSearch });
+                    const metaInfo = (res.grounded ? '🟡 GialloZafferano · ' : '') + (MODEL_LABELS[res.usedModel] || res.usedModel);
                     appendSommelierBubble('ai', res.data, 'Risposta generata con ' + metaInfo);
                 } catch (err) {
                     const msg = err.message === 'NO_API_KEY'
@@ -6509,7 +6505,7 @@
                     '1. Rispondi ESCLUSIVAMENTE con JSON valido: {"reply":"testo risposta in italiano senza markdown complesso","recommendedWines":[...],"saveToFavorites":[...]}.\n' +
                     '2. Quando consigli uno o più vini specifici, inseriscili in "recommendedWines" (oggetti con: name, producer, vintage, type tra Rosso|Bianco|Bollicine|Rosato, region, grapes, price numerico, notes, pairings). NON chiedere né insistere per salvarli nei Preferiti: dai prima spiegazioni, contesto e nozioni soddisfacenti; sarà l\'utente a chiederti di salvarli se e quando vorrà.\n' +
                     '3. SOLO se l\'utente nella DOMANDA ATTUALE chiede esplicitamente di salvare o aggiungere uno o più vini nei Preferiti (es. "salvalo nei preferiti", "aggiungili ai preferiti", "salva il primo"), inserisci quei vini completi in "saveToFavorites" e conferma brevemente in "reply".\n' +
-                    '4. Se l\'utente chiede di creare o proporre un piatto da abbinare a un vino (della cantina, dei preferiti o da te proposto), consulta SEMPRE la DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla) e proponi nella "reply" ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve procedimento passo-passo e motivo dell\'abbinamento.\n' +
+                    '4. Se l\'utente chiede di creare o proporre piatti da abbinare a un vino (della cantina, dei preferiti o da te proposto), consulta SEMPRE la DISPENSA DELL\'UTENTE (più ingredienti base come sale, olio, pepe, aglio/cipolla), basati PRIMA su ricette reali di GialloZafferano (site:giallozafferano.it) e solo in ultima scelta elaborale con la tua conoscenza AI. Proponi nella "reply" ESATTAMENTE 3 TIPI DI PIATTI DIVERSI (1, 2, 3), indicando per ciascuno: nome del piatto, tempo stimato, ingredienti usati dalla dispensa, breve procedimento passo-passo e motivo dell\'abbinamento.\n' +
                     '5. Se non stai consigliando vini nuovi lascia "recommendedWines": []. Se l\'utente non ha chiesto di salvare nulla lascia "saveToFavorites": [].';
             }
 
@@ -6533,8 +6529,8 @@
                 if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
                 try {
                     const prompt = buildProfileContextPrompt(q);
-                    const detectedSite = detectRecipeSiteInText(q);
-                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: false, useSearch: Boolean(detectedSite) });
+                    const wantSearch = Boolean(detectRecipeSiteInText(q)) || isDishOrRecipeRequest(q);
+                    const res = await fetchGeminiWithFallback({ model: getSelectedModel(), prompt: prompt, plainText: false, useSearch: wantSearch });
                     const data = (res && res.data && typeof res.data === 'object') ? res.data : {};
                     const replyText = String(data.reply || 'Ecco il mio consiglio.').trim();
                     const recWines = Array.isArray(data.recommendedWines) ? data.recommendedWines.filter(function (x) { return x && x.name; }) : [];
@@ -6562,7 +6558,7 @@
                         }
                     }
 
-                    const meta = getProfileModeMeta(profileSommelierMode).label + ' · ' + (MODEL_LABELS[res.usedModel] || res.usedModel);
+                    const meta = getProfileModeMeta(profileSommelierMode).label + (res.grounded ? ' · 🟡 GialloZafferano' : '') + ' · ' + (MODEL_LABELS[res.usedModel] || res.usedModel);
                     const showButtons = finalToSave.length === 0 ? recWines : [];
                     sess.messages.push({ role: 'ai', text: replyText, meta: meta, recWines: showButtons, savedNames: savedNames });
                     saveProfileSommelierSessions();
@@ -7114,7 +7110,7 @@
     </script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js?v=8.35', { scope: './' });
+            navigator.serviceWorker.register('./sw.js?v=8.36', { scope: './' });
         }
     </script>
 </body>
